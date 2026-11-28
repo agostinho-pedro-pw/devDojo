@@ -98,7 +98,7 @@
                             {{-- Designação da sala --}}
                             <div class="col-md-6">
                                 <label for="designacao" class="form-label">Designação <span
-                                        class="text-danger">*</span></label>
+                                        class="text-danger"></span></label>
                                 <input type="text" class="form-control" id="designacao" name="designacao"
                                     value="{{ old('designacao') }}" placeholder="Ex.: Sala-01">
                             </div>
@@ -106,7 +106,7 @@
                             {{-- Capacidade da sala (número de lugares) --}}
                             <div class="col-md-6">
                                 <label for="capacidade" class="form-label">Capacidade <span
-                                        class="text-danger">*</span></label>
+                                        class="text-danger"></span></label>
                                 <input type="number" class="form-control" id="capacidade" name="capacidade"
                                     value="{{ old('capacidade') }}" placeholder="Ex.: 30">
                             </div>

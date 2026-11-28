@@ -43,7 +43,7 @@
 @include('layouts._include.dashboard.sidebar')
 
 <div class="main-wrapper" id="mainWrapper">
-    {{-- Cabeçalho superior: menu hambúrguer + breadcrumb --}}
+    {{-- Cabeçalho superior: menu --}}
     <header class="navbar top-navbar">
         <div class="container-fluid d-flex align-items-center h-100">
             <button type="button" class="hamburger-menu" id="sidebarToggle" aria-label="Alternar barra lateral"
@@ -105,40 +105,44 @@
                             </span>
                         </div>
 
+                        <!--ter acesso a data da candidatura-->
                         <div class="col-md-6 col-xl-4">
                             <span class="small text-muted d-block">Data da candidatura</span>
                             <span class="fw-semibold">{{ $enrollment->applicationDate->format('d/m/Y') }}</span>
                         </div>
-
+                        <!--ter acesso ao Telefone-->
                         <div class="col-md-6 col-xl-4">
                             <span class="small text-muted d-block">Telefone</span>
                             <span class="fw-semibold">{{ $enrollment->phone }}</span>
                         </div>
-
+                        <!--ter acesso ao E-amil-->
                         <div class="col-md-6 col-xl-4">
                             <span class="small text-muted d-block">Email</span>
                             <span class="fw-semibold">{{ $enrollment->email }}</span>
                         </div>
+                        <!--Visualizar os ficheiro-->
                         <div class="mt-4">
                             <label class="form-label fw-semibold">Ficheiros enviados</label>
 
                             <div class="d-flex flex-column gap-2">
                                 <div class="d-flex align-items-center gap-2 p-2 bg-light rounded">
-                                    <i class="bi bi-file-earmark-pdf text-danger"></i>
+                                    <i class="bi bi-file-earmark-pdf text-danger" aria-hidden="true"></i>
                                     <span class="flex-grow-1">Bilhete de Identidade.pdf</span>
-                                    <small class="text-muted">2,4 MB</small>
-                                    <button type="button" class="btn btn-sm btn-outline-danger" aria-label="Eliminar">
-                                        <i class="bi bi-trash" aria-hidden="true"></i>
-                                    </button>
+                                    <small class="text-muted">1,4 MB</small>
+                                    <a href="#" class="btn btn-sm btn-outline-primary"
+                                        aria-label="Visualizar Bilhete de Identidade">
+                                        <i class="bi bi-eye" aria-hidden="true"></i>
+                                    </a>
                                 </div>
 
                                 <div class="d-flex align-items-center gap-2 p-2 bg-light rounded">
-                                    <i class="bi bi-file-earmark-pdf text-danger"></i>
-                                    <span class="flex-grow-1">Certificado de habilitações.pdf</span>
+                                    <i class="bi bi-file-earmark-pdf text-danger" aria-hidden="true"></i>
+                                    <span class="flex-grow-1">Certificado de habilitação.pdf</span>
                                     <small class="text-muted">1,8 MB</small>
-                                    <button type="button" class="btn btn-sm btn-outline-danger" aria-label="Eliminar">
-                                        <i class="bi bi-trash" aria-hidden="true"></i>
-                                    </button>
+                                    <a href="#" class="btn btn-sm btn-outline-primary"
+                                        aria-label="Visualizar certificado de habilitações">
+                                        <i class="bi bi-eye" aria-hidden="true"></i>
+                                    </a>
                                 </div>
                             </div>
                         </div>

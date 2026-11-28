@@ -10,7 +10,7 @@
 <link rel="stylesheet" crossorigin href="{{ asset('dashboard/assets/dist/assets/main-BV-wpnXD.css') }}">
 <link rel="stylesheet" crossorigin href="{{ asset('dashboard/assets/dist/assets/main-DVYj-QCH.css') }}">
 <style>
-    * {
+    {
         box-sizing: border-box;
         margin: 0;
         padding: 0
@@ -105,19 +105,19 @@
                         <div class="row g-3">
                             <div class="col-md-6">
                                 <label for="courseCode" class="form-label">Código do Curso <span
-                                        class="text-danger">*</span></label>
+                                        class="text-danger"></span></label>
                                 <input type="text" class="form-control" id="courseCode" name="courseCode"
                                     value="{{ old('courseCode') }}" required placeholder="ex: INF">
                             </div>
                             <div class="col-md-6">
                                 <label for="courseName" class="form-label">Nome do Curso <span
-                                        class="text-danger">*</span></label>
+                                        class="text-danger"></span></label>
                                 <input type="text" class="form-control" id="courseName" name="courseName"
                                     value="{{ old('courseName') }}" required placeholder="ex: multimédia">
                             </div>
                             <div class="col-12">
                                 <label for="department_id" class="form-label">
-                                    Departamento <span class="text-danger">*</span>
+                                    Departamento <span class="text-danger"></span>
                                 </label>
 
                                 <select class="form-select" id="department_id" name="department_id" required>

@@ -36,15 +36,14 @@ class SchoolClassController extends Controller
     // Guarda uma nova turma.
     public function store(Request $request)
     {
-        $validated = $request->validate([
-            'className' => ['required', 'string', 'max:20'],
-            'course_id' => ['required', 'exists:courses,id'],
-            'period' => ['required', 'string', 'max:10'],
-            'room_id' => ['nullable', 'exists:rooms,id_sala'],
-            'class_level_id' => ['nullable', 'exists:class_levels,classLevelId'],
-        ]);
-
-        SchoolClass::create($validated);
+        // armazenar os dados de forma massiva
+        SchoolClass::create($request->Only([
+            'className',
+            'course_id',
+            'period',
+            'room_id',
+            'class_level_id',
+        ]));
 
         return redirect()
             ->route('school-classes.index')

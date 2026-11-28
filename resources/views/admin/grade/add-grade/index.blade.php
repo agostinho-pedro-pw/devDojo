@@ -73,7 +73,7 @@
                         <div class="row g-3">
                             <div class="col-md-6">
                                 <label for="nome_classe" class="form-label">Nome da Classe <span
-                                        class="text-danger">*</span></span></label>
+                                        class="text-danger"></span></span></label>
                                 <input type="text" class="form-control" id="nome_classe" name="nome_classe"
                                     value="{{ old('nome_classe') }}" placeholder="Ex.: 10.ª Classe">
                             </div>

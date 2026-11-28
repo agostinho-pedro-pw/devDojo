@@ -97,24 +97,24 @@
 
             <div class="dashboard-card">
                 <div class="dashboard-card-body">
-                    <form action="{{ route('academic-years.store') }}" method="POST">
+                    <form action="{{ route('academicYears.store') }}" method="POST">
                         @csrf
                         <div class="row g-3">
                             <div class="col-md-6">
                                 <label for="designation" class="form-label">Designação <span
-                                        class="text-danger">*</span></label>
+                                        class="text-danger"></span></label>
                                 <input type="text" class="form-control" id="designation" name="designation"
                                     value="{{ old('designation') }}" placeholder="Ex.: 2026/2027" required>
                             </div>
                             <div class="col-md-6">
                                 <label for="start_date" class="form-label">Data de Início <span
-                                        class="text-danger">*</span></label>
+                                        class="text-danger"></span></label>
                                 <input type="date" class="form-control" id="start_date" name="start_date"
                                     value="{{ old('start_date') }}" required>
                             </div>
                             <div class="col-md-6">
                                 <label for="end_date" class="form-label">Data de Fim <span
-                                        class="text-danger">*</span></label>
+                                        class="text-danger"></span></label>
                                 <input type="date" class="form-control" id="end_date" name="end_date"
                                     value="{{ old('end_date') }}" required>
                             </div>

@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Enrollment extends Model
 {
-    use SoftDeletes;
+    use SoftDeletes; // usado para o backup dos dados na BD
     public function course()
     {
         return $this->belongsTo(Course::class);
@@ -20,18 +20,13 @@ class Enrollment extends Model
         'email',
         'gender',
         'course_id',
-        'applicationDate',
+        'applicationDate', //obter a data actual
         'status',
-        'idPath',
-        'certificatePath',
-    ];
+        'idPath', // armazena o caminho do BI
+        'certificatePath', // armazena o caminho do certificado
 
-    public const PERIODS = [
-        'manhã' => 'Manhã',
-        'tarde' => 'Tarde',
-        'noite' => 'Noite',
     ];
-
+    // transforma esses campos em objectos , não simples campos string!!
     protected function casts(): array
     {
         return [
