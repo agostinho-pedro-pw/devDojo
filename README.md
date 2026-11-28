@@ -152,8 +152,8 @@ git push
 
 Desenvolvido por **mim**, como parte dos meus estudos de programação e Laravel.
 
-- GitHub: [o meu perfil](<URL_DO_TEU_PERFIL_GITHUB>)
-- Repositório: [SGSchool](<URL_DO_TEU_REPOSITORIO>)
+- GitHub: https://github.com/agostinho-pedro-pw
+- Repositório: https://github.com/agostinho-pedro-pw/sgschool-laravel
 
 ## 📄 Licença
 
