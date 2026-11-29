@@ -136,7 +136,9 @@
                                     placceholder="Alguma descrição">{{ old('courseDescription') }}</textarea>
                             </div>
                             <div class="col-12">
-                                <button type="submit" class="btn btn-primary">Criar Curso</button>
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="bi bi-check-circle me-2" aria-hidden="true"></i>Criar Curso
+                                </button>
                             </div>
                         </div>
                     </form>

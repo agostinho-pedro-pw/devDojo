@@ -90,18 +90,7 @@
                         <li><a class="nav-link " href="{{ route('schoolClasses.index') }}">Listar Turmas</a></li>
                     </ul>
                 </li>
-                <li class="nav-item">
-                    <a class="nav-link has-submenu " href="javascript:void(0)" data-bs-toggle="collapse"
-                        data-bs-target="#academicYearsSubmenu" aria-expanded="false">
-                        <i class="bi bi-calendar-range"></i>
-                        <span>Anos Letivos</span>
-                    </a>
-                    <ul id="academicYearsSubmenu" class="submenu collapse list-unstyled">
-                        <li><a class="nav-link " href="{{ route('academicYears.create') }}">Adicionar Ano Letivo</a>
-                        </li>
-                        <li><a class="nav-link " href="{{ route('academicYears.index') }}">Listar Anos Letivos</a></li>
-                    </ul>
-                </li>
+
                 <li class="nav-item">
                     <a class="nav-link has-submenu " href="javascript:void(0)" data-bs-toggle="collapse"
                         data-bs-target="#roomsSubmenu" aria-expanded="false">
@@ -123,6 +112,18 @@
                     <ul id="librarySubmenu" class="submenu collapse  list-unstyled">
                         <li><a class="nav-link " href="{{ route('classes.create')}}">Adicionar Classe</a></li>
                         <li><a class="nav-link " href="{{ route('classes.index')}}">Listar Classes</a></li>
+                    </ul>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link has-submenu " href="javascript:void(0)" data-bs-toggle="collapse"
+                        data-bs-target="#academicYearsSubmenu" aria-expanded="false">
+                        <i class="bi bi-calendar-range"></i>
+                        <span>Anos Letivos</span>
+                    </a>
+                    <ul id="academicYearsSubmenu" class="submenu collapse list-unstyled">
+                        <li><a class="nav-link " href="{{ route('academicYears.create') }}">Adicionar Ano Letivo</a>
+                        </li>
+                        <li><a class="nav-link " href="{{ route('academicYears.index') }}">Listar Anos Letivos</a></li>
                     </ul>
                 </li>
                 {{-- Departamentos: entra no grupo Académico --}}

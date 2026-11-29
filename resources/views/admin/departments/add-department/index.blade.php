@@ -120,7 +120,9 @@
 
                             {{-- Botões de ação --}}
                             <div class="col-12">
-                                <button type="submit" class="btn btn-primary">Criar Departamento</button>{{--
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="bi bi-check-circle me-2" aria-hidden="true"></i>Criar Departamento
+                                </button>{{--
                                 botão de cancelar
                                 <a href="{{ route('departments.index') }}" class="btn btn-light">Cancelar</a>--}}
                             </div>

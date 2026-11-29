@@ -19,12 +19,62 @@
 <!-- Favicon -->
 <link rel="icon" type="image/x-icon" href="{{ asset('favicon.ico') }}">
 
-<!-- Bibliotecas base (Bootstrap e ícones) -->
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+<!-- Scripts e estilos compilados do painel (os mesmos das outras páginas):
+     menu hambúrguer, pesquisa, Bootstrap e ícones -->
+<script type="module" crossorigin src="{{ asset('dashboard/assets/dist/assets/main-ZZRh_wak.js') }}"></script>
+<link rel="stylesheet" crossorigin href="{{ asset('dashboard/assets/dist/assets/main-BV-wpnXD.css') }}">
+<link rel="stylesheet" crossorigin href="{{ asset('dashboard/assets/dist/assets/main-DVYj-QCH.css') }}">
 
-<!-- Estilos específicos da página -->
-<link rel="stylesheet" href="{{ asset('dashboard/assets/css/dashboard.css') }}">
+<!-- Responsividade do dashboard (só ajusta as colunas e alturas por tamanho de ecrã) -->
+<style>
+    /* Cartões de estatísticas: 4 colunas */
+    .dashboard-grid.grid-cols-4 {
+        grid-template-columns: repeat(4, 1fr);
+    }
+
+    /* Gráficos: principal (2/3) + laterais (1/3) */
+    .dashboard-grid.charts-grid {
+        grid-template-columns: 2fr 1fr;
+    }
+
+    /* Alturas dos gráficos (o Chart.js precisa de uma altura definida) */
+    .chart-container-main {
+        position: relative;
+        height: 320px;
+    }
+
+    .chart-container-small {
+        position: relative;
+        height: 60px;
+    }
+
+    /* Tablets: 2 colunas nos cartões; gráficos empilhados */
+    @media (max-width: 991.98px) {
+        .dashboard-grid.grid-cols-4 {
+            grid-template-columns: repeat(2, 1fr);
+        }
+
+        .dashboard-grid.charts-grid,
+        .dashboard-grid.grid-cols-2 {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    /* Telemóveis: 1 coluna, menos espaço e gráfico mais baixo */
+    @media (max-width: 575.98px) {
+        .dashboard-grid.grid-cols-4 {
+            grid-template-columns: 1fr;
+        }
+
+        .dashboard-content {
+            padding: 16px;
+        }
+
+        .chart-container-main {
+            height: 240px;
+        }
+    }
+</style>
 @endsection
 
 @section('content')
@@ -80,12 +130,14 @@
                         <i class="bi bi-plus-lg"></i>
                     </button>
                     <ul class="dropdown-menu dropdown-menu-end">
-                        <li><a class="dropdown-item" href="add-student.html"><i
-                                    class="bi bi-person-plus me-2"></i>Adicionar Estudante</a></li>
-                        <li><a class="dropdown-item" href="add-course.html"><i class="bi bi-book me-2"></i>Adicionar
+
+                        <li><a class="dropdown-item" href="{{ route('courses.create') }}"><i
+                                    class="bi bi-book me-2"></i>Adicionar
                                 Curso</a></li>
-                        <li><a class="dropdown-item" href="add-professor.html"><i
-                                    class="bi bi-person-badge me-2"></i>Adicionar Professor</a></li>
+                        <li><a class="dropdown-item" href="#"><i class="bi bi-person-badge me-2"></i>Adicionar
+                                Professor</a></li>
+                        <li><a class="dropdown-item" href="{{ route('departments.create')}}"><i
+                                    class="bi bi-person-plus me-2"></i>Adicionar Departamento</a></li>
                         <li>
                             <hr class="dropdown-divider">
                         </li>
@@ -210,7 +262,7 @@
 
             <!-- Linha de gráficos -->
             <div class="dashboard-row">
-                <div class="dashboard-grid grid-cols-3" style="grid-template-columns: 2fr 1fr;">
+                <div class="dashboard-grid charts-grid">
                     <!-- Gráfico principal -->
                     <div class="chart-wrapper">
                         <div class="dashboard-card-header">
@@ -364,43 +416,19 @@
     {{--Rodapé--}}
     @include('layouts._include.dashboard.footer')
 
-    <!-- Scripts (Bootstrap, Chart.js e script do painel) -->
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- Chart.js: biblioteca dos gráficos -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+
     <script>
-        document.addEventListener('DOMContentLoaded', function () {
-        if (typeof Chart === 'undefined') return;
-
-        // Destrói um gráfico já existente no canvas (evita conflito com o main.js)
-        function prepararCanvas(id) {
-            const el = document.getElementById(id);
-            if (!el) return null;
-            const existente = Chart.getChart(el);
-            if (existente) existente.destroy();
-            return el;
-        }
-
-        // Mini-gráfico (sparkline) reutilizável
-        function criarSparkline(id, valores, cor) {
-            const el = prepararCanvas(id);
-            if (!el) return;
-
-            new Chart(el, {
+        // Desenha um sparkline (mini gráfico de linha, sem eixos)
+        function sparkline(id, dados, cor) {
+            new Chart(document.getElementById(id), {
                 type: 'line',
                 data: {
-                    labels: valores.map((_, i) => i + 1),
-                    datasets: [{
-                        data: valores,
-                        borderColor: cor,
-                        backgroundColor: cor + '22',
-                        borderWidth: 2,
-                        fill: true,
-                        tension: 0.4,
-                        pointRadius: 0
-                    }]
+                    labels: dados.map((_, i) => i),
+                    datasets: [{ data: dados, borderColor: cor, borderWidth: 2, pointRadius: 0, tension: 0.4 }]
                 },
                 options: {
-                    responsive: true,
                     maintainAspectRatio: false,
                     plugins: { legend: { display: false }, tooltip: { enabled: false } },
                     scales: { x: { display: false }, y: { display: false } }
@@ -408,55 +436,26 @@
             });
         }
 
-        // Receitas da Universidade
-        const earnings = prepararCanvas('earningsChart');
-        if (earnings) {
-            new Chart(earnings, {
-                type: 'line',
-                data: {
-                    labels: ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'],
-                    datasets: [
-                        {
-                            label: 'Receitas',
-                            data: [3200, 4100, 3800, 5200, 4800, 6100, 5700, 6800, 6300, 7200, 6900, 8000],
-                            borderColor: '#0d6efd',
-                            backgroundColor: '#0d6efd22',
-                            borderWidth: 2,
-                            fill: true,
-                            tension: 0.4,
-                            pointRadius: 3
-                        },
-                        {
-                            label: 'Despesas',
-                            data: [2400, 2900, 2700, 3500, 3300, 4000, 3800, 4400, 4100, 4700, 4500, 5100],
-                            borderColor: '#198754',
-                            backgroundColor: '#19875422',
-                            borderWidth: 2,
-                            fill: true,
-                            tension: 0.4,
-                            pointRadius: 3
-                        }
-                    ]
-                },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    interaction: { mode: 'index', intersect: false },
-                    plugins: { legend: { position: 'bottom' } },
-                    scales: {
-                        y: { beginAtZero: true, grid: { color: 'rgba(0,0,0,0.05)' } },
-                        x: { grid: { display: false } }
-                    }
-                }
-            });
-        }
+        // Gráfico principal (valores de exemplo)
+        new Chart(document.getElementById('earningsChart'), {
+            type: 'line',
+            data: {
+                labels: ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'],
+                datasets: [{
+                    data: [12, 19, 14, 22, 18, 26, 24, 30, 27, 33, 31, 38],
+                    borderColor: '#0d6efd',
+                    backgroundColor: 'rgba(13,110,253,.1)',
+                    fill: true,
+                    tension: 0.4
+                }]
+            },
+            options: { maintainAspectRatio: false, plugins: { legend: { display: false } } }
+        });
 
-        // Sparklines das estatísticas laterais
-        criarSparkline('visitsSparkline', [20, 35, 28, 50, 42, 65, 55], '#0dcaf0');
-        criarSparkline('pageViewsSparkline', [30, 25, 45, 40, 60, 52, 70], '#198754');
-        criarSparkline('bounceRateSparkline', [48, 45, 50, 44, 46, 41, 42], '#ffc107');
-    });
+        // Os 3 sparklines (valores de exemplo)
+        sparkline('visitsSparkline', [5, 9, 7, 12, 10, 15, 14], '#0d6efd');
+        sparkline('pageViewsSparkline', [8, 6, 10, 9, 13, 12, 16], '#198754');
+        sparkline('bounceRateSparkline', [14, 12, 13, 10, 11, 8, 9], '#dc3545');
     </script>
-    <script src="{{ asset('dashboard/assets/js/main.js') }}"></script>
 
     @endsection

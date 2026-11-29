@@ -81,7 +81,7 @@
     <main class="dashboard-content" id="main-content">
         <div class="container-fluid">
             <div class="mb-4">
-                <h1 class="h3 fw-bold mb-1">Adicionar Ano Letivo</h1>
+                <h1 class="h3 fw-bold mb-1">Adicionar Ano Lectivo</h1>
                 <p class="text-muted mb-0">Criar um novo ano letivo.</p>
             </div>
 
@@ -119,7 +119,9 @@
                                     value="{{ old('end_date') }}" required>
                             </div>
                             <div class="col-12">
-                                <button type="submit" class="btn btn-primary">Criar Ano Letivo</button>
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="bi bi-check-circle me-2" aria-hidden="true"></i>Criar Ano Lectivo
+                                </button>
                             </div>
                         </div>
                     </form>

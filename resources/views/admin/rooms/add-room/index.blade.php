@@ -113,7 +113,9 @@
 
                             {{-- Botão de envio --}}
                             <div class="col-12">
-                                <button type="submit" class="btn btn-primary">Criar Sala</button>{{--botão de cancelar
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="bi bi-check-circle me-2" aria-hidden="true"></i>Criar Sala
+                                </button>{{--botão de cancelar
                                 <a href="{{ route('rooms.index') }}" class="btn btn-light">Cancelar</a>--}}
                             </div>
                         </div>
