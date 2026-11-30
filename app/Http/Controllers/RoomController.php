@@ -12,7 +12,8 @@ class RoomController extends Controller
     // Lista todas as salas por ordem alfabética da designação
     public function index()
     {
-        $rooms = Room::orderBy('designacao')->get();
+        // 
+        $rooms = Room::orderBy('designation', 'asc')->get();
 
         return view('admin.rooms.all-rooms.index', compact('rooms'));
     }
@@ -27,8 +28,8 @@ class RoomController extends Controller
     public function store(Request $request)
     {
         Room::create($request->only([
-            'designacao',
-            'capacidade',
+            'designation',
+            'capacity',
         ]));
 
         return redirect()
@@ -49,8 +50,8 @@ class RoomController extends Controller
     public function update(Request $request, Room $room)
     {
         $room->update($request->only([
-            'designacao',
-            'capacidade',
+            'designation',
+            'capacity',
         ]));
 
         return redirect()

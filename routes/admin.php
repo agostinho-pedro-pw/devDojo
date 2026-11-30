@@ -16,11 +16,8 @@ use Illuminate\Support\Facades\Route;
 Route::redirect('/', '/dashboard')->name('dashboard_sec');
 Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
 
-// Inscrições
-Route::redirect('/register', '/enrollments/create')->name('register');
-
-Route::resource('enrollments', EnrollmentController::class)
-    ->only(['index', 'show', 'edit', 'update', 'destroy']);
+// Inscrição
+Route::resource('enrollments', EnrollmentController::class);
 
 Route::post('/enrollments/{enrollment}/accept', [EnrollmentController::class, 'accept'])
     ->name('enrollments.accept');

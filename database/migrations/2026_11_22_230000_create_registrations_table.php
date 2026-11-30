@@ -22,7 +22,7 @@ return new class extends Migration
             $table->string('schoolClass')->nullable();
             $table->string('academicYear', 20)->nullable();
             $table->string('room', 30)->nullable();
-            $table->string('turno', 20)->nullable();
+            $table->string('period', 20)->nullable();
             $table->timestamps();
             $table->softDeletes();
         });

@@ -64,7 +64,7 @@
                         <span>Inscrição</span>
                     </a>
                     <ul id="enrollmentsSubmenu" class="submenu collapse list-unstyled">
-                        <li><a class="nav-link " href="{{ route('register') }}">Fazer inscrição</a></li>
+                        <li><a class="nav-link " href="{{ route('enrollments.create') }}">Fazer inscrição</a></li>
                         <li><a class="nav-link " href="{{ route('enrollments.index') }}">Listar inscrições</a></li>
                     </ul>
                 <li class="nav-item">

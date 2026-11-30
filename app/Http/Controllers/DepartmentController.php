@@ -12,7 +12,8 @@ class DepartmentController extends Controller
     // Lista todos os departamentos por ordem alfabética do nome
     public function index(): View
     {
-        $departments = Department::orderBy('department_name')->get();
+        // foi usado 'esc' para ordenar os departamentos por ordem de criação, do mais antigo para o mais recente.
+        $departments = Department::orderBy('department_id', 'asc')->get();
 
         return view('admin.departments.departments.index', compact('departments'));
     }

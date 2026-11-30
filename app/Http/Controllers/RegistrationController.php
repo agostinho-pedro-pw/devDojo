@@ -10,7 +10,8 @@ class RegistrationController extends Controller
     // Lista as matrículas.
     public function index()
     {
-        $registrations = Registration::orderByDesc('id')->get();
+        // foi usado 'esc' para ordenar os departamentos por ordem de criação, do mais antigo para o mais recente.
+        $registrations = Registration::orderBy('id', 'esc')->get();
 
         return view('admin.students.all-students.index', compact('registrations'));
     }
