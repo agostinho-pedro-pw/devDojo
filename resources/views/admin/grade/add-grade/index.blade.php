@@ -72,16 +72,16 @@
                         @csrf
                         <div class="row g-3">
                             <div class="col-md-6">
-                                <label for="nome_classe" class="form-label">Nome da Classe <span
+                                <label for="classLevelName" class="form-label">Nome da Classe <span
                                         class="text-danger"></span></span></label>
-                                <input type="text" class="form-control" id="nome_classe" name="nome_classe"
-                                    value="{{ old('nome_classe') }}" placeholder="Ex.: 10.ª Classe">
+                                <input type="text" class="form-control" id="classLevelName" name="classLevelName"
+                                    value="{{ old('classLevelName') }}" placeholder="Ex.: 10.ª Classe">
                             </div>
 
                             <div class="col-12">
-                                <label for="descricao" class="form-label">Descrição</label>
-                                <textarea class="form-control" id="descricao" name="descricao" rows="4"
-                                    placeholder="Descrição da classe (opcional)">{{ old('descricao') }}</textarea>
+                                <label for="description" class="form-label">Descrição</label>
+                                <textarea class="form-control" id="description" name="description" rows="4"
+                                    placeholder="Descrição da classe (opcional)">{{ old('description') }}</textarea>
                             </div>
 
                             <div class="col-12 mt-3 d-flex flex-wrap gap-2">

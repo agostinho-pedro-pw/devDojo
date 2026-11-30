@@ -24,42 +24,40 @@ class ClassLevelController extends Controller
     // Guarda um novo nível de classe.
     public function store(Request $request)
     {
-        $validated = $request->validate([
-            'classLevelName' => ['required', 'string', 'max:255'],
-            'description' => ['nullable', 'string'],
-        ]);
 
-        ClassLevel::create($validated);
+        ClassLevel::create($request->only([
+            'classLevelName',
+            'description',
+        ]));
+        // dd($request->all());
 
         return redirect()
-            ->route('class-levels.index')
-            ->with('success', 'Nível de classe criado com sucesso.');
+            ->route('classes.index')
+            ->with('success', 'Classe criado com sucesso.');
     }
 
     // Mostra os detalhes de um nível de classe.
     public function show(ClassLevel $classLevel)
     {
-        return view('admin.classes.class-info.index', compact('classLevel'));
+        return view('admin.grade.grade-info.index', compact('classLevel'));
     }
 
     // Mostra o formulário para editar um nível de classe.
     public function edit(ClassLevel $classLevel)
     {
-        return view('admin.classes.edit-class.index', compact('classLevel'));
+        return view('admin.grade.edit-grade.index', compact('classLevel'));
     }
 
     // Atualiza um nível de classe.
     public function update(Request $request, ClassLevel $classLevel)
     {
-        $validated = $request->validate([
-            'classLevelName' => ['required', 'string', 'max:255'],
-            'description' => ['nullable', 'string'],
-        ]);
-
-        $classLevel->update($validated);
+        $classLevel->update($request->only([
+            'classLevelName',
+            'description',
+        ]));
 
         return redirect()
-            ->route('class-levels.index')
+            ->route('classes.index')
             ->with('success', 'Nível de classe atualizado com sucesso.');
     }
 
@@ -69,7 +67,7 @@ class ClassLevelController extends Controller
         $classLevel->delete();
 
         return redirect()
-            ->route('class-levels.index')
+            ->route('classes.index')
             ->with('success', 'Nível de classe eliminado com sucesso.');
     }
 }

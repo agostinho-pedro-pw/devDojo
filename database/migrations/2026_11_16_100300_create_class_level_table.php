@@ -10,7 +10,7 @@ return new class extends Migration
     {
         Schema::create('class_levels', function (Blueprint $table) {
             $table->id('classLevelId');
-            $table->string('classLevelName');
+            $table->string('classLevelName')->nullable();
             $table->text('description')->nullable();
             $table->timestamps();
         });

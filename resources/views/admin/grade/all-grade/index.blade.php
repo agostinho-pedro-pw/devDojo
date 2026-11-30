@@ -178,7 +178,7 @@
             {{-- Título da página --}}
             <div class="mb-4">
                 <h1 class="h3 fw-bold mb-1">Listar Classes</h1>
-                <p class="text-muted mb-0">Gerir as classes escolares.</p>
+                <p class="text-muted mb-0">Gerir as classes.</p>
             </div>
 
             <div class="dashboard-card">
@@ -231,9 +231,9 @@
                         {{-- Uma linha por classe --}}
                         @foreach ($classLevels as $classLevel)
                         <tr>
-                            <td class="py-2">{{ $classLevel->id_classe }}</td>
-                            <td class="fw-semibold py-2">{{ $classLevel->nome_classe }}</td>
-                            <td class="text-muted py-2">{{ $classLevel->descricao ?: '—' }}</td>
+                            <td class="py-2">{{ $classLevel->classLevelId }}</td>
+                            <td class="fw-semibold py-2">{{ $classLevel->classLevelName }}</td>
+                            <td class="text-muted py-2">{{ $classLevel->description }}</td>
 
                             {{-- Ações: Detalhes, Editar e Eliminar --}}
                             <td class="text-center text-nowrap py-2">

@@ -62,21 +62,21 @@
 
             <div class="dashboard-card">
                 <div class="dashboard-card-header py-4 px-4">
-                    <h2 class="h5 mb-0">{{ $classLevel->nome_classe }}</h2>
+                    <h2 class="h5 mb-0">{{ $classLevel->classLevelName }}</h2>
                 </div>
                 <div class="dashboard-card-body p-4">
                     <div class="row g-4">
                         <div class="col-md-6 col-xl-4">
                             <span class="small text-muted d-block">ID</span>
-                            <span class="fw-semibold">{{ $classLevel->id_classe }}</span>
+                            <span class="fw-semibold">{{ $classLevel->classLevelId }}</span>
                         </div>
                         <div class="col-md-6 col-xl-4">
                             <span class="small text-muted d-block">Nome da Classe</span>
-                            <span class="fw-semibold">{{ $classLevel->nome_classe }}</span>
+                            <span class="fw-semibold">{{ $classLevel->classLevelName }}</span>
                         </div>
                         <div class="col-12">
                             <span class="small text-muted d-block">Descrição</span>
-                            <span>{{ $classLevel->descricao ?: '—' }}</span>
+                            <span class="fw-semibold">{{ $classLevel->description }}</span>
                         </div>
                         <div class="col-md-6 col-xl-4">
                             <span class="small text-muted d-block">Criada em</span>

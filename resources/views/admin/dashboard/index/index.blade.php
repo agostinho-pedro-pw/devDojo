@@ -15,12 +15,11 @@
 <link rel="dns-prefetch" href="https://flagcdn.com">
 {{--Usei o include, para dinamizar a nomeação de nomes nas páginas--}}
 
-
 <!-- Favicon -->
 <link rel="icon" type="image/x-icon" href="{{ asset('favicon.ico') }}">
 
 <!-- Scripts e estilos compilados do painel (os mesmos das outras páginas):
-     menu hambúrguer, pesquisa, Bootstrap e ícones -->
+    menu hambúrguer, pesquisa, Bootstrap e ícones -->
 <script type="module" crossorigin src="{{ asset('dashboard/assets/dist/assets/main-ZZRh_wak.js') }}"></script>
 <link rel="stylesheet" crossorigin href="{{ asset('dashboard/assets/dist/assets/main-BV-wpnXD.css') }}">
 <link rel="stylesheet" crossorigin href="{{ asset('dashboard/assets/dist/assets/main-DVYj-QCH.css') }}">
@@ -202,7 +201,7 @@
                             <div class="stat-change text-success small fw-semibold">
                                 <!--<i class="bi bi-arrow-up" style="font-size: 12px;"></i> +3-->
                             </div>
-                            <div class="text-muted" style="font-size: 0.75rem;">_</div>
+                            <div class="text-muted" style="font-size: 0.75rem;"></div>
                         </div>
                     </div>
                     <div class="dashboard-card">
@@ -219,7 +218,7 @@
                             <div class="stat-change text-success small fw-semibold">
                                 <!--<i class="bi bi-arrow-up" style="font-size: 12px;"></i> +412-->
                             </div>
-                            <div class="text-muted" style="font-size: 0.75rem;">_</div>
+                            <div class="text-muted" style="font-size: 0.75rem;"></div>
                         </div>
                     </div>
                     <div class="dashboard-card">
@@ -236,7 +235,7 @@
                             <div class="stat-change text-success small fw-semibold">
                                 <!--<i class="bi bi-arrow-up" style="font-size: 12px;"></i> +8-->
                             </div>
-                            <div class="text-muted" style="font-size: 0.75rem;">_</div>
+                            <div class="text-muted" style="font-size: 0.75rem;"></div>
                         </div>
                     </div>
                     <div class="dashboard-card">
@@ -253,7 +252,7 @@
                             <div class="stat-change text-success small fw-semibold">
                                 <!--<i class="bi bi-arrow-up" style="font-size: 12px;"></i> +0.3-->
                             </div>
-                            <div class="text-muted" style="font-size: 0.75rem;">_</div>
+                            <div class="text-muted" style="font-size: 0.75rem;"></div>
                         </div>
                     </div>
                 </div>
@@ -266,7 +265,7 @@
                     <!-- Gráfico principal -->
                     <div class="chart-wrapper">
                         <div class="dashboard-card-header">
-                            <h5 class="dashboard-card-title">Receitas da Universidade</h5>
+                            <h5 class="dashboard-card-title">Receitas da Instituição</h5>
                         </div>
                         <div class="chart-container-main">
                             <canvas id="earningsChart"></canvas>
@@ -419,6 +418,7 @@
     <!-- Chart.js: biblioteca dos gráficos -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
 
+    <!-- Gráfico SparkLine refeito no layout p«rincipal-->
     <script>
         // Desenha um sparkline (mini gráfico de linha, sem eixos)
         function sparkline(id, dados, cor) {
