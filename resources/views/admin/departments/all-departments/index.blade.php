@@ -69,14 +69,7 @@
 
 <div class="main-wrapper" id="mainWrapper">
     {{-- Cabeçalho superior: botão do menu --}}
-    <header class="navbar top-navbar">
-        <div class="container-fluid d-flex align-items-center h-100">
-            <button type="button" class="hamburger-menu" id="sidebarToggle" aria-label="Abrir ou fechar a barra lateral"
-                aria-controls="sidebar">
-                <i class="bi bi-list"></i>
-            </button>
-        </div>
-    </header>
+    @include('layouts.header')
 
     {{-- Conteúdo principal --}}
     <main class="dashboard-content" id="main-content">

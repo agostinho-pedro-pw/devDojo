@@ -67,17 +67,7 @@
 @include('layouts.sidebar')
 
 <div class="main-wrapper" id="mainWrapper">
-    <header class="navbar top-navbar">
-        <div class="container-fluid d-flex align-items-center h-100">
-            <button type="button" class="hamburger-menu" id="sidebarToggle"
-                aria-label="Abrir ou fechar a barra lateral">
-                <i class="bi bi-list"></i>
-            </button>
-            <nav aria-label="Navegação estrutural" class="d-none d-lg-block ms-3">
-
-            </nav>
-        </div>
-    </header>
+    @include('layouts.header')
 
     <main class="dashboard-content" id="main-content">
         <div class="container-fluid">

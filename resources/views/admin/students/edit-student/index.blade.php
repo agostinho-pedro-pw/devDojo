@@ -6,20 +6,7 @@
     @include('layouts.sidebar')
 
     <div class="main-wrapper" id="mainWrapper">
-        <header class="navbar top-navbar">
-            <div class="container-fluid">
-                <button type="button" class="hamburger-menu" id="sidebarToggle" aria-label="Abrir ou fechar a barra lateral">
-                    <i class="bi bi-list"></i>
-                </button>
-                <nav aria-label="Navegação estrutural" class="ms-3">
-                    <ol class="breadcrumb mb-0">
-                        <li class="breadcrumb-item"><a href="{{ route('dashboard') }}">Painel</a></li>
-                        <li class="breadcrumb-item"><a href="{{ route('all-students') }}">Matrículas</a></li>
-                        <li class="breadcrumb-item active" aria-current="page">Editar</li>
-                    </ol>
-                </nav>
-            </div>
-        </header>
+        @include('layouts.header')
 
         <main class="dashboard-content">
             <div class="container-fluid">

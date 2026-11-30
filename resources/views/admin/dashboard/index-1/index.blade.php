@@ -85,69 +85,7 @@
 <!-- Main Content Wrapper -->
 <div class="main-wrapper" id="mainWrapper">
     <!-- Header -->
-    <header class="navbar top-navbar">
-        <div class="container-fluid d-flex align-items-center h-100">
-            <!-- Hamburger Menu -->
-            <button type="button" class="hamburger-menu" id="sidebarToggle" aria-label="Alternar barra lateral"
-                aria-controls="sidebar">
-                <i class="bi bi-list"></i>
-            </button>
-
-            <!-- Breadcrumb for desktop -->
-            <nav aria-label="Navegação estrutural do cabeçalho" class="d-none d-lg-block ms-3">
-                <ol class="breadcrumb mb-0">
-                    <li class="breadcrumb-item"><a href="#">Início</a></li>
-                    <li class="breadcrumb-item active">Painel</li>
-                </ol>
-            </nav>
-            <!-- Quick Actions -->
-            <div class="dropdown">
-                <button type="button" class="btn btn-light btn-icon" data-bs-toggle="dropdown"
-                    aria-label="Ações rápidas">
-                    <i class="bi bi-plus-lg"></i>
-                </button>
-                <ul class="dropdown-menu dropdown-menu-end">
-                    <li><a class="dropdown-item" href="add-student.html"><i class="bi bi-person-plus me-2"></i>Adicionar
-                            Estudante</a></li>
-                    <li><a class="dropdown-item" href="add-course.html"><i class="bi bi-book me-2"></i>Adicionar
-                            Curso</a></li>
-                    <li><a class="dropdown-item" href="add-professor.html"><i
-                                class="bi bi-person-badge me-2"></i>Adicionar Professor</a></li>
-                    <li>
-                        <hr class="dropdown-divider">
-                    </li>
-                    <li><a class="dropdown-item" href="#"><i class="bi bi-calendar-plus me-2"></i>Agendar
-                            Evento</a>
-                    </li>
-                </ul>
-            </div>
-
-            <!-- User Menu -->
-            <div class="dropdown">
-                <button type="button" class="btn btn-light d-flex align-items-center" data-bs-toggle="dropdown"
-                    aria-label="Menu da conta de Sarah Johnson">
-                    <span class="user-avatar me-2">
-                        SJ
-                    </span>
-                    <span class="d-none d-md-inline">Miguel Hamuyele</span>
-                    <i class="bi bi-chevron-down ms-1"></i>
-                </button>
-                <ul class="dropdown-menu dropdown-menu-end">
-                    <li><a class="dropdown-item" href="#"><i class="bi bi-person me-2"></i>Perfil</a></li>
-                    <li><a class="dropdown-item" href="#"><i class="bi bi-gear me-2"></i>Configurações</a></li>
-                    <li><a class="dropdown-item" href="#"><i class="bi bi-question-circle me-2"></i>Help
-                            Center</a></li>
-                    <li>
-                        <hr class="dropdown-divider">
-                    </li>
-                    <li><a class="dropdown-item" href="#"><i class="bi bi-box-arrow-right me-2"></i>Terminar
-                            Sessão</a>
-                    </li>
-                </ul>
-            </div>
-        </div>
-</div>
-</header>
+    @include('layouts.header')
 
 <!-- Main Content -->
 <main class="dashboard-content" id="main-content">

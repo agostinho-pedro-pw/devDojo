@@ -1,9 +1,18 @@
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<header class="navbar top-navbar">
+    <div class="container-fluid d-flex align-items-center h-100">
+        <button
+            type="button"
+            class="hamburger-menu"
+            id="sidebarToggle"
+            aria-label="Abrir ou fechar a barra lateral"
+            aria-controls="sidebar"
+        >
+            <i class="bi bi-list"></i>
+        </button>
 
-    <title>@yield('title', 'sgSchool')</title>
-    <meta name="description" content="sgSchool - Painel moderno de gestão educacional para universidades">
-    <meta name="keywords" content="educação, painel, universidade, gestão, administração">
-    <meta name="author" content="Agostinho Pedro">
-</head>
+        <nav aria-label="Navegação estrutural" class="d-none d-lg-block ms-3">
+        </nav>
+
+        <div class="navbar-brand d-lg-none fw-bold me-auto">sgSchool</div>
+    </div>
+</header>
