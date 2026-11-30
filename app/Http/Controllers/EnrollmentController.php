@@ -15,7 +15,7 @@ class EnrollmentController extends Controller
             ->orderByDesc('id')
             ->get();
 
-        return view('admin.dashboard.enrollment-applications.index', compact('enrollments'));
+        return view('admin.enrollments.all-enrollments.index', compact('enrollments'));
     }
 
     // Mostra o formulário de criação com os cursos existentes.
@@ -23,7 +23,7 @@ class EnrollmentController extends Controller
     {
         $courses = Course::orderBy('courseName')->get();
 
-        return view('admin.dashboard.enrollments.index', compact('courses'));
+        return view('admin.enrollments.add-enrollment.index', compact('courses'));
     }
 
     // Guarda uma nova inscrição e os caminhos dos documentos enviados.
@@ -48,6 +48,7 @@ class EnrollmentController extends Controller
                 ->store('enrollments/certificados', 'local');
         }
         $data['applicationDate'] = now()->toDateString();
+
         Enrollment::create($data);
 
         return redirect()
@@ -60,7 +61,7 @@ class EnrollmentController extends Controller
     {
         $enrollment->load('course');
 
-        return view('admin.dashboard.enrollment-applications.show', compact('enrollment'));
+        return view('admin.enrollments.enrollment-info.index', compact('enrollment'));
     }
 
     // Mostra o formulário de edição e carrega a lista de cursos.
@@ -69,7 +70,7 @@ class EnrollmentController extends Controller
         $courses = Course::orderBy('courseName')->get();
 
         return view(
-            'admin.dashboard.enrollment-applications.edit',
+            'admin.enrollments.edit-enrollment.index',
             compact('enrollment', 'courses')
         );
     }
