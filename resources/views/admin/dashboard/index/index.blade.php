@@ -85,7 +85,7 @@
 <div class="search-backdrop" id="searchBackdrop"></div>
 <div class="sidebar-overlay" id="sidebarOverlay"></div>
 <!-- Sidebar -->
-@include('layouts._include.dashboard.sidebar')
+@include('layouts.sidebar')
 
 <!-- Contentor principal -->
 <div class="main-wrapper" id="mainWrapper">
@@ -413,7 +413,7 @@
     </main>
 
     {{--Rodapé--}}
-    @include('layouts._include.dashboard.footer')
+    @include('layouts.footer')
 
     <!-- Chart.js: biblioteca dos gráficos -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>

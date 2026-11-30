@@ -23,7 +23,7 @@
                         <span>Painel</span>
                         /a>--}}
                         <ul id="dashboardSubmenu" class="submenu collapse show list-unstyled">
-                            <li><a class="nav-link active" href="{{ route('dashboard') }}">Painel v.1</a></li>{{--
+                            <li><a class="nav-link active" href="{{ route('dashboard') }}">Painel </a></li>{{--
                             <li><a class="nav-link " href="{{ route('dashboard-1')  }}">Painel v.2</a></li>
                             <li><a class="nav-link " href="{{ route('dashboard-2')}}">Painel v.3</a></li>
                             <li><a class="nav-link " href="{{ route('analytics')}}">Análises</a></li>
