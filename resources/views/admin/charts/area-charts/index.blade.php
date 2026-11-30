@@ -1,13 +1,12 @@
-@extends('layouts.admin')
+@extends('layouts.main')
 
 @section('title', 'Gráficos de área - Painel sgSchool')
 
 @section('language', 'pt-PT')
 
 @section('head')
-<meta name="description" content="sgSchool - Plataforma moderna de gestão escolar para instituições de ensino">
-    <meta name="keywords" content="educação, painel, ensino, gestão, administração">
-    <meta name="author" content="Agostinho Pedro">
+
+
 
     <!-- Preconnect to external domains -->
     <link rel="preconnect" href="https://images.unsplash.com" crossorigin>

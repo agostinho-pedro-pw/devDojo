@@ -1,13 +1,12 @@
-@extends('layouts.admin')
+@extends('layouts.main')
 
 @section('title', 'Painel - Variante 1 - sgSchool')
 
 @section('language', 'pt-PT')
 
 @section('head')
-<meta name="description" content="sgSchool - Painel moderno de gestão escolar para universidades">
-<meta name="keywords" content="educação, painel, universidade, gestão, administração">
-<meta name="author" content="Agostinho Pedro">
+
+
 
 <!-- Preconnect to external domains -->
 <link rel="preconnect" href="https://images.unsplash.com" crossorigin>
@@ -82,7 +81,7 @@
 <div class="sidebar-overlay" id="sidebarOverlay"></div>
 
 <!-- Sidebar, painel lateral do site usando include -->
-@include('layouts._include.dashboard.sidebar')
+@include('layouts.sidebar')
 <!-- Main Content Wrapper -->
 <div class="main-wrapper" id="mainWrapper">
     <!-- Header -->
@@ -497,7 +496,7 @@
 </main>
 
 {{--Rodapé--}}
-@include('layouts._include.dashboard.footer')
+@include('layouts.footer')
 </div>
 
 <script>

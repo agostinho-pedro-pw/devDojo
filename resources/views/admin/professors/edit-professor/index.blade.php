@@ -1,13 +1,12 @@
-@extends('layouts.admin')
+@extends('layouts.main')
 
 @section('title', 'Editar Professor - Painel sgSchool')
 
 @section('language', 'pt-PT')
 
 @section('head')
-<meta name="description" content="sgSchool - Painel moderno de gestão escolar para universidades">
-    <meta name="keywords" content="educação, painel, universidade, gestão, administração">
-    <meta name="author" content="Agostinho Pedro">
+
+
 
     <!-- Preconnect to external domains -->
     <link rel="preconnect" href="https://images.unsplash.com" crossorigin>
@@ -81,7 +80,7 @@
 
 
     <!-- Sidebar dentro do layouts admin -->
-    @include('layouts._include.dashboard.sidebar')
+    @include('layouts.sidebar')
 
     <!-- Main Content Wrapper -->
     <div class="main-wrapper" id="mainWrapper">
@@ -646,7 +645,7 @@
         </main>
 
         <!-- Footer -->
-        @include('layouts._include.dashboard.footer')
+        @include('layouts.footer')
     </div>
 
     <script>

@@ -1,13 +1,12 @@
-@extends('layouts.admin')
+@extends('layouts.main')
 
 @section('title', 'Perfil do estudante - Painel sgSchool')
 
 @section('language', 'pt-PT')
 
 @section('head')
-<meta name="description" content="sgSchool - Plataforma moderna de gestão escolar">
-<meta name="keywords" content="educação, painel, escola, gestão, administração">
-<meta name="author" content="Agostinho Pedro">
+
+
 
 <!-- Ligação prévia aos domínios externos -->
 <link rel="preconnect" href="https://ui-avatars.com" crossorigin>
@@ -81,7 +80,7 @@ $shiftLabels = ['manha' => 'Manhã', 'tarde' => 'Tarde', 'noite' => 'Noite'];
 <div class="sidebar-overlay" id="sidebarOverlay"></div>
 
 <!-- Barra lateral -->
-@include('layouts._include.dashboard.sidebar')
+@include('layouts.sidebar')
 
 <!-- Área principal -->
 <div class="main-wrapper" id="mainWrapper">

@@ -1,13 +1,12 @@
-@extends('layouts.admin')
+@extends('layouts.main')
 
 @section('title', 'Ver mensagem - Painel sgSchool')
 
 @section('language', 'en')
 
 @section('head')
-<meta name="description" content="sgSchool - Plataforma moderna de gestão escolar para escolas e universidades">
-    <meta name="keywords" content="education, dashboard, university, management, admin">
-    <meta name="author" content="Agostinho Pedro">
+
+
 
     <!-- Preconnect to external domains -->
     <link rel="preconnect" href="https://images.unsplash.com" crossorigin>
@@ -63,7 +62,7 @@
     <div class="search-backdrop" id="searchBackdrop"></div>
     <div class="sidebar-overlay" id="sidebarOverlay"></div>
     <!-- Sidebar -->
-    @include('layouts._include.dashboard.sidebar')
+    @include('layouts.sidebar')
     <!-- Main Content Wrapper -->
     <div class="main-wrapper" id="mainWrapper">
         <!-- Header -->

@@ -1,4 +1,4 @@
-@extends('layouts.admin')
+@extends('layouts.main')
 
 @section('title', 'Recuperação da Palavra-passe - sgSchool')
 

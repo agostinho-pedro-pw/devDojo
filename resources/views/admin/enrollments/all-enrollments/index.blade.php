@@ -1,5 +1,5 @@
 {{-- Página: Lista de candidaturas de matrícula (herda o layout do painel admin) --}}
-@extends('layouts.admin')
+@extends('layouts.main')
 
 @section('title', 'Candidaturas de Matrícula')
 
@@ -7,9 +7,8 @@
 
 {{-- Cabeçalho do HTML: meta tags, favicon, assets compilados e estilos da página --}}
 @section('head')
-<meta name="description" content="sgSchool - Candidaturas de matrícula">
-<meta name="keywords" content="educação, candidatura, matrícula, estudante">
-<meta name="author" content="Agostinho Pedro">
+
+
 
 <link rel="icon" type="image/x-icon" href="{{ asset('favicon.ico') }}">
 <script type="module" crossorigin src="{{ asset('dashboard/assets/dist/assets/main-ZZRh_wak.js') }}"></script>
@@ -152,7 +151,7 @@
     <div class="sidebar-overlay" id="sidebarOverlay"></div>
 
     {{-- Barra lateral --}}
-    @include('layouts._include.dashboard.sidebar')
+    @include('layouts.sidebar')
 
     <div class="main-wrapper" id="mainWrapper">
         {{-- Cabeçalho superior: botão do menu --}}
@@ -341,7 +340,7 @@
         </main>
 
         {{-- Rodapé --}}
-        @include('layouts._include.dashboard.footer')
+        @include('layouts.footer')
     </div>
 </div>
 

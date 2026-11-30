@@ -1,10 +1,10 @@
-@extends('layouts.admin')
+@extends('layouts.main')
 
 @section('title', 'Editar Ano Letivo - sgSchool')
 @section('language', 'pt-PT')
 
 @section('head')
-<meta name="description" content="Editar um ano letivo">
+
 <link rel="icon" type="image/x-icon" href="{{ asset('favicon.ico') }}">
 <script type="module" crossorigin src="{{ asset('dashboard/assets/dist/assets/main-ZZRh_wak.js') }}"></script>
 <link rel="stylesheet" crossorigin href="{{ asset('dashboard/assets/dist/assets/main-BV-wpnXD.css') }}">
@@ -64,7 +64,7 @@
 @section('content')
 <a href="#main-content" class="visually-hidden-focusable">Saltar para o conteúdo principal</a>
 <div class="sidebar-overlay" id="sidebarOverlay"></div>
-@include('layouts._include.dashboard.sidebar')
+@include('layouts.sidebar')
 
 <div class="main-wrapper" id="mainWrapper">
     <header class="navbar top-navbar">
@@ -129,6 +129,6 @@
         </div>
     </main>
     {{--Rodapé--}}
-    @include('layouts._include.dashboard.footer')
+    @include('layouts.footer')
 </div>
 @endsection

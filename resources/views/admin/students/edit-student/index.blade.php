@@ -1,9 +1,9 @@
-@extends('layouts.admin')
+@extends('layouts.main')
 
 @section('title', 'Editar matrícula - sgSchool')
 
 @section('content')
-    @include('layouts._include.dashboard.sidebar')
+    @include('layouts.sidebar')
 
     <div class="main-wrapper" id="mainWrapper">
         <header class="navbar top-navbar">
