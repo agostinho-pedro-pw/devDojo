@@ -11,7 +11,6 @@ class ClassLevel extends Model
     use HasFactory;
 
     protected $table = 'class_levels';
-
     protected $primaryKey = 'classLevelId';
 
     protected $fillable = [

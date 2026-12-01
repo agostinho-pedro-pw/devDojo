@@ -221,11 +221,11 @@
                         {{-- Uma linha por turma --}}
                         @foreach ($schoolClasses as $schoolClass)
                         <tr>
-                            <td class="fw-semibold py-2">{{ $schoolClass->nomeTurma }}</td>
-                            <td class="py-2">{{ $schoolClass->classe }}</td>
+                            <td class="fw-semibold py-2">{{ $schoolClass->className }}</td>
+                            <td class="py-2">{{ $schoolClass->classLevel->classLevelName ?? '—' }}</td>
                             <td class="py-2">{{ $schoolClass->course->courseName ?? '—' }}</td>
-                            <td class="py-2">{{ ucfirst($schoolClass->periodo) }}</td>
-                            <td class="py-2">{{ $schoolClass->room->designacao ?? '—' }}</td>
+                            <td class="py-2">{{ ucfirst($schoolClass->period) }}</td>
+                            <td class="py-2">{{ $schoolClass->room->designation ?? '—' }}</td>
 
                             {{-- Ações: Detalhes, Editar e Eliminar --}}
                             <td class="text-center text-nowrap py-2">

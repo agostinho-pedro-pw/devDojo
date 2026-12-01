@@ -31,8 +31,13 @@ class SchoolClass extends Model
     }
 
     // Cada turma pertence a um nível de classe.
+
     public function classLevel(): BelongsTo
     {
-        return $this->belongsTo(ClassLevel::class, 'class_level_id', 'id_classe');
+        return $this->belongsTo(
+            ClassLevel::class,
+            'class_level_id',
+            'classLevelId'
+        );
     }
 }
