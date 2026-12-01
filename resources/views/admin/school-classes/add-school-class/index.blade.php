@@ -51,7 +51,7 @@
 
 @section('content')
 @php
-$periods= ['manhã', 'tarde', 'noite'];
+$periods = ['manhã', 'tarde', 'noite'];
 @endphp
 
 <a href="#main-content" class="visually-hidden-focusable">
@@ -90,13 +90,13 @@ $periods= ['manhã', 'tarde', 'noite'];
 
                         <div class="row g-3">
                             <div class="col-md-6">
-                                <input type="text" name="className" id="nomeTurma" value="{{ old('className') }}"
-                                    placeholder="Ex.: 10.ª A">
+                                <label for="className" class="form-label">Sigla da Turma</label>
+                                <input type="text" class="form-control" name="className" id="className"
+                                    value="{{ old('className') }}" placeholder="Ex.: 10.ª A">
                             </div>
 
                             <div class="col-md-6">
                                 <label for="class_level_id" class="form-label">Classe</label>
-
                                 <select class="form-select" name="class_level_id" id="class_level_id">
                                     <option value="">Selecione uma classe</option>
 
@@ -145,7 +145,7 @@ $periods= ['manhã', 'tarde', 'noite'];
 
                                 @foreach ($periods as $period)
                                 <div class="form-check form-check-inline">
-                                    <input class="form-check-input" type="radio" id="periodo{{ $loop->index }}"
+                                    <input class="form-check-input" type="radio" id="period{{ $loop->index }}"
                                         name="period" value="{{ $period }}" @checked(old('period', 'manhã' )===$period)
                                         required>
                                     <label class="form-check-label" for="period{{ $loop->index }}">

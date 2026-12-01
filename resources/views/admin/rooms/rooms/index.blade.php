@@ -5,7 +5,6 @@
 @section('language', 'pt-PT')
 
 @section('head')
-
 <link rel="icon" type="image/x-icon" href="{{ asset('favicon.ico') }}">
 <script type="module" crossorigin src="{{ asset('dashboard/assets/dist/assets/main-ZZRh_wak.js') }}"></script>
 <link rel="stylesheet" crossorigin href="{{ asset('dashboard/assets/dist/assets/main-BV-wpnXD.css') }}">
@@ -25,7 +24,10 @@
 @endsection
 
 @section('content')
-<a href="#main-content" class="visually-hidden-focusable">Saltar para o conteúdo principal</a>
+<a href="#main-content" class="visually-hidden-focusable">
+    Saltar para o conteúdo principal
+</a>
+
 <div class="search-backdrop" id="searchBackdrop"></div>
 <div class="sidebar-overlay" id="sidebarOverlay"></div>
 
@@ -36,9 +38,10 @@
 
     <main class="dashboard-content" id="main-content">
         <div class="container-fluid">
-
             @if (session('success'))
-            <div class="alert alert-success" role="status">{{ session('success') }}</div>
+            <div class="alert alert-success" role="status">
+                {{ session('success') }}
+            </div>
             @endif
 
             <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-3 mb-4">
@@ -49,59 +52,57 @@
 
                 <div class="d-flex flex-wrap gap-2">
                     <a href="{{ route('rooms.edit', $room) }}" class="btn btn-primary">
-                        <i class="bi bi-pencil me-1" aria-hidden="true"></i>Editar Sala
+                        <i class="bi bi-pencil me-1" aria-hidden="true"></i>
+                        Editar Sala
                     </a>
 
                     <a href="{{ route('rooms.index') }}" class="btn btn-outline-secondary">
-                        <i class="bi bi-arrow-left me-1" aria-hidden="true"></i>Voltar à Lista
+                        <i class="bi bi-arrow-left me-1" aria-hidden="true"></i>
+                        Voltar à Lista
                     </a>
                 </div>
             </div>
 
             <div class="dashboard-card">
                 <div class="dashboard-card-header py-4 px-4">
-                    <h2 class="h5 mb-0">{{ $room->designacao }}</h2>
+                    <h2 class="h5 mb-0">{{ $room->designation ?? 'Sala' }}</h2>
                 </div>
 
                 <div class="dashboard-card-body p-4">
                     <div class="row g-4">
-
                         <div class="col-md-6 col-xl-4">
                             <span class="small text-muted d-block">ID</span>
-                            <span class="fw-semibold">{{ $room->id_sala }}</span>
+                            <span class="fw-semibold">{{ $room->room_id }}</span>
                         </div>
 
                         <div class="col-md-6 col-xl-4">
                             <span class="small text-muted d-block">Designação</span>
-                            <span class="fw-semibold">{{ $room->designacao }}</span>
+                            <span class="badge bg-primary-subtle text-primary">
+                                {{ $room->designation }}
+                            </span>
                         </div>
 
                         <div class="col-md-6 col-xl-4">
                             <span class="small text-muted d-block">Capacidade</span>
-                            <span class="fw-semibold">{{ $room->capacidade }}</span>
+                            <span class="fw-semibold">{{ $room->capacity ?? '—' }}</span>
                         </div>
 
-                        @if (isset($room->created_at))
+                        @if ($room->created_at)
                         <div class="col-md-6 col-xl-4">
                             <span class="small text-muted d-block">Criada em</span>
-                            <span>{{ $room->created_at?->format('d/m/Y H:i') ?? '—' }}</span>
+                            <span>{{ $room->created_at->format('d/m/Y H:i') }}</span>
                         </div>
                         @endif
 
-                        @if (isset($room->updated_at))
+                        @if ($room->updated_at)
                         <div class="col-md-6 col-xl-4">
                             <span class="small text-muted d-block">Atualizada em</span>
-                            <span>{{ $room->updated_at?->format('d/m/Y H:i') ?? '—' }}</span>
+                            <span>{{ $room->updated_at->format('d/m/Y H:i') }}</span>
                         </div>
                         @endif
-
-                    </div>
-
-                    <div class="mt-4">
                     </div>
                 </div>
             </div>
-
         </div>
     </main>
 

@@ -1,17 +1,28 @@
 @extends('layouts.main')
 
-@section('title', 'Detalhes da Classe Escolar - sgSchool')
+@section('title', 'Detalhes da Turma - sgSchool')
 @section('language', 'pt-PT')
 
 @section('head')
-
 <link rel="icon" type="image/x-icon" href="{{ asset('favicon.ico') }}">
 <script type="module" crossorigin src="{{ asset('dashboard/assets/dist/assets/main-ZZRh_wak.js') }}"></script>
 <link rel="stylesheet" crossorigin href="{{ asset('dashboard/assets/dist/assets/main-BV-wpnXD.css') }}">
 <link rel="stylesheet" crossorigin href="{{ asset('dashboard/assets/dist/assets/main-DVYj-QCH.css') }}">
+
 <style>
     .dashboard-content {
         padding: 24px;
+    }
+
+    .dashboard-card {
+        background: #fff;
+        border: 1px solid #e5e7eb;
+        border-radius: 8px;
+        box-shadow: 0 1px 3px #0000001a;
+    }
+
+    .dashboard-card-header {
+        border-bottom: 1px solid #e5e7eb;
     }
 
     @media (max-width: 575.98px) {
@@ -23,9 +34,13 @@
 @endsection
 
 @section('content')
-<a href="#main-content" class="visually-hidden-focusable">Saltar para o conteúdo principal</a>
+<a href="#main-content" class="visually-hidden-focusable">
+    Saltar para o conteúdo principal
+</a>
+
 <div class="search-backdrop" id="searchBackdrop"></div>
 <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
 @include('layouts.sidebar')
 
 <div class="main-wrapper" id="mainWrapper">
@@ -40,31 +55,39 @@
                 </div>
 
                 <div class="d-flex flex-wrap gap-2">
-                    <a href="{{ route('school-classes.edit', $schoolClass) }}" class="btn btn-primary">
-                        <i class="bi bi-pencil me-1" aria-hidden="true"></i>Editar Classe
+                    <a href="{{ route('schoolClasses.edit', $schoolClass) }}" class="btn btn-primary">
+                        <i class="bi bi-pencil me-1" aria-hidden="true"></i>
+                        Editar Turma
                     </a>
-                    <a href="{{ route('school-classes.index') }}" class="btn btn-outline-secondary">
-                        <i class="bi bi-arrow-left me-1" aria-hidden="true"></i>Voltar à Lista
+
+                    <a href="{{ route('schoolClasses.index') }}" class="btn btn-outline-secondary">
+                        <i class="bi bi-arrow-left me-1" aria-hidden="true"></i>
+                        Voltar à Lista
                     </a>
                 </div>
             </div>
 
             <div class="dashboard-card">
                 <div class="dashboard-card-header py-4 px-4">
-                    <h2 class="h5 mb-0">{{ $schoolClass->nomeTurma }}</h2>
+                    <h2 class="h5 mb-0">
+                        {{ $schoolClass->className ?? 'Detalhes da turma' }}
+                    </h2>
                 </div>
 
-                <div class="dashboard-card-body p-4">
+                <div class="p-4">
                     <div class="row g-4">
                         <div class="col-md-6 col-xl-4">
-                            <span class="small text-muted d-block">Nome da Turma</span>
-                            <span class="fw-semibold">{{ $schoolClass->nomeTurma }}</span>
+                            <span class="small text-muted d-block">Sigla da Turma</span>
+                            <span class="badge bg-primary-subtle text-primary">
+                                {{$schoolClass->className }}
+                            </span>
                         </div>
 
                         <div class="col-md-6 col-xl-4">
                             <span class="small text-muted d-block">Classe</span>
-                            <span class="fw-semibold">{{ $schoolClass->classLevel?->nome_classe ?? 'Sem classe
-                                associada' }}</span>
+                            <span class="fw-semibold">
+                                {{ $schoolClass->classLevel?->classLevelName ?? 'Sem classe associada' }}
+                            </span>
                         </div>
 
                         <div class="col-md-6 col-xl-4">
@@ -76,13 +99,15 @@
 
                         <div class="col-md-6 col-xl-4">
                             <span class="small text-muted d-block">Período</span>
-                            <span class="fw-semibold">{{ ucfirst($schoolClass->periodo) }}</span>
+                            <span class="fw-semibold">
+                                {{ $schoolClass->period ? ucfirst($schoolClass->period) : 'Sem período associado' }}
+                            </span>
                         </div>
 
                         <div class="col-md-6 col-xl-4">
                             <span class="small text-muted d-block">Sala</span>
                             <span class="fw-semibold">
-                                {{ $schoolClass->room?->designacao ?? 'Sem sala associada' }}
+                                {{ $schoolClass->room?->designation ?? 'Sem sala associada' }}
                             </span>
                         </div>
                     </div>

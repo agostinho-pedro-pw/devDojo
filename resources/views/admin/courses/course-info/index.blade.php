@@ -4,7 +4,6 @@
 @section('language', 'pt-PT')
 
 @section('head')
-
 <link rel="icon" type="image/x-icon" href="{{ asset('favicon.ico') }}">
 <script type="module" crossorigin src="{{ asset('dashboard/assets/dist/assets/main-ZZRh_wak.js') }}"></script>
 <link rel="stylesheet" crossorigin href="{{ asset('dashboard/assets/dist/assets/main-BV-wpnXD.css') }}">
@@ -13,6 +12,17 @@
 <style>
     .dashboard-content {
         padding: 24px;
+    }
+
+    .dashboard-card {
+        background: #fff;
+        border: 1px solid #e5e7eb;
+        border-radius: 8px;
+        box-shadow: 0 1px 3px #0000001a;
+    }
+
+    .dashboard-card-header {
+        border-bottom: 1px solid #e5e7eb;
     }
 
     @media (max-width: 575.98px) {
@@ -40,8 +50,10 @@
         <div class="container-fluid">
             <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-3 mb-4">
                 <div>
-                    <h1 class="h3 fw-bold mb-1">Detalhes do curso</h1>
-                    <p class="text-muted mb-0">Código do curso: {{ $course->courseCode }}</p>
+                    <h1 class="h3 fw-bold mb-1">Detalhes do Curso</h1>
+                    <p class="text-muted mb-0">
+                        Código do curso: {{ $course->courseCode }}
+                    </p>
                 </div>
 
                 <div class="d-flex flex-wrap gap-2">
@@ -65,8 +77,10 @@
                 <div class="dashboard-card-body p-4">
                     <div class="row g-4">
                         <div class="col-md-6 col-xl-4">
-                            <span class="small text-muted d-block">Código do Curso</span>
-                            <span class="fw-semibold">{{ $course->courseCode }}</span>
+                            <span class="small text-muted d-block">Codigo do curso</span>
+                            <span class="badge bg-primary-subtle text-primary">
+                                {{ $course->courseCode }}
+                            </span>
                         </div>
 
                         <div class="col-md-6 col-xl-4">
@@ -76,7 +90,9 @@
 
                         <div class="col-md-6 col-xl-4">
                             <span class="small text-muted d-block">Departamento</span>
-                            <span class="fw-semibold">{{ $course->department }}</span>
+                            <span class="fw-semibold">
+                                {{ $course->department?->department_name ?? 'Sem departamento associado' }}
+                            </span>
                         </div>
 
                         <div class="col-12">
