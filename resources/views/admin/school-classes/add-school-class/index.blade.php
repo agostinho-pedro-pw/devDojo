@@ -93,9 +93,9 @@ $periodos = ['manhã', 'tarde', 'noite'];
 
                         <div class="row g-3">
                             <div class="col-md-6">
-                                <label for="nomeTurma" class="form-label">Sigla da Turma</label>
-                                <input type="text" class="form-control" id="nomeTurma" name="nomeTurma"
-                                    value="{{ old('nomeTurma') }}" placeholder="Ex.: 10.ª A" required>
+                                <label for="className" class="form-label">Sigla da Turma</label>
+                                <input type="text" class="form-control" id="className" name="className"
+                                    value="{{ old('className') }}" placeholder="Ex.: 10.ª A" required>
                             </div>
 
                             <div class="col-md-6">
@@ -104,10 +104,10 @@ $periodos = ['manhã', 'tarde', 'noite'];
                                     <option value="">Selecione uma classe</option>
 
                                     @foreach ($classLevels as $classLevel)
-                                    <option value="{{ $classLevel->id_classe }}"
-                                        @selected(old('class_level_id')==$classLevel->id_classe)
+                                    <option value="{{ $classLevel->classLevelId }}"
+                                        @selected(old('class_level_id')==$classLevel->classLevelId)
                                         >
-                                        {{ $classLevel->nome_classe }}
+                                        {{ $classLevel->classLevelName }}
                                     </option>
                                     @endforeach
                                 </select>
@@ -135,9 +135,9 @@ $periodos = ['manhã', 'tarde', 'noite'];
                                     <option value="">Selecione uma sala</option>
 
                                     @foreach ($rooms as $room)
-                                    <option value="{{ $room->id_sala }}" @selected(old('room_id')==$room->id_sala)
+                                    <option value="{{ $room->room_id }}" @selected(old('room_id')==$room->room_id)
                                         >
-                                        {{ $room->designacao }}
+                                        {{ $room->designation }}
                                     </option>
                                     @endforeach
                                 </select>
@@ -148,10 +148,10 @@ $periodos = ['manhã', 'tarde', 'noite'];
 
                                 @foreach ($periodos as $periodo)
                                 <div class="form-check form-check-inline">
-                                    <input class="form-check-input" type="radio" id="periodo{{ $loop->index }}"
-                                        name="periodo" value="{{ $periodo }}" @checked(old('periodo', 'manhã'
+                                    <input class="form-check-input" type="radio" id="period{{ $loop->index }}"
+                                        name="period" value="{{ $periodo }}" @checked(old('period', 'manhã'
                                         )===$periodo) required>
-                                    <label class="form-check-label" for="periodo{{ $loop->index }}">
+                                    <label class="form-check-label" for="period{{ $loop->index }}">
                                         {{ ucfirst($periodo) }}
                                     </label>
                                 </div>

@@ -88,45 +88,51 @@
 
             <div class="dashboard-card">
                 <div class="dashboard-card-body">
-                    <form action="{{ route('school-classes.update', $schoolClass) }}" method="POST">
+                    <form action="{{ route('schoolClasses.update', $schoolClass) }}" method="POST">
                         @csrf
                         @method('PUT')
                         <div class="row g-3">
                             <div class="col-md-6">
-                                <label for="nomeTurma" class="form-label">Nome da Classe <span
+                                <label for="className" class="form-label">Nome da Classe <span
                                         class="text-danger">*</span></label>
-                                <input type="text" class="form-control" id="nomeTurma" name="nomeTurma"
-                                    value="{{ old('nomeTurma', $schoolClass->nomeTurma) }}" required>
+                                <input type="text" class="form-control" id="className" name="className"
+                                    value="{{ old('className', $schoolClass->className) }}" required>
                             </div>
                             <div class="col-md-6">
-                                <label for="classe" class="form-label">Classe <span class="text-danger">*</span></label>
-                                <select class="form-select" id="classe" name="classe" required>
+                                <label for="class_level_id" class="form-label">Classe</label>
+                                <select class="form-select" id="class_level_id" name="class_level_id">
+                                    <option value="">Selecione uma classe</option>
                                     @foreach ($classLevels as $classLevel)
-                                    <option value="{{ $classLevel->id_classe }}">
-                                        {{ $classLevel->nome_classe }}
+                                    <option value="{{ $classLevel->classLevelId }}"
+                                        @selected(old('class_level_id', $schoolClass->class_level_id)==$classLevel->classLevelId)
+                                        >
+                                        {{ $classLevel->classLevelName }}
                                     </option>
                                     @endforeach
                                 </select>
                             </div>
                             <div class="col-md-6">
-                                <label for="curso" class="form-label">Curso <span class="text-danger">*</span></label>
-                                <select class="form-select" id="curso" name="curso" required>
+                                <label for="course_id" class="form-label">Curso <span class="text-danger">*</span></label>
+                                <select class="form-select" id="course_id" name="course_id" required>
+                                    <option value="" disabled @selected(!old('course_id', $schoolClass->course_id))>
+                                        Selecione o curso
+                                    </option>
                                     @foreach ($courses as $course)
-                                    <option value="{{ $course }}" @selected(old('curso', $schoolClass->curso) ===
-                                        $course)>
-                                        {{ $course }}
+                                    <option value="{{ $course->id }}" @selected(old('course_id', $schoolClass->course_id)==$course->id)
+                                        >
+                                        {{ $course->courseName }}
                                     </option>
                                     @endforeach
                                 </select>
                             </div>
                             <div class="col-md-6">
                                 <span class="form-label d-block">Período <span class="text-danger">*</span></span>
-                                @foreach (['manhã', 'tarde', 'noite'] as $periodo)
+                                @foreach (['manhã', 'tarde', 'noite'] as $period)
                                 <div class="form-check form-check-inline">
-                                    <input class="form-check-input" type="radio" id="periodo{{ $loop->index }}"
-                                        name="periodo" value="{{ $periodo }}" @checked(old('periodo',
-                                        $schoolClass->periodo) === $periodo) required>
-                                    <label class="form-check-label" for="periodo{{ $loop->index }}">{{ ucfirst($periodo)
+                                    <input class="form-check-input" type="radio" id="period{{ $loop->index }}"
+                                        name="period" value="{{ $period }}" @checked(old('period',
+                                        $schoolClass->period) === $period) required>
+                                    <label class="form-check-label" for="period{{ $loop->index }}">{{ ucfirst($period)
                                         }}</label>
                                 </div>
                                 @endforeach
@@ -137,8 +143,9 @@
                                     <option value="">Selecione uma sala</option>
                                     {{-- As salas são obtidas a partir da entidade Sala --}}
                                     @foreach ($rooms as $room)
-                                    <option value="{{ $room->id_sala }}" @selected(old('room_id')==$room->id_sala)>
-                                        {{ $room->designacao }}
+                                    <option value="{{ $room->room_id }}"
+                                        @selected(old('room_id', $schoolClass->room_id)==$room->room_id)>
+                                        {{ $room->designation }}
                                     </option>
                                     @endforeach
                                 </select>

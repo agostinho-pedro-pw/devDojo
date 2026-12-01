@@ -88,18 +88,18 @@
                         <div class="row g-3">
                             {{-- Designação da sala --}}
                             <div class="col-md-6">
-                                <label for="designacao" class="form-label">Designação <span
+                                <label for="designation" class="form-label">Designação <span
                                         class="text-danger"></span></label>
-                                <input type="text" class="form-control" id="designacao" name="designacao"
-                                    value="{{ old('designacao') }}" placeholder="Ex.: Sala-01">
+                                <input type="text" class="form-control" id="designation" name="designation"
+                                    value="{{ old('designation') }}" placeholder="Ex.: Sala-01">
                             </div>
 
                             {{-- Capacidade da sala (número de lugares) --}}
                             <div class="col-md-6">
-                                <label for="capacidade" class="form-label">Capacidade <span
+                                <label for="capacity" class="form-label">Capacidade <span
                                         class="text-danger"></span></label>
-                                <input type="number" class="form-control" id="capacidade" name="capacidade"
-                                    value="{{ old('capacidade') }}" placeholder="Ex.: 30">
+                                <input type="number" class="form-control" id="capacity" name="capacity"
+                                    value="{{ old('capacity') }}" placeholder="Ex.: 30">
                             </div>
 
                             {{-- Botão de envio --}}

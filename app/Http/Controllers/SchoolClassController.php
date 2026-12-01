@@ -46,7 +46,7 @@ class SchoolClassController extends Controller
         ]));
 
         return redirect()
-            ->route('school-classes.index')
+            ->route('schoolClasses.index')
             ->with('success', 'Turma criada com sucesso.');
     }
 
@@ -67,7 +67,7 @@ class SchoolClassController extends Controller
         return view('admin.school-classes.edit-school-class.index', [
             'schoolClass' => $schoolClass,
             'courses' => Course::orderBy('courseName')->get(),
-            'rooms' => Room::orderBy('designacao')->get(),
+            'rooms' => Room::orderBy('designation')->get(),
             'classLevels' => ClassLevel::orderBy('classLevelName')->get(),
         ]);
     }
@@ -79,14 +79,14 @@ class SchoolClassController extends Controller
             'className' => ['required', 'string', 'max:20'],
             'course_id' => ['required', 'exists:courses,id'],
             'period' => ['required', 'string', 'max:10'],
-            'room_id' => ['nullable', 'exists:rooms,id_sala'],
+            'room_id' => ['nullable', 'exists:rooms,room_id'],
             'class_level_id' => ['nullable', 'exists:class_levels,classLevelId'],
         ]);
 
         $schoolClass->update($validated);
 
         return redirect()
-            ->route('school-classes.index')
+            ->route('schoolClasses.index')
             ->with('success', 'Turma atualizada com sucesso.');
     }
 
@@ -96,7 +96,7 @@ class SchoolClassController extends Controller
         $schoolClass->delete();
 
         return redirect()
-            ->route('school-classes.index')
+            ->route('schoolClasses.index')
             ->with('success', 'Turma eliminada com sucesso.');
     }
 }

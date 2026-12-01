@@ -40,10 +40,10 @@
                 </div>
 
                 <div class="d-flex flex-wrap gap-2">
-                    <a href="{{ route('school-classes.edit', $schoolClass) }}" class="btn btn-primary">
+                    <a href="{{ route('schoolClasses.edit', $schoolClass) }}" class="btn btn-primary">
                         <i class="bi bi-pencil me-1" aria-hidden="true"></i>Editar Classe
                     </a>
-                    <a href="{{ route('school-classes.index') }}" class="btn btn-outline-secondary">
+                    <a href="{{ route('schoolClasses.index') }}" class="btn btn-outline-secondary">
                         <i class="bi bi-arrow-left me-1" aria-hidden="true"></i>Voltar à Lista
                     </a>
                 </div>
@@ -51,19 +51,19 @@
 
             <div class="dashboard-card">
                 <div class="dashboard-card-header py-4 px-4">
-                    <h2 class="h5 mb-0">{{ $schoolClass->nomeTurma }}</h2>
+                    <h2 class="h5 mb-0">{{ $schoolClass->className }}</h2>
                 </div>
 
                 <div class="dashboard-card-body p-4">
                     <div class="row g-4">
                         <div class="col-md-6 col-xl-4">
                             <span class="small text-muted d-block">Nome da Turma</span>
-                            <span class="fw-semibold">{{ $schoolClass->nomeTurma }}</span>
+                            <span class="fw-semibold">{{ $schoolClass->className }}</span>
                         </div>
 
                         <div class="col-md-6 col-xl-4">
                             <span class="small text-muted d-block">Classe</span>
-                            <span class="fw-semibold">{{ $schoolClass->classLevel?->nome_classe ?? 'Sem classe
+                            <span class="fw-semibold">{{ $schoolClass->classLevel?->classLevelName ?? 'Sem classe
                                 associada' }}</span>
                         </div>
 
@@ -76,13 +76,13 @@
 
                         <div class="col-md-6 col-xl-4">
                             <span class="small text-muted d-block">Período</span>
-                            <span class="fw-semibold">{{ ucfirst($schoolClass->periodo) }}</span>
+                            <span class="fw-semibold">{{ ucfirst($schoolClass->period) }}</span>
                         </div>
 
                         <div class="col-md-6 col-xl-4">
                             <span class="small text-muted d-block">Sala</span>
                             <span class="fw-semibold">
-                                {{ $schoolClass->room?->designacao ?? 'Sem sala associada' }}
+                                {{ $schoolClass->room?->designation ?? 'Sem sala associada' }}
                             </span>
                         </div>
                     </div>

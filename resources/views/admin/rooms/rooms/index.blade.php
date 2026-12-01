@@ -60,7 +60,7 @@
 
             <div class="dashboard-card">
                 <div class="dashboard-card-header py-4 px-4">
-                    <h2 class="h5 mb-0">{{ $room->designacao }}</h2>
+                    <h2 class="h5 mb-0">{{ $room->designation }}</h2>
                 </div>
 
                 <div class="dashboard-card-body p-4">
@@ -68,17 +68,17 @@
 
                         <div class="col-md-6 col-xl-4">
                             <span class="small text-muted d-block">ID</span>
-                            <span class="fw-semibold">{{ $room->id_sala }}</span>
+                            <span class="fw-semibold">{{ $room->room_id }}</span>
                         </div>
 
                         <div class="col-md-6 col-xl-4">
                             <span class="small text-muted d-block">Designação</span>
-                            <span class="fw-semibold">{{ $room->designacao }}</span>
+                            <span class="fw-semibold">{{ $room->designation }}</span>
                         </div>
 
                         <div class="col-md-6 col-xl-4">
                             <span class="small text-muted d-block">Capacidade</span>
-                            <span class="fw-semibold">{{ $room->capacidade }}</span>
+                            <span class="fw-semibold">{{ $room->capacity }}</span>
                         </div>
 
                         @if (isset($room->created_at))
