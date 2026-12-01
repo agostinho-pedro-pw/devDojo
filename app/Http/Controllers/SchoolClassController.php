@@ -28,7 +28,7 @@ class SchoolClassController extends Controller
     {
         return view('admin.school-classes.add-school-class.index', [
             'courses' => Course::orderBy('courseName')->get(),
-            'rooms' => Room::orderBy('designacao')->get(),
+            'rooms' => Room::orderBy('designation')->get(),
             'classLevels' => ClassLevel::orderBy('classLevelName')->get(),
         ]);
     }
@@ -36,17 +36,27 @@ class SchoolClassController extends Controller
     // Guarda uma nova turma.
     public function store(Request $request)
     {
-        // armazenar os dados de forma massiva
-        SchoolClass::create($request->Only([
+        $schoolClass = new SchoolClass();
+
+        $schoolClass->className = $request->input(
             'className',
-            'course_id',
+            $request->input('nomeTurma')
+        );
+
+        $schoolClass->course_id = $request->input('course_id');
+
+        $schoolClass->period = $request->input(
             'period',
-            'room_id',
-            'class_level_id',
-        ]));
+            $request->input('periodo')
+        );
+
+        $schoolClass->room_id = $request->input('room_id');
+        $schoolClass->class_level_id = $request->input('class_level_id');
+
+        $schoolClass->save();
 
         return redirect()
-            ->route('school-classes.index')
+            ->route('schoolClasses.index')
             ->with('success', 'Turma criada com sucesso.');
     }
 
@@ -67,7 +77,7 @@ class SchoolClassController extends Controller
         return view('admin.school-classes.edit-school-class.index', [
             'schoolClass' => $schoolClass,
             'courses' => Course::orderBy('courseName')->get(),
-            'rooms' => Room::orderBy('designacao')->get(),
+            'rooms' => Room::orderBy('designation')->get(),
             'classLevels' => ClassLevel::orderBy('classLevelName')->get(),
         ]);
     }

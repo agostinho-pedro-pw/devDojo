@@ -7,15 +7,15 @@ use App\Models\SchoolClass;
 
 class Room extends Model
 {
-    // Chave primária da tabela rooms
-    protected $primaryKey = 'idRoom';
-    // from now on sala tem varios turmas 
-    public function schoolClasses()
-    {
-        return $this->hasMany(SchoolClass::class, 'room_id');
-    }
+    protected $primaryKey = 'room_id';
+
     protected $fillable = [
         'designation',
         'capacity',
     ];
+
+    public function schoolClasses()
+    {
+        return $this->hasMany(SchoolClass::class, 'room_id', 'room_id');
+    }
 }

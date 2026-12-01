@@ -218,9 +218,9 @@
                         {{-- Uma linha por sala --}}
                         @foreach ($rooms as $room)
                         <tr>
-                            <td class="py-2">{{ $room->id_sala }}</td>
-                            <td class="fw-semibold py-2">{{ $room->designacao }}</td>
-                            <td class="py-2">{{ $room->capacidade }}</td>
+                            <td class="py-2">{{ $room->room_id }}</td>
+                            <td class="fw-semibold py-2">{{ $room->designation }}</td>
+                            <td class="py-2">{{ $room->capacity }}</td>
 
                             {{-- Ações: Detalhes, Editar e Eliminar --}}
                             <td class="text-center text-nowrap py-2">

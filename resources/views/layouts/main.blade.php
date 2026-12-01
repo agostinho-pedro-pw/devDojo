@@ -7,10 +7,13 @@
     <meta name="description" content="sgSchool - Painel moderno de gestão escolar para universidades">
     <meta name="keywords" content="educação, painel, universidade, gestão, administração">
     <meta name="author" content="Agostinho Pedro">
+    <meta name="robots" content="noindex, nofollow">
+    <meta name="theme-color" content="#ffffff">
+    <meta name="referrer" content="strict-origin-when-cross-origin">
 
     <title>@yield('title', 'sgSchool')</title>
-
     @yield('head')
+
 </head>
 
 <body>

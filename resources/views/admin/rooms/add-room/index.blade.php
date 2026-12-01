@@ -5,21 +5,21 @@
 @section('language', 'pt-PT')
 
 @section('head')
-
 <link rel="icon" type="image/x-icon" href="{{ asset('favicon.ico') }}">
 <script type="module" crossorigin src="{{ asset('dashboard/assets/dist/assets/main-ZZRh_wak.js') }}"></script>
 <link rel="stylesheet" crossorigin href="{{ asset('dashboard/assets/dist/assets/main-BV-wpnXD.css') }}">
 <link rel="stylesheet" crossorigin href="{{ asset('dashboard/assets/dist/assets/main-DVYj-QCH.css') }}">
+
 <style>
     * {
         box-sizing: border-box;
         margin: 0;
-        padding: 0
+        padding: 0;
     }
 
     body {
         background: #f5f7fa;
-        font-family: -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, sans-serif
+        font-family: -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, sans-serif;
     }
 
     .sidebar {
@@ -29,41 +29,44 @@
         height: 100vh;
         position: fixed;
         top: 0;
-        left: 0
+        left: 0;
     }
 
     .main-wrapper {
         min-height: 100vh;
         margin-left: 260px;
-        transition: margin-left .3s
+        transition: margin-left .3s;
     }
 
     .top-navbar {
         background: #fff;
         height: 60px;
         padding: 0 1rem;
-        box-shadow: 0 1px 3px #0000001a
+        box-shadow: 0 1px 3px #0000001a;
     }
 
     .dashboard-content {
-        padding: 24px
+        padding: 24px;
     }
 
     .dashboard-card {
         background: #fff;
         border: 1px solid #e5e7eb;
         border-radius: 8px;
-        box-shadow: 0 1px 3px #0000001a
+        box-shadow: 0 1px 3px #0000001a;
     }
 
     .dashboard-card-body {
-        padding: 24px
+        padding: 24px;
     }
 </style>
 @endsection
 
 @section('content')
-<a href="#main-content" class="visually-hidden-focusable">Saltar para o conteúdo principal</a>
+<a href="#main-content" class="visually-hidden-focusable">
+    Saltar para o conteúdo principal
+</a>
+
 <div class="sidebar-overlay" id="sidebarOverlay"></div>
 
 {{-- Barra lateral --}}
@@ -83,31 +86,39 @@
                 <div class="dashboard-card-body">
                     {{-- Envia os dados para rooms.store (POST) --}}
                     <form action="{{ route('rooms.store') }}" method="POST">
-                        {{-- Token de segurança obrigatório do Laravel --}}
                         @csrf
+
                         <div class="row g-3">
                             {{-- Designação da sala --}}
                             <div class="col-md-6">
-                                <label for="designacao" class="form-label">Designação <span
-                                        class="text-danger"></span></label>
-                                <input type="text" class="form-control" id="designacao" name="designacao"
-                                    value="{{ old('designacao') }}" placeholder="Ex.: Sala-01">
+                                <label for="designation" class="form-label">
+                                    Designação
+                                </label>
+                                <input type="text" class="form-control" id="designation" name="designation"
+                                    value="{{ old('designation') }}" placeholder="Ex.: Sala-01">
                             </div>
 
-                            {{-- Capacidade da sala (número de lugares) --}}
+                            {{-- Capacidade da sala --}}
                             <div class="col-md-6">
-                                <label for="capacidade" class="form-label">Capacidade <span
-                                        class="text-danger"></span></label>
-                                <input type="number" class="form-control" id="capacidade" name="capacidade"
-                                    value="{{ old('capacidade') }}" placeholder="Ex.: 30">
+                                <label for="capacity" class="form-label">
+                                    Capacidade
+                                </label>
+                                <input type="number" class="form-control" id="capacity" name="capacity"
+                                    value="{{ old('capacity') }}" placeholder="Ex.: 30">
                             </div>
 
                             {{-- Botão de envio --}}
                             <div class="col-12">
                                 <button type="submit" class="btn btn-primary">
-                                    <i class="bi bi-check-circle me-2" aria-hidden="true"></i>Criar Sala
-                                </button>{{--botão de cancelar
-                                <a href="{{ route('rooms.index') }}" class="btn btn-light">Cancelar</a>--}}
+                                    <i class="bi bi-check-circle me-2" aria-hidden="true"></i>
+                                    Criar Sala
+                                </button>
+
+                                {{-- Botão para cancelar
+                                <a href="{{ route('rooms.index') }}" class="btn btn-light">
+                                    Cancelar
+                                </a>
+                                --}}
                             </div>
                         </div>
                     </form>

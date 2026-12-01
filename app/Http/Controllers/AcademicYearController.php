@@ -34,7 +34,7 @@ class AcademicYearController extends Controller
         ]));
 
         return redirect()
-            ->route('academic-years.index')
+            ->route('academicYears.index')
             ->with('success', 'Ano letivo criado com sucesso.');
     }
 
@@ -70,7 +70,7 @@ class AcademicYearController extends Controller
         $academicYear->delete();
 
         return redirect()
-            ->route('academic-years.index')
+            ->route('academicYears.index')
             ->with('success', 'Ano letivo eliminado com sucesso.');
     }
 }

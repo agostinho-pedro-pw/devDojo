@@ -44,10 +44,10 @@
                 </div>
 
                 <div class="d-flex flex-wrap gap-2">
-                    <a href="{{ route('academic-years.edit', $academicYear) }}" class="btn btn-primary">
+                    <a href="{{ route('academicYears.edit', $academicYear) }}" class="btn btn-primary">
                         <i class="bi bi-pencil me-1" aria-hidden="true"></i>Editar Ano Letivo
                     </a>
-                    <a href="{{ route('academic-years.index') }}" class="btn btn-outline-secondary">
+                    <a href="{{ route('academicYears.index') }}" class="btn btn-outline-secondary">
                         <i class="bi bi-arrow-left me-1" aria-hidden="true"></i>Voltar à Lista
                     </a>
                 </div>

@@ -3,16 +3,13 @@
 namespace App\Http\Controllers;
 
 use App\Models\Room;
-use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\View\View;
 
 class RoomController extends Controller
 {
-    // Lista todas as salas por ordem alfabética da designação
+    // Lista as salas por ordem alfabética da designação
     public function index()
     {
-        // 
         $rooms = Room::orderBy('designation', 'asc')->get();
 
         return view('admin.rooms.all-rooms.index', compact('rooms'));
@@ -36,10 +33,12 @@ class RoomController extends Controller
             ->route('rooms.index')
             ->with('success', 'Sala criada com sucesso.');
     }
+
     public function show(Room $room)
     {
         return view('admin.rooms.rooms.index', compact('room'));
     }
+
     // Mostra o formulário para editar uma sala
     public function edit(Room $room)
     {
@@ -49,10 +48,12 @@ class RoomController extends Controller
     // Atualiza uma sala
     public function update(Request $request, Room $room)
     {
-        $room->update($request->only([
-            'designation',
-            'capacity',
-        ]));
+        $dados = $request->validate([
+            'designation' => ['required', 'string', 'max:255'],
+            'capacity' => ['required', 'integer', 'min:1'],
+        ]);
+
+        $room->update($dados);
 
         return redirect()
             ->route('rooms.index')

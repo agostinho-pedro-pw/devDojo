@@ -226,19 +226,19 @@
                             {{-- Ações: Detalhes, Editar e Eliminar --}}
                             <td class="text-center text-nowrap py-2">
                                 {{-- Ver detalhes do ano letivo --}}
-                                <a class="btn-action btn-view" href="{{ route('academic-years.show', $academicYear) }}"
+                                <a class="btn-action btn-view" href="{{ route('academicYears.show', $academicYear) }}"
                                     title="Detalhes" aria-label="Detalhes">
                                     <i aria-hidden="true" class="bi bi-eye"></i>
                                 </a>
 
                                 {{-- Editar ano letivo --}}
-                                <a class="btn-action btn-edit" href="{{ route('academic-years.edit', $academicYear) }}"
+                                <a class="btn-action btn-edit" href="{{ route('academicYears.edit', $academicYear) }}"
                                     title="Editar" aria-label="Editar">
                                     <i aria-hidden="true" class="bi bi-pencil"></i>
                                 </a>
 
                                 {{-- Eliminar ano letivo (DELETE com confirmação) --}}
-                                <form class="d-inline" action="{{ route('academic-years.destroy', $academicYear) }}"
+                                <form class="d-inline" action="{{ route('academicYears.destroy', $academicYear) }}"
                                     method="POST" onsubmit="return confirm('Eliminar este ano letivo?');">
                                     @csrf
                                     @method('DELETE')

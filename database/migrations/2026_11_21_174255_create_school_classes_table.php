@@ -20,7 +20,7 @@ return new class extends Migration
 
             $table->foreignId('room_id')
                 ->nullable()
-                ->constrained('rooms', 'id_sala')
+                ->constrained('rooms', 'room_id')
                 ->nullOnDelete();
 
             $table->foreignId('class_level_id')

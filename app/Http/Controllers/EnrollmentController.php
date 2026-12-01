@@ -5,16 +5,14 @@ namespace App\Http\Controllers;
 use App\Models\Course;
 use App\Models\Enrollment;
 use Illuminate\Http\Request;
+use App\Models\Room;
 
 class EnrollmentController extends Controller
 {
     // Lista as inscrições.
     public function index()
     {
-        // foi usado 'esc' para ordenar os departamentos por ordem de criação, do mais antigo para o mais recente.
-        $enrollments = Enrollment::with('course')
-            ->orderBy('id', 'esc')
-            ->get();
+        $enrollments = Enrollment::with('course')->orderBy('applicationDate', 'desc')->get();
 
         return view('admin.enrollments.all-enrollments.index', compact('enrollments'));
     }

@@ -221,7 +221,7 @@
                         <tr>
                             <td class="fw-semibold py-2">{{ $course->courseCode }}</td>
                             <td class="py-2">{{ $course->courseName }}</td>
-                            <td class="py-2">{{ $course->department }}</td>
+                            <td class="py-2">{{ $course->department_id }}</td>
 
                             {{-- Ações: Detalhes, Editar e Eliminar --}}
                             <td class="text-center text-nowrap py-2">

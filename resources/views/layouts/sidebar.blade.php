@@ -79,6 +79,7 @@
                     </ul>
                 </li>
                 </li>
+                {{--
                 <li class="nav-item">
                     <a class="nav-link has-submenu " href="javascript:void(0)" data-bs-toggle="collapse"
                         data-bs-target="#schoolClassesSubmenu" aria-expanded="false">
@@ -89,7 +90,7 @@
                         <li><a class="nav-link " href="{{ route('schoolClasses.create') }}">Adicionar Turma</a></li>
                         <li><a class="nav-link " href="{{ route('schoolClasses.index') }}">Listar Turmas</a></li>
                     </ul>
-                </li>
+                </li>--}}
 
                 <li class="nav-item">
                     <a class="nav-link has-submenu " href="javascript:void(0)" data-bs-toggle="collapse"
