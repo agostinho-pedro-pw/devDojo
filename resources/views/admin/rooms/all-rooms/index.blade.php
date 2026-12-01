@@ -121,6 +121,7 @@
         .dashboard-footer,
         .alert,
         .no-print,
+        #noResultsRow,
         #roomTable th:last-child,
         #roomTable td:last-child {
             display: none !important
@@ -249,6 +250,11 @@
                             </td>
                         </tr>
                         @endforeach
+
+                        {{-- Mensagem mostrada quando a pesquisa não encontra nenhuma sala --}}
+                        <tr id="noResultsRow" hidden>
+                            <td colspan="4" class="text-center text-muted py-4">Nenhum registo encontrado</td>
+                        </tr>
                     </tbody>
                 </table>
                 @endif
@@ -265,10 +271,18 @@
 
     roomSearch.addEventListener('input', function () {
         const text = this.value.toLowerCase();
+        let visibleRows = 0;
 
-        document.querySelectorAll('#roomTable tbody tr').forEach(function (row) {
+        document.querySelectorAll('#roomTable tbody tr:not(#noResultsRow)').forEach(function (row) {
             row.hidden = !row.textContent.toLowerCase().includes(text);
+
+            if (!row.hidden) {
+                visibleRows++;
+            }
         });
+
+        // Mostra a mensagem apenas quando nenhuma linha corresponde à pesquisa
+        document.getElementById('noResultsRow').hidden = visibleRows > 0;
     });
 </script>
 @endsection

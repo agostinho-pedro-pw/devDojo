@@ -121,6 +121,7 @@
         .dashboard-footer,
         .alert,
         .no-print,
+        #noResultsRow,
         #classTable th:last-child,
         #classTable td:last-child {
             display: none !important
@@ -250,6 +251,11 @@
                             </td>
                         </tr>
                         @endforeach
+
+                        {{-- Mensagem mostrada quando a pesquisa não encontra nenhuma classe --}}
+                        <tr id="noResultsRow" hidden>
+                            <td colspan="4" class="text-center text-muted py-4">Nenhum registo encontrado</td>
+                        </tr>
                     </tbody>
                 </table>
                 @endif
@@ -266,10 +272,18 @@
 
     classSearch.addEventListener('input', function () {
         const text = this.value.toLowerCase();
+        let visibleRows = 0;
 
-        document.querySelectorAll('#classTable tbody tr').forEach(function (row) {
+        document.querySelectorAll('#classTable tbody tr:not(#noResultsRow)').forEach(function (row) {
             row.hidden = !row.textContent.toLowerCase().includes(text);
+
+            if (!row.hidden) {
+                visibleRows++;
+            }
         });
+
+        // Mostra a mensagem apenas quando nenhuma linha corresponde à pesquisa
+        document.getElementById('noResultsRow').hidden = visibleRows > 0;
     });
 </script>
 @endsection

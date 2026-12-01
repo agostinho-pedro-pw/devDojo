@@ -121,6 +121,7 @@
         .dashboard-footer,
         .alert,
         .no-print,
+        #noResultsRow,
         #schoolClassTable th:last-child,
         #schoolClassTable td:last-child {
             display: none !important
@@ -254,6 +255,11 @@
                             </td>
                         </tr>
                         @endforeach
+
+                        {{-- Mensagem mostrada quando a pesquisa não encontra nenhuma turma --}}
+                        <tr id="noResultsRow" hidden>
+                            <td colspan="6" class="text-center text-muted py-4">Nenhum registo encontrado</td>
+                        </tr>
                     </tbody>
                 </table>
                 @endif
@@ -270,10 +276,18 @@
 
     schoolClassSearch.addEventListener('input', function () {
         const text = this.value.toLowerCase();
+        let visibleRows = 0;
 
-        document.querySelectorAll('#schoolClassTable tbody tr').forEach(function (row) {
+        document.querySelectorAll('#schoolClassTable tbody tr:not(#noResultsRow)').forEach(function (row) {
             row.hidden = !row.textContent.toLowerCase().includes(text);
+
+            if (!row.hidden) {
+                visibleRows++;
+            }
         });
+
+        // Mostra a mensagem apenas quando nenhuma linha corresponde à pesquisa
+        document.getElementById('noResultsRow').hidden = visibleRows > 0;
     });
 </script>
 @endsection

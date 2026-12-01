@@ -4,7 +4,6 @@
 @section('language', 'pt-PT')
 
 @section('head')
-
 <link rel="icon" type="image/x-icon" href="{{ asset('favicon.ico') }}">
 <script type="module" crossorigin src="{{ asset('dashboard/assets/dist/assets/main-ZZRh_wak.js') }}"></script>
 <link rel="stylesheet" crossorigin href="{{ asset('dashboard/assets/dist/assets/main-BV-wpnXD.css') }}">
@@ -14,12 +13,12 @@
     * {
         box-sizing: border-box;
         margin: 0;
-        padding: 0
+        padding: 0;
     }
 
     body {
         background: #f5f7fa;
-        font-family: -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, sans-serif
+        font-family: -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, sans-serif;
     }
 
     .sidebar {
@@ -29,43 +28,41 @@
         height: 100vh;
         position: fixed;
         top: 0;
-        left: 0
+        left: 0;
     }
 
     .main-wrapper {
         min-height: 100vh;
         margin-left: 260px;
-        transition: margin-left .3s
+        transition: margin-left .3s;
     }
 
     .top-navbar {
         background: #fff;
         height: 60px;
         padding: 0 1rem;
-        box-shadow: 0 1px 3px #0000001a
+        box-shadow: 0 1px 3px #0000001a;
     }
 
     .dashboard-content {
-        padding: 24px
+        padding: 24px;
     }
 
     .dashboard-card {
         background: #fff;
         border: 1px solid #e5e7eb;
         border-radius: 8px;
-        box-shadow: 0 1px 3px #0000001a
+        box-shadow: 0 1px 3px #0000001a;
     }
 
-    /* Hover das linhas da tabela */
     #courseTable.table-hover tbody tr {
-        transition: background-color .15s ease
+        transition: background-color .15s ease;
     }
 
     #courseTable.table-hover tbody tr:hover {
-        background-color: rgba(13, 110, 253, 0.05)
+        background-color: rgba(13, 110, 253, 0.05);
     }
 
-    /* Botões de ação (detalhes, editar, eliminar) */
     #courseTable .btn-action {
         width: 34px;
         height: 34px;
@@ -78,40 +75,39 @@
         border-radius: 8px;
         text-decoration: none;
         cursor: pointer;
-        transition: background-color .15s ease, color .15s ease
+        transition: background-color .15s ease, color .15s ease;
     }
 
     #courseTable .btn-view {
         background-color: rgba(13, 110, 253, 0.1);
-        color: #0d6efd
+        color: #0d6efd;
     }
 
     #courseTable .btn-view:hover {
         background-color: #0d6efd;
-        color: #fff
+        color: #fff;
     }
 
     #courseTable .btn-edit {
         background-color: rgba(255, 193, 7, 0.18);
-        color: #b58105
+        color: #b58105;
     }
 
     #courseTable .btn-edit:hover {
         background-color: #ffc107;
-        color: #212529
+        color: #212529;
     }
 
     #courseTable .btn-delete {
         background-color: rgba(220, 53, 69, 0.1);
-        color: #dc3545
+        color: #dc3545;
     }
 
     #courseTable .btn-delete:hover {
         background-color: #dc3545;
-        color: #fff
+        color: #fff;
     }
 
-    /* Impressão: esconde tudo o que não é a lista (menu, topo, rodapé, botões, paginação, ações) */
     @media print {
 
         .sidebar,
@@ -121,33 +117,37 @@
         .dashboard-footer,
         .alert,
         .no-print,
+        #noResultsRow,
         #courseTable th:last-child,
         #courseTable td:last-child {
-            display: none !important
+            display: none !important;
         }
 
         body {
-            background: #fff
+            background: #fff;
         }
 
         .main-wrapper {
-            margin-left: 0 !important
+            margin-left: 0 !important;
         }
 
         .dashboard-content {
-            padding: 0
+            padding: 0;
         }
 
         .dashboard-card {
             border: 0;
-            box-shadow: none
+            box-shadow: none;
         }
     }
 </style>
 @endsection
 
 @section('content')
-<a href="#main-content" class="visually-hidden-focusable">Saltar para o conteúdo principal</a>
+<a href="#main-content" class="visually-hidden-focusable">
+    Saltar para o conteúdo principal
+</a>
+
 <div class="search-backdrop" id="searchBackdrop"></div>
 <div class="sidebar-overlay" id="sidebarOverlay"></div>
 
@@ -158,54 +158,55 @@
 
     <main class="dashboard-content" id="main-content">
         <div class="container-fluid">
-            {{--Alerta , com bootstrap--}}
             @if (session('success'))
-            <div class="alert alert-success" role="alert">{{ session('success') }}</div>
+            <div class="alert alert-success" role="alert">
+                {{ session('success') }}
+            </div>
             @endif
 
-            {{-- Título da página --}}
             <div class="mb-4">
                 <h1 class="h3 fw-bold mb-1">Listar Cursos</h1>
                 <p class="text-muted mb-0">Gerir os cursos da instituição.</p>
             </div>
 
             <div class="dashboard-card">
-                {{-- Cabeçalho do cartão: título, total, pesquisa, imprimir e adicionar curso --}}
                 <div class="dashboard-card-header py-4 px-4">
                     <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
                         <div class="d-flex align-items-center gap-2">
                             <h5 class="mb-0">Cursos registados</h5>
-
-                            <span class="badge bg-primary-subtle text-primary">{{ $courses->count() }}</span>
+                            <span class="badge bg-primary-subtle text-primary">
+                                {{ $courses->count() }}
+                            </span>
                         </div>
 
                         <div class="d-flex flex-wrap gap-2 no-print">
-                            {{-- Pesquisa: filtra as linhas da tabela (script no fim da página) --}}
                             <input type="search" id="courseSearch" class="form-control"
                                 placeholder="Pesquisar cursos..." aria-label="Pesquisar cursos" style="width: 260px"
-                                @disabled($courses->isEmpty())>
+                                @disabled($courses->isEmpty())
+                            >
 
-                            {{-- Imprime a lista de cursos --}}
                             <button type="button" class="btn btn-outline-primary" onclick="window.print()"
-                                @disabled($courses->isEmpty())>
-                                <i class="bi bi-printer me-1" aria-hidden="true"></i>Imprimir
+                                @disabled($courses->isEmpty())
+                                >
+                                <i class="bi bi-printer me-1" aria-hidden="true"></i>
+                                Imprimir
                             </button>
 
-                            {{-- Criar novo curso --}}
                             <a href="{{ route('courses.create') }}" class="btn btn-primary">
-                                <i class="bi bi-plus me-1" aria-hidden="true"></i>Adicionar Curso
+                                <i class="bi bi-plus me-1" aria-hidden="true"></i>
+                                Adicionar Curso
                             </a>
                         </div>
                     </div>
                 </div>
 
-                {{-- Estado vazio: quando não há cursos --}}
                 @if ($courses->isEmpty())
-                <div class="py-4 text-center text-muted">Nenhum curso encontrado.</div>
+                <div class="px-4 py-5 text-center text-muted">
+                    <i class="bi bi-inbox fs-2 d-block mb-2" aria-hidden="true"></i>
+                    <p class="fw-semibold mb-0">Ainda não existem cursos.</p>
+                </div>
                 @else
-                {{-- Tabela de cursos --}}
                 <table class="table table-custom table-hover align-middle mb-0" id="courseTable">
-                    {{-- Títulos das colunas --}}
                     <thead>
                         <tr>
                             <th scope="col">Código do Curso</th>
@@ -216,28 +217,22 @@
                     </thead>
 
                     <tbody>
-                        {{-- Uma linha por curso --}}
                         @foreach ($courses as $course)
                         <tr>
                             <td class="fw-semibold py-2">{{ $course->courseCode }}</td>
                             <td class="py-2">{{ $course->courseName }}</td>
                             <td class="py-2">{{ $course->department_id }}</td>
-
-                            {{-- Ações: Detalhes, Editar e Eliminar --}}
                             <td class="text-center text-nowrap py-2">
-                                {{-- Ver detalhes do curso --}}
                                 <a class="btn-action btn-view" href="{{ route('courses.show', $course) }}"
                                     title="Detalhes" aria-label="Detalhes">
                                     <i aria-hidden="true" class="bi bi-eye"></i>
                                 </a>
 
-                                {{-- Editar curso --}}
                                 <a class="btn-action btn-edit" href="{{ route('courses.edit', $course) }}"
                                     title="Editar" aria-label="Editar">
                                     <i aria-hidden="true" class="bi bi-pencil"></i>
                                 </a>
 
-                                {{-- Eliminar curso (DELETE com confirmação) --}}
                                 <form class="d-inline" action="{{ route('courses.destroy', $course) }}" method="POST"
                                     onsubmit="return confirm('Eliminar este curso?');">
                                     @csrf
@@ -250,6 +245,11 @@
                             </td>
                         </tr>
                         @endforeach
+
+                        {{-- Mensagem mostrada quando a pesquisa não encontra nenhum curso --}}
+                        <tr id="noResultsRow" hidden>
+                            <td colspan="4" class="text-center text-muted py-4">Nenhum registo encontrado</td>
+                        </tr>
                     </tbody>
                 </table>
                 @endif
@@ -260,16 +260,25 @@
     @include('layouts.footer')
 </div>
 
-{{-- Pesquisa: mostra só as linhas que contêm o texto escrito --}}
 <script>
     const courseSearch = document.getElementById('courseSearch');
 
-    courseSearch.addEventListener('input', function () {
-        const text = this.value.toLowerCase();
+        if (courseSearch) {
+            courseSearch.addEventListener('input', function () {
+                const text = this.value.toLowerCase();
+                let visibleRows = 0;
 
-        document.querySelectorAll('#courseTable tbody tr').forEach(function (row) {
-            row.hidden = !row.textContent.toLowerCase().includes(text);
-        });
-    });
+                document.querySelectorAll('#courseTable tbody tr:not(#noResultsRow)').forEach(function (row) {
+                    row.hidden = !row.textContent.toLowerCase().includes(text);
+
+                    if (!row.hidden) {
+                        visibleRows++;
+                    }
+                });
+
+                // Mostra a mensagem apenas quando nenhuma linha corresponde à pesquisa
+                document.getElementById('noResultsRow').hidden = visibleRows > 0;
+            });
+        }
 </script>
 @endsection
