@@ -8,7 +8,7 @@ use App\Models\SchoolClass;
 class Room extends Model
 {
     // Chave primária da tabela rooms
-    protected $primaryKey = 'idRoom';
+    protected $primaryKey = 'room_id';
     // from now on sala tem varios turmas 
     public function schoolClasses()
     {

@@ -25,9 +25,10 @@ class SchoolClass extends Model
     }
 
     // Cada turma pertence a uma sala, cuja chave primária é id_sala.
+
     public function room(): BelongsTo
     {
-        return $this->belongsTo(Room::class, 'room_id', 'id_sala');
+        return $this->belongsTo(Room::class, 'room_id', 'room_id');
     }
 
     // Cada turma pertence a um nível de classe.

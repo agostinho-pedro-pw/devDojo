@@ -28,7 +28,7 @@ class SchoolClassController extends Controller
     {
         return view('admin.school-classes.add-school-class.index', [
             'courses' => Course::orderBy('courseName')->get(),
-            'rooms' => Room::orderBy('designacao')->get(),
+            'rooms' => Room::orderBy('designation')->get(),
             'classLevels' => ClassLevel::orderBy('classLevelName')->get(),
         ]);
     }
