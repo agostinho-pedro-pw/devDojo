@@ -47,7 +47,9 @@ class CourseController extends Controller
     // Mostra o formulário para editar um curso
     public function edit(Course $course)
     {
-        return view('admin.courses.edit-course.index', compact('course'));
+        $departments = Department::all();
+
+        return view('admin.courses.edit-course.index', compact('course', 'departments'));
     }
 
     // Atualiza os dados do curso
