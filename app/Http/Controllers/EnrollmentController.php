@@ -36,7 +36,7 @@ class EnrollmentController extends Controller
             'gender',
             'course_id',
         ]);
-
+        /* Verificando se o arquivo foi enviado */
         if ($request->hasFile('bi')) {
             $data['biPath'] = $request->file('bi')->store('enrollments/bi', 'local');
         }
@@ -46,7 +46,7 @@ class EnrollmentController extends Controller
                 ->store('enrollments/certificados', 'local');
         }
 
-        $data['applicationDate'] = now()->toDateString();
+        $data['applicationDate'] = now()->toDateString(); /* Foi usado para obter a data actual! */
 
         Enrollment::create($data);
 

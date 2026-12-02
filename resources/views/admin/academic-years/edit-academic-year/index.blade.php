@@ -88,7 +88,7 @@
 
             <div class="dashboard-card">
                 <div class="dashboard-card-body">
-                    <form action="{{ route('academic-years.update', $academicYear) }}" method="POST">
+                    <form action="{{ route('academicYears.update', $academicYear) }}" method="POST">
                         @csrf
                         @method('PUT')
                         <div class="row g-3">
