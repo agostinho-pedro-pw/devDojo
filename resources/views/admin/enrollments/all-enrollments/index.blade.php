@@ -275,8 +275,9 @@
 
                                         {{-- Data: aceita objeto de data ou texto e formata como dd/mm/aaaa --}}
                                         <td class="text-nowrap py-2">
-                                            {{ $enrollment->applicationDate
-                                            ? \Carbon\Carbon::parse($enrollment->applicationDate)->format('d/m/Y')
+                                            {{ $enrollment->created_at
+                                            ?
+                                            \Carbon\Carbon::parse($enrollment->created_at)->format('d/m/Y H:i')
                                             : '—' }}
                                         </td>
 

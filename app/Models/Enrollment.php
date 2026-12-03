@@ -20,7 +20,6 @@ class Enrollment extends Model
         'email',
         'gender',
         'course_id',
-        'applicationDate', //obter a data actual
         'status',
         'idPath', // armazena o caminho do BI
         'certificatePath', // armazena o caminho do certificado
@@ -31,7 +30,6 @@ class Enrollment extends Model
     {
         return [
             'dateOfBirth' => 'date',
-            'applicationDate' => 'date',
         ];
     }
 }

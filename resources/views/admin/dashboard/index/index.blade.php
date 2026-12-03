@@ -238,7 +238,7 @@
                 <div class="dashboard-card">
                     <div class="dashboard-card-header d-flex justify-content-between align-items-center">
                         <h5 class="dashboard-card-title mb-0">Estudantes Recentes</h5>
-                        <a href="all-students.html" class="btn btn-outline-primary btn-sm">Ver Todos</a>
+                        <a href="#" class="btn btn-outline-primary btn-sm">Ver Todos</a>
                     </div>
                     <div class="dashboard-card-body">
                         <div class="list-group list-group-flush">
@@ -281,7 +281,7 @@
                 <div class="dashboard-card">
                     <div class="dashboard-card-header d-flex justify-content-between align-items-center">
                         <h5 class="dashboard-card-title mb-0">Cursos Populares</h5>
-                        <a href="all-courses.html" class="btn btn-outline-primary btn-sm">Ver Todos</a>
+                        <a href="#" class="btn btn-outline-primary btn-sm">Ver Todos</a>
                     </div>
                     <div class="dashboard-card-body">
                         <div class="list-group list-group-flush">

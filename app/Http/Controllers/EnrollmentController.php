@@ -12,7 +12,7 @@ class EnrollmentController extends Controller
     // Lista as inscrições.
     public function index()
     {
-        $enrollments = Enrollment::with('course')->orderBy('applicationDate', 'desc')->get();
+        $enrollments = Enrollment::with('course')->orderBy('desc')->get();
 
         return view('admin.enrollments.all-enrollments.index', compact('enrollments'));
     }
@@ -46,7 +46,7 @@ class EnrollmentController extends Controller
                 ->store('enrollments/certificados', 'local');
         }
 
-        $data['applicationDate'] = now()->toDateString(); /* Foi usado para obter a data actual! */
+        $data = now()->toDateString(); /* Foi usado para obter a data actual! */
 
         Enrollment::create($data);
 

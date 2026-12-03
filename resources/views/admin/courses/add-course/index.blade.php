@@ -136,7 +136,7 @@
             </div>
         </div>
     </main>
-
+    {{-- Rodapé --}}
     @include('layouts.footer')
 </div>
 @endsection

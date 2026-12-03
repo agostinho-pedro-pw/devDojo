@@ -97,7 +97,11 @@
                         <!--ter acesso a data da candidatura-->
                         <div class="col-md-6 col-xl-4">
                             <span class="small text-muted d-block">Data da candidatura</span>
-                            <span class="fw-semibold">{{ $enrollment->applicationDate->format('d/m/Y H:i') }}</span>
+                            <!--Usado para ter a data actual-->
+                            <span class="fw-semibold">{{ $enrollment->created_at
+                                ?
+                                \Carbon\Carbon::parse($enrollment->created_at)->format('d/m/Y H:i')
+                                : '—' }}</span>
                         </div>
                         <!--ter acesso ao Telefone-->
                         <div class="col-md-6 col-xl-4">
