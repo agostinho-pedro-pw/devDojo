@@ -85,18 +85,16 @@ class SchoolClassController extends Controller
     // Atualiza uma turma.
     public function update(Request $request, SchoolClass $schoolClass)
     {
-        $validated = $request->validate([
-            'className' => ['required', 'string', 'max:20'],
-            'course_id' => ['required', 'exists:courses,id'],
-            'period' => ['required', 'string', 'max:10'],
-            'room_id' => ['nullable', 'exists:rooms,id_sala'],
-            'class_level_id' => ['nullable', 'exists:class_levels,classLevelId'],
-        ]);
-
-        $schoolClass->update($validated);
+        $schoolClass->update($request->only([
+            'className',
+            'course_id',
+            'period',
+            'room_id',
+            'class_level_id',
+        ]));
 
         return redirect()
-            ->route('school-classes.index')
+            ->route('schoolClasses.index')
             ->with('success', 'Turma atualizada com sucesso.');
     }
 

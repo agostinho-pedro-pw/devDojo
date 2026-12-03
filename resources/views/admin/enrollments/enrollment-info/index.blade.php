@@ -97,7 +97,7 @@
                         <!--ter acesso a data da candidatura-->
                         <div class="col-md-6 col-xl-4">
                             <span class="small text-muted d-block">Data da candidatura</span>
-                            <span class="fw-semibold">{{ $enrollment->applicationDate->format('d/m/Y') }}</span>
+                            <span class="fw-semibold">{{ $enrollment->applicationDate->format('d/m/Y H:i') }}</span>
                         </div>
                         <!--ter acesso ao Telefone-->
                         <div class="col-md-6 col-xl-4">

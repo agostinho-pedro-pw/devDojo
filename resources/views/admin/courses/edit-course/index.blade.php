@@ -91,8 +91,7 @@
                                     <label for="courseCode" class="form-label">Código do Curso</label>
                                     <input type="text" class="form-control @error('courseCode') is-invalid @enderror"
                                         id="courseCode" name="courseCode"
-                                        value="{{ old('courseCode', $course->courseCode) }}" placeholder="Ex.: INF"
-                                        required>
+                                        value="{{ old('courseCode', $course->courseCode) }}" placeholder="Ex.: INF">
                                     @error('courseCode')
                                     <div class="invalid-feedback">{{ $message }}</div>
                                     @enderror
@@ -103,29 +102,25 @@
                                     <input type="text" class="form-control @error('courseName') is-invalid @enderror"
                                         id="courseName" name="courseName"
                                         value="{{ old('courseName', $course->courseName) }}"
-                                        placeholder="Ex.: Multimédia" required>
+                                        placeholder="Ex.: Multimédia">
                                     @error('courseName')
                                     <div class="invalid-feedback">{{ $message }}</div>
                                     @enderror
                                 </div>
-
                                 <div class="col-12">
                                     <label for="department_id" class="form-label">Departamento</label>
-                                    <select class="form-select @error('department_id') is-invalid @enderror"
-                                        id="department_id" name="department_id" required>
+
+                                    <select name="department_id" id="department_id"
+                                        class="form-select @error('department_id') is-invalid @enderror">
                                         <option value="">Selecione um departamento</option>
+
                                         @foreach ($departments as $department)
-                                        <option value="{{ $department->department_id }}" @selected((string)
-                                            old('department_id', $course->department_id) === (string)
-                                            $department->department_id)
-                                            >
+                                        <option value="{{ $department->department_id }}" @selected(old('department_id',
+                                            $course->department_id) == $department->department_id)>
                                             {{ $department->department_name }}
                                         </option>
                                         @endforeach
                                     </select>
-                                    @error('department_id')
-                                    <div class="invalid-feedback">{{ $message }}</div>
-                                    @enderror
                                 </div>
 
                                 <div class="col-12">

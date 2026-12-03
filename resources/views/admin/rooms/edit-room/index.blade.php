@@ -90,14 +90,14 @@
                             <div class="col-md-6">
                                 <label for="designacao" class="form-label">Designação</label>
                                 <input type="text" class="form-control" id="designacao" name="designacao"
-                                    value="{{ old('designacao', $room->designacao) }}">
+                                    value="{{ old('designation', $room->designation) }}">
                             </div>
 
                             {{-- Capacidade da sala (número de lugares) --}}
                             <div class="col-md-6">
                                 <label for="capacidade" class="form-label">Capacidade</label>
                                 <input type="number" class="form-control" id="capacidade" name="capacidade"
-                                    value="{{ old('capacidade', $room->capacidade) }}">
+                                    value="{{ old('capacity', $room->capacity) }}">
                             </div>
 
                             {{-- Botões de ação --}}

@@ -170,7 +170,7 @@
                 <div class="dashboard-row">
                     {{-- Título da secção --}}
                     <div class="mb-4">
-                        <h2 class="h5 fw-semibold text-gray-800 mb-0">Candidaturas</h2>
+                        <h2 class="h5 fw-semibold text-gray-800 mb-0"></h2>
                     </div>
 
                     {{-- Garante que $enrollments existe, mesmo que o controller não o envie --}}
@@ -249,7 +249,8 @@
                                     <tr>
                                         {{-- Candidato: avatar redondo e pequeno + nome --}}
                                         <td class="py-2">
-                                            <div class="d-flex align-items-center">
+                                            <div class="d-flex align-items-center"> {{-- foi usado para ter o icone das
+                                                inscrições --}}
                                                 <img src="https://ui-avatars.com/api/?name={{ urlencode($enrollment->fullName ?? 'Candidato') }}&background=6366f1&color=fff"
                                                     alt="{{ $enrollment->fullName ?? 'Candidato' }}"
                                                     class="student-avatar rounded-circle me-2"
@@ -274,17 +275,9 @@
 
                                         {{-- Data: aceita objeto de data ou texto e formata como dd/mm/aaaa --}}
                                         <td class="text-nowrap py-2">
-                                            @php
-                                            $applicationDate = $enrollment->applicationDate ?? null;
-                                            @endphp
-
-                                            @if ($applicationDate instanceof \DateTimeInterface)
-                                            {{ $applicationDate->format('d/m/Y') }}
-                                            @elseif ($applicationDate)
-                                            {{ \Carbon\Carbon::parse($applicationDate)->format('d/m/Y') }}
-                                            @else
-                                            —
-                                            @endif
+                                            {{ $enrollment->applicationDate
+                                            ? \Carbon\Carbon::parse($enrollment->applicationDate)->format('d/m/Y')
+                                            : '—' }}
                                         </td>
 
                                         {{-- Ações: Detalhes, Aceitar e Eliminar --}}
