@@ -68,6 +68,6 @@ class ClassLevelController extends Controller
 
         return redirect()
             ->route('classes.index')
-            ->with('success', 'Nível de classe eliminado com sucesso.');
+            ->with('success', 'Classe eliminado com sucesso.');
     }
 }

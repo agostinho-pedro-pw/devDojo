@@ -48,12 +48,11 @@ class RoomController extends Controller
     // Atualiza uma sala
     public function update(Request $request, Room $room)
     {
-        $dados = $request->validate([
-            'designation' => ['required', 'string', 'max:255'],
-            'capacity' => ['required', 'integer', 'min:1'],
-        ]);
 
-        $room->update($dados);
+        $room->update($request([
+            'designation',
+            'capacity',
+        ]));
 
         return redirect()
             ->route('rooms.index')

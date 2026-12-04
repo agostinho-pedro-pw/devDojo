@@ -36,24 +36,13 @@ class SchoolClassController extends Controller
     // Guarda uma nova turma.
     public function store(Request $request)
     {
-        $schoolClass = new SchoolClass();
-
-        $schoolClass->className = $request->input(
+        SchoolClass::create($request->only([
             'className',
-            $request->input('nomeTurma')
-        );
-
-        $schoolClass->course_id = $request->input('course_id');
-
-        $schoolClass->period = $request->input(
+            'course_id',
             'period',
-            $request->input('periodo')
-        );
-
-        $schoolClass->room_id = $request->input('room_id');
-        $schoolClass->class_level_id = $request->input('class_level_id');
-
-        $schoolClass->save();
+            'room_id',
+            'class_level_id',
+        ]));
 
         return redirect()
             ->route('schoolClasses.index')
@@ -104,7 +93,7 @@ class SchoolClassController extends Controller
         $schoolClass->delete();
 
         return redirect()
-            ->route('school-classes.index')
+            ->route('schoolClasses.index')
             ->with('success', 'Turma eliminada com sucesso.');
     }
 }

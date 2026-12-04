@@ -12,6 +12,7 @@ class DashboardController extends Controller
     //
     public function index()
     {
+        /* usado para obter o total das entidades */
         $totalEnrollments = Enrollment::count();
         $totalDepartments = Department::count();
         $totalCourses = Course::count();
