@@ -62,13 +62,6 @@
 @section('content')
 
 @php
-// Nomes legíveis dos cursos e turnos (os mesmos da lista de matrículas)
-$courseLabels = [
-'informatica-gestao' => 'Informática de Gestão',
-'informatica-sistemas-multimedia' => 'Informática, Sistemas e Multimédia',
-'eletronica-telecomunicacoes' => 'Eletrónica e Telecomunicações',
-'analises-clinicas' => 'Análises Clínicas',
-];
 $shiftLabels = ['manha' => 'Manhã', 'tarde' => 'Tarde', 'noite' => 'Noite'];
 @endphp
 
@@ -103,15 +96,14 @@ $shiftLabels = ['manha' => 'Manhã', 'tarde' => 'Tarde', 'noite' => 'Noite'];
                                 </div>
                                 <div class="col-md ms-md-2">
                                     <h3 class="mb-1">{{ $registration->fullName }}</h3>
-                                    <p class="text-muted mb-2">{{ $courseLabels[$registration->course] ??
-                                        $registration->course }}</p>
+                                    <p class="text-muted mb-2">{{ $registration->course?->courseName }}</p>
                                     <div class="d-flex flex-wrap gap-2">
                                         <span class="badge bg-primary"><i class="bi bi-hash me-1"></i>{{
                                             $registration->studentId }}</span>
                                         <span class="badge bg-info text-dark"><i class="bi bi-people me-1"></i>{{
-                                            $registration->schoolClass }}</span>
+                                            $registration->schoolClass?->className }}</span>
                                         <span class="badge bg-warning text-dark"><i class="bi bi-calendar me-1"></i>{{
-                                            $registration->academicYear }}</span>
+                                            $registration->academicYear?->designation }}</span>
                                     </div>
                                 </div>
                                 <div class="col-md-auto mt-3 mt-md-0 ms-md-3">
@@ -196,25 +188,23 @@ $shiftLabels = ['manha' => 'Manhã', 'tarde' => 'Tarde', 'noite' => 'Noite'];
                                                 <tbody>
                                                     <tr>
                                                         <td class="text-muted">Curso:</td>
-                                                        <td>{{ $courseLabels[$registration->course] ??
-                                                            $registration->course }}</td>
+                                                        <td>{{ $registration->course?->courseName }}</td>
                                                     </tr>
                                                     <tr>
                                                         <td class="text-muted">Turma:</td>
-                                                        <td>{{ $registration->schoolClass }}</td>
+                                                        <td>{{ $registration->schoolClass?->className }}</td>
                                                     </tr>
                                                     <tr>
                                                         <td class="text-muted">Ano letivo:</td>
-                                                        <td>{{ $registration->academicYear }}</td>
+                                                        <td>{{ $registration->academicYear?->designation }}</td>
                                                     </tr>
                                                     <tr>
                                                         <td class="text-muted">Sala:</td>
-                                                        <td>{{ $registration->room }}</td>
+                                                        <td>{{ $registration->room?->designation }}</td>
                                                     </tr>
                                                     <tr>
                                                         <td class="text-muted">Turno:</td>
-                                                        <td>{{ $shiftLabels[$registration->turno] ??
-                                                            $registration->turno }}</td>
+                                                        <td>{{ $shiftLabels[$registration->period ?? ''] ?? $registration->period }}</td>
                                                     </tr>
                                                 </tbody>
                                             </table>

@@ -191,20 +191,27 @@
                                     </span>
                                 </div>
 
-                                {{-- Botões (não aparecem na impressão) --}}
+                                {{-- Pesquisa, filtro e ações da lista --}}
                                 <div class="d-flex flex-wrap gap-2 no-print">
-                                    {{-- Pesquisa: ligada à datatable por data-search-selector --}}
-                                    <input type="search" id="enrollmentSearch" class="form-control"
-                                        placeholder="Pesquisar candidaturas..." aria-label="Pesquisar candidaturas"
-                                        style="width: 260px" @disabled($enrollments->isEmpty())>
-
-                                    {{-- Imprime a lista de candidaturas --}}
+                                    <div class="input-group" style="width: min(100%, 280px)">
+                                        <span class="input-group-text"><i class="bi bi-search"
+                                                aria-hidden="true"></i></span>
+                                        <input type="search" id="enrollmentSearch" class="form-control"
+                                            placeholder="Pesquisar candidaturas..." aria-label="Pesquisar candidaturas"
+                                            @disabled($enrollments->isEmpty())>
+                                    </div>
+                                    <select id="courseFilter" class="form-select" style="width: min(100%, 220px)"
+                                        aria-label="Filtrar por curso" @disabled($enrollments->isEmpty())>
+                                        <option value="">Todos os cursos</option>
+                                        @foreach ($enrollments->pluck('course.courseName')->filter()->unique()->sort()
+                                        as $courseName)
+                                        <option value="{{ $courseName }}">{{ $courseName }}</option>
+                                        @endforeach
+                                    </select>
                                     <button type="button" id="printEnrollments" class="btn btn-outline-primary"
                                         @disabled($enrollments->isEmpty())>
                                         <i class="bi bi-printer me-1" aria-hidden="true"></i>Imprimir
                                     </button>
-
-                                    {{-- Criar nova candidatura --}}
                                     <a href="{{ route('enrollments.create') }}" class="btn btn-primary">
                                         <i class="bi bi-plus me-1" aria-hidden="true"></i>Nova Candidatura
                                     </a>
@@ -337,8 +344,17 @@
 <script>
     const printButton = document.getElementById('printEnrollments');
 
+    const table = $('#enrollmentsTable');
+    const courseFilter = document.getElementById('courseFilter');
+
+    if (courseFilter) {
+        courseFilter.addEventListener('change', function () {
+            const course = this.value;
+            table.bootstrapTable('filterBy', course ? { course: course } : {});
+        });
+    }
+
     if (printButton) {
-        const table = $('#enrollmentsTable');
 
         // Antes de imprimir mostra todas as linhas (sem paginação); depois volta ao normal
         window.addEventListener('beforeprint', function () { table.bootstrapTable('togglePagination'); });

@@ -139,7 +139,7 @@
                         </li>
                         <li><a class="nav-link " href="{{ route('departments.index') }}">Listar Departamentos</a></li>
                     </ul>
-                </li>{{--
+                </li>
                 <li class="nav-item">
                     <a class="nav-link has-submenu " href="javascript:void(0)" data-bs-toggle="collapse"
                         data-bs-target="#studentsSubmenu" aria-expanded="false">
@@ -150,7 +150,7 @@
                         <li><a class="nav-link " href="{{ route('add-students') }}">Adicionar matrícula</a></li>
                         <li><a class="nav-link " href="{{ route('all-students') }}">Listar matrículas</a></li>
                     </ul>
-                </li>--}}
+                </li>
             </ul>
         </div>{{--
         <div class="menu-section">

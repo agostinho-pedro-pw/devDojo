@@ -5,7 +5,6 @@ namespace App\Http\Controllers;
 use App\Models\Course;
 use App\Models\Enrollment;
 use Illuminate\Http\Request;
-use App\Models\Room;
 
 class EnrollmentController extends Controller
 {
@@ -45,6 +44,8 @@ class EnrollmentController extends Controller
             $data['certificadoPath'] = $request->file('certificado')
                 ->store('enrollments/certificados', 'local');
         }
+
+        $data['applicationDate'] = now()->toDateString();
 
         Enrollment::create($data);
 
@@ -103,7 +104,7 @@ class EnrollmentController extends Controller
     {
         $enrollment->update(['status' => 'accepted']);
 
-        return redirect()->route('enrollments.index')
+        return redirect()->route('add-students', ['enrollment' => $enrollment])
             ->with('success', 'Candidatura aceite com sucesso.');
     }
 

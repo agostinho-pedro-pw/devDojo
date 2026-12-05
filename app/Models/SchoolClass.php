@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class SchoolClass extends Model
 {
@@ -24,13 +25,10 @@ class SchoolClass extends Model
         return $this->belongsTo(Course::class);
     }
 
-    // Cada turma pertence a uma sala, cuja chave primária é id_sala.
-    public function room()
+    public function room(): BelongsTo
     {
         return $this->belongsTo(Room::class, 'room_id', 'room_id');
     }
-
-    // Cada turma pertence a um nível de classe.
 
     public function classLevel(): BelongsTo
     {
@@ -39,5 +37,10 @@ class SchoolClass extends Model
             'class_level_id',
             'classLevelId'
         );
+    }
+
+    public function registrations(): HasMany
+    {
+        return $this->hasMany(Registration::class, 'schoolClassId', 'id');
     }
 }

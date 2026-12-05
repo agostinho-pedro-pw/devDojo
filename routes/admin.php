@@ -1,6 +1,5 @@
 <?php
 
-
 use App\Http\Controllers\AcademicYearController;
 use App\Http\Controllers\ClassLevelController;
 use App\Http\Controllers\CourseController;
@@ -26,7 +25,7 @@ Route::post('/enrollments/{enrollment}/accept', [EnrollmentController::class, 'a
 Route::resource('registrations', RegistrationController::class);
 
 Route::get('/all-students', [RegistrationController::class, 'index'])->name('all-students');
-Route::get('/add-students', [RegistrationController::class, 'create'])->name('add-students');
+Route::get('/add-students/{enrollment?}', [RegistrationController::class, 'create'])->name('add-students');
 Route::get('/edit-students/{registration}/edit', [RegistrationController::class, 'edit'])->name('edit-students');
 Route::get('/profile-students/{registration}', [RegistrationController::class, 'show'])->name('profile-students');
 

@@ -3,7 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
-use App\Models\SchoolClass;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Room extends Model
 {
@@ -14,8 +14,13 @@ class Room extends Model
         'capacity',
     ];
 
-    public function schoolClasses()
+    public function schoolClasses(): HasMany
     {
         return $this->hasMany(SchoolClass::class, 'room_id', 'room_id');
+    }
+
+    public function registrations(): HasMany
+    {
+        return $this->hasMany(Registration::class, 'roomId', 'room_id');
     }
 }

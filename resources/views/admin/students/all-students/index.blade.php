@@ -93,13 +93,6 @@
             </div>
 
             @php
-            // Mostra nomes legíveis sem consultar nem relacionar outras tabelas.
-            $courseLabels = [
-            'informatica-gestao' => 'Informática de Gestão',
-            'informatica-sistemas-multimedia' => 'Informática, Sistemas e Multimédia',
-            'eletronica-telecomunicacoes' => 'Eletrónica e Telecomunicações',
-            'analises-clinicas' => 'Análises Clínicas',
-            ];
             $shiftLabels = ['manha' => 'Manhã', 'tarde' => 'Tarde', 'noite' => 'Noite'];
             @endphp
 
@@ -122,11 +115,11 @@
                         <tr>
                             <td class="registration-name">{{ $registration->fullName }}</td>
                             <td>{{ $registration->studentId ?? '—' }}</td>
-                            <td>{{ $courseLabels[$registration->course] ?? $registration->course ?? '—' }}</td>
-                            <td>{{ $registration->schoolClass ?? '—' }}</td>
-                            <td>{{ $registration->academicYear ?? '—' }}</td>
-                            <td>{{ $registration->room ?? '—' }}</td>
-                            <td>{{ $shiftLabels[$registration->turno ?? ''] ?? $registration->turno ?? '—' }}</td>
+                            <td>{{ $registration->course?->courseName ?? '—' }}</td>
+                            <td>{{ $registration->schoolClass?->className ?? '—' }}</td>
+                            <td>{{ $registration->academicYear?->designation ?? '—' }}</td>
+                            <td>{{ $registration->room?->designation ?? '—' }}</td>
+                            <td>{{ $shiftLabels[$registration->period ?? ''] ?? $registration->period ?? '—' }}</td>
                             <td>
                                 <div class="dropdown">
                                     <button class="btn btn-sm btn-light dropdown-toggle" type="button"
