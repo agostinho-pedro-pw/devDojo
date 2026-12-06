@@ -44,6 +44,7 @@ $shiftOptions = ['manha' => 'Manhã', 'tarde' => 'Tarde', 'noite' => 'Noite'];
                 <div class="dashboard-card-body p-4">
                     <form action="{{ route('registrations.store') }}" method="POST">
                         @csrf
+                        <input type="hidden" name="studentIdToken" value="{{ $studentIdToken }}">
 
                         <h2 class="h5 mb-3">Dados do estudante</h2>
                         <div class="row g-3">
@@ -55,7 +56,7 @@ $shiftOptions = ['manha' => 'Manhã', 'tarde' => 'Tarde', 'noite' => 'Noite'];
                             <div class="col-md-6">
                                 <label for="studentId" class="form-label">Número de estudante</label>
                                 <input id="studentId" name="studentId" class="form-control"
-                                    value="{{ old('studentId', '') }}">
+                                    value="{{ $studentId }}" readonly>
                             </div>
                             <div class="col-md-6">
                                 <label for="dateOfBirth" class="form-label">Data de nascimento</label>

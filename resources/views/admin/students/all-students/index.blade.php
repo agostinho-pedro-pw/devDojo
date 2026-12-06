@@ -9,6 +9,7 @@
 <script type="module" crossorigin src="{{ asset('dashboard/assets/dist/assets/main-ZZRh_wak.js') }}"></script>
 <link rel="stylesheet" crossorigin href="{{ asset('dashboard/assets/dist/assets/main-BV-wpnXD.css') }}">
 <link rel="stylesheet" crossorigin href="{{ asset('dashboard/assets/dist/assets/main-DVYj-QCH.css') }}">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-table@1.22.6/dist/bootstrap-table.min.css">
 <style>
     /* Estilos locais da tabela de matrículas, sem redefinir o layout do painel. */
     #registrationTable th,
@@ -16,6 +17,11 @@
         /* Mais espaço dentro das células */
         padding: 1rem 1.25rem;
         vertical-align: middle;
+    }
+
+    /* Evita espaçamento duplicado nos títulos criado pela datatable */
+    #registrationTable thead th .th-inner {
+        padding: 0;
     }
 
     #registrationTable thead th {
@@ -41,6 +47,42 @@
         font-weight: 600;
     }
 
+    /* Pesquisa, filtro e impressão alinhados no cabeçalho */
+    .registration-list-controls {
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        flex-wrap: wrap;
+        gap: .5rem;
+    }
+
+    .registration-search {
+        width: 280px;
+        max-width: 100%;
+    }
+
+    .registration-course-filter {
+        width: 220px;
+        max-width: 100%;
+    }
+
+    @media (max-width: 767.98px) {
+
+        .registration-list-controls,
+        .registration-search,
+        .registration-course-filter {
+            width: 100%;
+        }
+    }
+
+    .registration-list-card .fixed-table-pagination {
+        padding: 0 1.5rem 1rem;
+    }
+
+    .registration-list-card .fixed-table-pagination .pagination-info {
+        display: none;
+    }
+
     /* Menu de ações: espaçamento e transição suave */
     #registrationTable .dropdown-menu {
         padding: .375rem
@@ -63,6 +105,35 @@
     #registrationTable .dropdown-menu .dropdown-item.text-danger:hover,
     #registrationTable .dropdown-menu .dropdown-item.text-danger:focus {
         background-color: #fecaca !important
+    }
+
+    @media print {
+
+        .sidebar,
+        .sidebar-overlay,
+        .top-navbar,
+        .dashboard-footer,
+        .alert,
+        .no-print,
+        .fixed-table-toolbar,
+        .fixed-table-pagination,
+        #registrationTable th:last-child,
+        #registrationTable td:last-child {
+            display: none !important;
+        }
+
+        body {
+            background: #fff;
+        }
+
+        .main-wrapper {
+            margin-left: 0 !important;
+        }
+
+        .registration-list-card {
+            border: 0;
+            box-shadow: none;
+        }
     }
 </style>
 @endsection
@@ -87,7 +158,7 @@
                     <h1 class="h3 fw-bold mb-1">Listar Matrículas</h1>
                     <p class="text-muted mb-0">Consultar e gerir as matrículas dos estudantes.</p>
                 </div>
-                <a href="{{ route('add-students') }}" class="btn btn-primary">
+                <a href="{{ route('add-students') }}" class="btn btn-primary no-print">
                     <i class="bi bi-plus-circle me-2"></i>Adicionar Matrícula
                 </a>
             </div>
@@ -97,23 +168,68 @@
             @endphp
 
             <div class="registration-list-card">
-                <table class="table table-hover align-middle mb-0" id="registrationTable">
+                {{-- Cabeçalho do cartão: título, total, pesquisa, filtro e impressão --}}
+                <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 p-4">
+                    <div class="d-flex align-items-center gap-2">
+                        <h5 class="mb-0">Estudantes matriculados</h5>
+                        <span class="badge bg-primary-subtle text-primary">
+                            {{ method_exists($registrations, 'total') ? $registrations->total() :
+                            $registrations->count() }}
+                        </span>
+                    </div>
+
+                    <div class="registration-list-controls no-print">
+                        <div class="input-group registration-search">
+                            <span class="input-group-text"><i class="bi bi-search" aria-hidden="true"></i></span>
+                            <input type="search" id="registrationSearch" class="form-control"
+                                placeholder="Pesquisar matrículas..." aria-label="Pesquisar matrículas"
+                                @disabled($registrations->isEmpty())>
+                        </div>
+                        <select id="courseFilter" class="form-select registration-course-filter"
+                            aria-label="Filtrar por curso" @disabled($registrations->isEmpty())>
+                            <option value="">Todos os cursos</option>
+                            @foreach ($courseNames as $courseName)
+                            <option value="{{ $courseName }}">{{ $courseName }}</option>
+                            @endforeach
+                        </select>
+                        <button type="button" id="printRegistrations" class="btn btn-outline-primary"
+                            @disabled($registrations->isEmpty())>
+                            <i class="bi bi-printer me-1" aria-hidden="true"></i>Imprimir
+                        </button>
+                    </div>
+                </div>
+
+                @if ($registrations->isEmpty())
+                <div class="py-4 text-center text-muted">Nenhuma matrícula encontrada.</div>
+                @else
+                <table class="table table-hover align-middle mb-0" id="registrationTable" data-toggle="table"
+                    data-classes="table table-hover align-middle mb-0" data-locale="pt-PT" data-pagination="true"
+                    data-page-size="10" data-page-list="[10, 25, 50]" data-search="true"
+                    data-search-selector="#registrationSearch">
                     <thead>
                         <tr>
-                            <th scope="col">Estudante</th>
-                            <th scope="col">N.º estudante</th>
-                            <th scope="col">Curso</th>
-                            <th scope="col">Turma</th>
-                            <th scope="col">Ano lectivo</th>
-                            <th scope="col">Sala</th>
-                            <th scope="col">Turno</th>
-                            <th scope="col">Acções</th>
+                            <th scope="col" data-field="fullName">Estudante</th>
+                            <th scope="col" data-field="studentId">N.º estudante</th>
+                            <th scope="col" data-field="course">Curso</th>
+                            <th scope="col" data-field="schoolClass">Turma</th>
+                            <th scope="col" data-field="academicYear">Ano lectivo</th>
+                            <th scope="col" data-field="room">Sala</th>
+                            <th scope="col" data-field="period">Turno</th>
+                            <th scope="col" data-field="actions" data-searchable="false">Acções</th>
                         </tr>
                     </thead>
                     <tbody>
-                        @forelse ($registrations as $registration)
+                        @foreach ($registrations as $registration)
                         <tr>
-                            <td class="registration-name">{{ $registration->fullName }}</td>
+                            <td class="registration-name">
+                                <div class="d-flex align-items-center">
+                                    <img src="https://ui-avatars.com/api/?name={{ urlencode($registration->fullName ?? 'Estudante') }}&background=6366f1&color=fff"
+                                        alt="" class="rounded-circle me-2"
+                                        style="width: 32px; height: 32px; object-fit: cover;" loading="lazy"
+                                        decoding="async">
+                                    <span>{{ $registration->fullName ?? '—' }}</span>
+                                </div>
+                            </td>
                             <td>{{ $registration->studentId ?? '—' }}</td>
                             <td>{{ $registration->course?->courseName ?? '—' }}</td>
                             <td>{{ $registration->schoolClass?->className ?? '—' }}</td>
@@ -123,8 +239,8 @@
                             <td>
                                 <div class="dropdown">
                                     <button class="btn btn-sm btn-light dropdown-toggle" type="button"
-                                        data-bs-toggle="dropdown" aria-expanded="false"
-                                        aria-label="Mais opções da matrícula">
+                                        data-bs-toggle="dropdown" data-bs-popper-config='{"strategy":"fixed"}'
+                                        aria-expanded="false" aria-label="Mais opções da matrícula">
                                         <i class="bi bi-three-dots-vertical"></i>
                                     </button>
                                     <ul class="dropdown-menu dropdown-menu-end">
@@ -157,17 +273,14 @@
                                 </div>
                             </td>
                         </tr>
-                        @empty
-                        <tr>
-                            <td colspan="8" class="py-4 text-center text-muted">Nenhuma matrícula encontrada.</td>
-                        </tr>
-                        @endforelse
+                        @endforeach
                     </tbody>
                 </table>
+                @endif
             </div>
 
             @if (method_exists($registrations, 'links'))
-            <div class="mt-4 d-flex justify-content-center">
+            <div class="mt-4 d-flex justify-content-center no-print">
                 {{ $registrations->links() }}
             </div>
             @endif
@@ -176,4 +289,30 @@
 
     @include('layouts.footer')
 </div>
+
+{{-- Scripts da datatable (jQuery + Bootstrap Table + tradução pt-PT) --}}
+<script src="https://cdn.jsdelivr.net/npm/jquery@3.7.1/dist/jquery.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap-table@1.22.6/dist/bootstrap-table.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap-table@1.22.6/dist/locale/bootstrap-table-pt-PT.min.js"></script>
+
+<script>
+    const printButton = document.getElementById('printRegistrations');
+    const courseFilter = document.getElementById('courseFilter');
+    const table = $('#registrationTable');
+
+    // Só liga os eventos quando existe tabela (há matrículas)
+    if (table.length) {
+        courseFilter.addEventListener('change', function () {
+            // Escapa o valor para coincidir com o HTML da célula (ex.: nomes com "&")
+            const course = $('<div>').text(this.value).html();
+            table.bootstrapTable('filterBy', course ? { course: course } : {});
+        });
+
+        // Antes de imprimir mostra todas as linhas; depois volta à paginação
+        window.addEventListener('beforeprint', function () { table.bootstrapTable('togglePagination'); });
+        window.addEventListener('afterprint', function () { table.bootstrapTable('togglePagination'); });
+
+        printButton.addEventListener('click', function () { window.print(); });
+    }
+</script>
 @endsection

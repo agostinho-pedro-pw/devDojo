@@ -10,6 +10,7 @@ use App\Models\Registration;
 use App\Models\Room;
 use App\Models\SchoolClass;
 use Illuminate\Http\Request;
+use Illuminate\Support\Str;
 
 class RegistrationController extends Controller
 {
@@ -22,18 +23,38 @@ class RegistrationController extends Controller
             'schoolClass',
             'room',
             'academicYear',
-        ])->orderBy('id')->get();
+        ])
+            ->orderBy('id')
+            ->get();
 
-        return view('admin.students.all-students.index', compact('registrations'));
+        $courseNames = $registrations
+            ->pluck('course.courseName')
+            ->filter()
+            ->unique()
+            ->sort()
+            ->values();
+
+        return view('admin.students.all-students.index', [
+            'registrations' => $registrations,
+            'courseNames' => $courseNames,
+        ]);
     }
 
     // Abre o formulário para criar uma matrícula.
     public function create(?Enrollment $enrollment = null)
     {
         $enrollment?->load('course.department');
+        $studentId = $this->generateStudentId();
+        $studentIdToken = (string) Str::uuid();
+        $pendingStudentIds = session()->get('registration_student_ids', []);
+        $pendingStudentIds = is_array($pendingStudentIds) ? $pendingStudentIds : [];
+        $pendingStudentIds[$studentIdToken] = $studentId;
+        session()->put('registration_student_ids', $pendingStudentIds);
 
         return view('admin.students.add-student.index', [
             'enrollment' => $enrollment,
+            'studentId' => $studentId,
+            'studentIdToken' => $studentIdToken,
             'departments' => Department::orderBy('department_name')->get(),
             'courses' => Course::with('department')->orderBy('courseName')->get(),
             'schoolClasses' => SchoolClass::with(['course', 'room'])
@@ -49,9 +70,22 @@ class RegistrationController extends Controller
     // Guarda uma matrícula.
     public function store(Request $request)
     {
-        Registration::create($request->only([
+        $pendingStudentIds = $request->session()->get('registration_student_ids', []);
+        $studentIdToken = $request->input('studentIdToken');
+        $studentId = null;
+
+        if (is_array($pendingStudentIds) && is_string($studentIdToken) && isset($pendingStudentIds[$studentIdToken])) {
+            $studentId = $pendingStudentIds[$studentIdToken];
+            unset($pendingStudentIds[$studentIdToken]);
+            $request->session()->put('registration_student_ids', $pendingStudentIds);
+        }
+
+        if (! is_string($studentId) || Registration::withTrashed()->where('studentId', $studentId)->exists()) {
+            $studentId = $this->generateStudentId();
+        }
+
+        Registration::create(array_merge($request->only([
             'fullName',
-            'studentId',
             'academicYearId',
             'dateOfBirth',
             'phone',
@@ -61,6 +95,8 @@ class RegistrationController extends Controller
             'schoolClassId',
             'roomId',
             'period',
+        ]), [
+            'studentId' => $studentId,
         ]));
 
         return redirect()
@@ -120,5 +156,20 @@ class RegistrationController extends Controller
         return redirect()
             ->route('all-students')
             ->with('success', 'Matrícula eliminada com sucesso.');
+    }
+    // Gera um número de estudante único no formato AL-XXXAA.
+    private function generateStudentId(): string
+    {
+        $year = now()->format('y');
+
+        do {
+            $studentId = sprintf('AL-%03d%s', random_int(0, 999), $year);
+
+            $alreadyExists = Registration::withTrashed()
+                ->where('studentId', $studentId)
+                ->exists();
+        } while ($alreadyExists);
+
+        return $studentId;
     }
 }

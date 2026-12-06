@@ -99,7 +99,7 @@ class EnrollmentController extends Controller
         ]);
 
         return redirect()
-            ->route('enrollments.index')
+            ->route('add-students', $enrollment)
             ->with('success', 'Candidatura aceite com sucesso.');
     }
 
