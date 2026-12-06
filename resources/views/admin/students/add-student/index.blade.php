@@ -50,8 +50,7 @@ $shiftOptions = ['manha' => 'Manhã', 'tarde' => 'Tarde', 'noite' => 'Noite'];
                             <div class="col-md-6">
                                 <label for="fullName" class="form-label">Nome completo</label>
                                 <input id="fullName" name="fullName" class="form-control"
-                                    value="{{ old('fullName', $enrollment?->fullName) }}"
-                                    required>
+                                    value="{{ old('fullName', $enrollment?->fullName) }}" required>
                             </div>
                             <div class="col-md-6">
                                 <label for="studentId" class="form-label">Número de estudante</label>
@@ -68,7 +67,8 @@ $shiftOptions = ['manha' => 'Manhã', 'tarde' => 'Tarde', 'noite' => 'Noite'];
                                 @foreach ($genderOptions as $value => $label)
                                 <div class="form-check form-check-inline">
                                     <input class="form-check-input" type="radio" id="gender{{ $loop->index }}"
-                                        name="gender" value="{{ $value }}" @checked(old('gender', $enrollment?->gender) === $value)>
+                                        name="gender" value="{{ $value }}" @checked(old('gender', $enrollment?->gender)
+                                    === $value)>
                                     <label class="form-check-label" for="gender{{ $loop->index }}">{{ $label }}</label>
                                 </div>
                                 @endforeach
@@ -77,11 +77,6 @@ $shiftOptions = ['manha' => 'Manhã', 'tarde' => 'Tarde', 'noite' => 'Noite'];
                                 <label for="phone" class="form-label">Telefone</label>
                                 <input type="tel" id="phone" name="phone" class="form-control"
                                     value="{{ old('phone', $enrollment?->phone) }}">
-                            </div>
-                            <div class="col-md-6">
-                                <label for="parentPhone" class="form-label">Telefone do encarregado</label>
-                                <input type="tel" id="parentPhone" name="parentPhone" class="form-control"
-                                    value="{{ old('parentPhone', '') }}">
                             </div>
                             <div class="col-md-6">
                                 <label for="email" class="form-label">E-mail</label>
@@ -94,23 +89,12 @@ $shiftOptions = ['manha' => 'Manhã', 'tarde' => 'Tarde', 'noite' => 'Noite'];
                         <h2 class="h5 mb-3">Dados da matrícula</h2>
                         <div class="row g-3">
                             <div class="col-md-6">
-                                <label for="department" class="form-label">Departamento</label>
-                                <select id="department" name="departmentId" class="form-select">
-                                    <option value="">Selecione um departamento</option>
-                                    @foreach ($departments as $department)
-                                    <option value="{{ $department->department_id }}"
-                                        @selected(old('departmentId', $selectedDepartmentId ?? '') == $department->department_id)>{{
-                                        $department->department_name }}</option>
-                                    @endforeach
-                                </select>
-                            </div>
-                            <div class="col-md-6">
                                 <label for="course" class="form-label">Curso</label>
                                 <select id="course" name="courseId" class="form-select">
                                     <option value="">Selecione um curso</option>
                                     @foreach ($courses as $course)
-                                    <option value="{{ $course->id }}"
-                                        @selected(old('courseId', $selectedCourseId ?? '') == $course->id)>{{
+                                    <option value="{{ $course->id }}" @selected(old('courseId', $selectedCourseId ?? ''
+                                        )==$course->id)>{{
                                         $course->courseName }}</option>
                                     @endforeach
                                 </select>
@@ -120,8 +104,8 @@ $shiftOptions = ['manha' => 'Manhã', 'tarde' => 'Tarde', 'noite' => 'Noite'];
                                 <select id="schoolClass" name="schoolClassId" class="form-select">
                                     <option value="">Selecione uma turma</option>
                                     @foreach ($schoolClasses as $schoolClass)
-                                    <option value="{{ $schoolClass->id }}"
-                                        @selected(old('schoolClassId', '') == $schoolClass->id)>{{ $schoolClass->className }}</option>
+                                    <option value="{{ $schoolClass->id }}" @selected(old('schoolClassId', ''
+                                        )==$schoolClass->id)>{{ $schoolClass->className }}</option>
                                     @endforeach
                                 </select>
                             </div>
@@ -130,8 +114,8 @@ $shiftOptions = ['manha' => 'Manhã', 'tarde' => 'Tarde', 'noite' => 'Noite'];
                                 <select id="academicYear" name="academicYearId" class="form-select">
                                     <option value="">Selecione um ano letivo</option>
                                     @foreach ($academicYears as $academicYear)
-                                    <option value="{{ $academicYear->id }}"
-                                        @selected(old('academicYearId', '') == $academicYear->id)>{{
+                                    <option value="{{ $academicYear->id }}" @selected(old('academicYearId', ''
+                                        )==$academicYear->id)>{{
                                         $academicYear->designation }}</option>
                                     @endforeach
                                 </select>
@@ -141,8 +125,8 @@ $shiftOptions = ['manha' => 'Manhã', 'tarde' => 'Tarde', 'noite' => 'Noite'];
                                 <select id="room" name="roomId" class="form-select">
                                     <option value="">Selecione uma sala</option>
                                     @foreach ($rooms as $room)
-                                    <option value="{{ $room->room_id }}"
-                                        @selected(old('roomId', '') == $room->room_id)>{{ $room->designation }}</option>
+                                    <option value="{{ $room->room_id }}" @selected(old('roomId', '' )==$room->
+                                        room_id)>{{ $room->designation }}</option>
                                     @endforeach
                                 </select>
                             </div>
@@ -151,7 +135,7 @@ $shiftOptions = ['manha' => 'Manhã', 'tarde' => 'Tarde', 'noite' => 'Noite'];
                                 @foreach ($shiftOptions as $value => $label)
                                 <div class="form-check form-check-inline">
                                     <input class="form-check-input" type="radio" id="period{{ $loop->index }}"
-                                        name="period" value="{{ $value }}" @checked(old('period', '') === $value)>
+                                        name="period" value="{{ $value }}" @checked(old('period', '' )===$value)>
                                     <label class="form-check-label" for="period{{ $loop->index }}">{{ $label }}</label>
                                 </div>
                                 @endforeach
@@ -160,7 +144,8 @@ $shiftOptions = ['manha' => 'Manhã', 'tarde' => 'Tarde', 'noite' => 'Noite'];
 
                         <div class="d-flex flex-wrap gap-2 mt-4">
                             <button type="submit" class="btn btn-primary">Criar matrícula</button>
-                            <a href="{{ route('all-students') }}" class="btn btn-outline-secondary">Cancelar</a>
+                            {{-- <a href="{{ route('all-students') }}" class="btn btn-outline-secondary">Cancelar</a>
+                            --}}
                         </div>
                     </form>
                 </div>

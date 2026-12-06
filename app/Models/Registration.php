@@ -16,11 +16,9 @@ class Registration extends Model
     protected $fillable = [
         'fullName',
         'studentId',
-        'departmentId',
         'academicYearId',
         'dateOfBirth',
         'phone',
-        'parentPhone',
         'email',
         'gender',
         'courseId',

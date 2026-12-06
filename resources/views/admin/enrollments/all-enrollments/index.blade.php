@@ -1,11 +1,9 @@
-{{-- Página: Lista de candidaturas de matrícula (herda o layout do painel admin) --}}
 @extends('layouts.main')
 
 @section('title', 'Candidaturas de Matrícula')
 
 @section('language', 'pt-PT')
 
-{{-- Cabeçalho do HTML: meta tags, favicon, assets compilados e estilos da página --}}
 @section('head')
 
 
@@ -15,7 +13,6 @@
 <link rel="stylesheet" crossorigin href="{{ asset('dashboard/assets/dist/assets/main-BV-wpnXD.css') }}">
 <link rel="stylesheet" crossorigin href="{{ asset('dashboard/assets/dist/assets/main-DVYj-QCH.css') }}">
 
-{{-- Datatable (Bootstrap Table): pesquisa e paginação --}}
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-table@1.22.6/dist/bootstrap-table.min.css">
 
 <style>
@@ -93,6 +90,37 @@
         padding: 0 1.5rem;
     }
 
+    /* Mantém pesquisa, filtro e impressão alinhados no cabeçalho. */
+    .enrollment-page .enrollment-list-controls {
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        flex-wrap: wrap;
+        gap: .5rem;
+    }
+
+    .enrollment-page .enrollment-search {
+        width: 280px;
+        max-width: 100%;
+    }
+
+    .enrollment-page .enrollment-course-filter {
+        width: 220px;
+        max-width: 100%;
+    }
+
+    @media (max-width: 767.98px) {
+        .enrollment-page .enrollment-list-controls {
+            width: 100%;
+            justify-content: stretch;
+        }
+
+        .enrollment-page .enrollment-search,
+        .enrollment-page .enrollment-course-filter {
+            width: 100%;
+        }
+    }
+
     .enrollment-page .fixed-table-pagination {
         padding: 0 1.5rem 1rem;
     }
@@ -102,7 +130,6 @@
         display: none;
     }
 
-    /* Impressão: esconde tudo o que não é a lista (menu, topo, rodapé, botões, paginação, ações) */
     @media print {
 
         .sidebar,
@@ -178,6 +205,12 @@
                     $enrollments = $enrollments ?? collect();
                     @endphp
 
+                    <div class="d-flex justify-content-end mb-3 no-print">
+                        <a href="{{ route('enrollments.create') }}" class="btn btn-primary">
+                            <i class="bi bi-plus me-1" aria-hidden="true"></i>Nova Candidatura
+                        </a>
+                    </div>
+
                     <div class="dashboard-card">
                         {{-- Cabeçalho do cartão: título, total, pesquisa, imprimir e nova candidatura --}}
                         <div class="dashboard-card-header py-4 px-4">
@@ -192,15 +225,15 @@
                                 </div>
 
                                 {{-- Pesquisa, filtro e ações da lista --}}
-                                <div class="d-flex flex-wrap gap-2 no-print">
-                                    <div class="input-group" style="width: min(100%, 280px)">
+                                <div class="enrollment-list-controls no-print">
+                                    <div class="input-group enrollment-search">
                                         <span class="input-group-text"><i class="bi bi-search"
                                                 aria-hidden="true"></i></span>
                                         <input type="search" id="enrollmentSearch" class="form-control"
                                             placeholder="Pesquisar candidaturas..." aria-label="Pesquisar candidaturas"
                                             @disabled($enrollments->isEmpty())>
                                     </div>
-                                    <select id="courseFilter" class="form-select" style="width: min(100%, 220px)"
+                                    <select id="courseFilter" class="form-select enrollment-course-filter"
                                         aria-label="Filtrar por curso" @disabled($enrollments->isEmpty())>
                                         <option value="">Todos os cursos</option>
                                         @foreach ($enrollments->pluck('course.courseName')->filter()->unique()->sort()
@@ -212,9 +245,6 @@
                                         @disabled($enrollments->isEmpty())>
                                         <i class="bi bi-printer me-1" aria-hidden="true"></i>Imprimir
                                     </button>
-                                    <a href="{{ route('enrollments.create') }}" class="btn btn-primary">
-                                        <i class="bi bi-plus me-1" aria-hidden="true"></i>Nova Candidatura
-                                    </a>
                                 </div>
                             </div>
                         </div>

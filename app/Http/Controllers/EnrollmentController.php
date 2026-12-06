@@ -5,18 +5,21 @@ namespace App\Http\Controllers;
 use App\Models\Course;
 use App\Models\Enrollment;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 
 class EnrollmentController extends Controller
 {
-    // Lista as inscrições.
+    // Lista as inscrições e carrega os cursos relacionados.
     public function index()
     {
-        $enrollments = Enrollment::with('course')->orderBy('applicationDate', 'desc')->get();
+        $enrollments = Enrollment::with('course')
+            ->orderByDesc('id')
+            ->get();
 
         return view('admin.enrollments.all-enrollments.index', compact('enrollments'));
     }
 
-    // Formulário de criação.
+    // Mostra o formulário de criação com os cursos existentes.
     public function create()
     {
         $courses = Course::orderBy('courseName')->get();
@@ -24,7 +27,7 @@ class EnrollmentController extends Controller
         return view('admin.enrollments.add-enrollment.index', compact('courses'));
     }
 
-    // Guarda uma nova inscrição.
+    // Guarda uma nova inscrição e os caminhos dos documentos enviados.
     public function store(Request $request)
     {
         $data = $request->only([
@@ -35,7 +38,7 @@ class EnrollmentController extends Controller
             'gender',
             'course_id',
         ]);
-        /* Verificando se o arquivo foi enviado */
+
         if ($request->hasFile('bi')) {
             $data['biPath'] = $request->file('bi')->store('enrollments/bi', 'local');
         }
@@ -45,15 +48,14 @@ class EnrollmentController extends Controller
                 ->store('enrollments/certificados', 'local');
         }
 
-        $data['applicationDate'] = now()->toDateString();
-
         Enrollment::create($data);
 
-        return redirect()->route('enrollments.index')
+        return redirect()
+            ->route('enrollments.index')
             ->with('success', 'Inscrição criada com sucesso.');
     }
 
-    // Detalhes da inscrição.
+    // Mostra os dados de uma inscrição e o curso relacionado.
     public function show(Enrollment $enrollment)
     {
         $enrollment->load('course');
@@ -61,18 +63,7 @@ class EnrollmentController extends Controller
         return view('admin.enrollments.enrollment-info.index', compact('enrollment'));
     }
 
-    // Formulário de edição.
-    public function edit(Enrollment $enrollment)
-    {
-        $courses = Course::orderBy('courseName')->get();
-
-        return view(
-            'admin.enrollments.edit-enrollment.index',
-            compact('enrollment', 'courses')
-        );
-    }
-
-    // Atualiza a inscrição.
+    // Atualiza os dados e substitui documentos apenas quando novos ficheiros forem enviados.
     public function update(Request $request, Enrollment $enrollment)
     {
         $data = $request->only([
@@ -95,25 +86,30 @@ class EnrollmentController extends Controller
 
         $enrollment->update($data);
 
-        return redirect()->route('enrollments.index')
+        return redirect()
+            ->route('enrollments.index')
             ->with('success', 'Candidatura atualizada com sucesso.');
     }
 
-    // Aceita a candidatura.
+    // Marca uma candidatura como aceite.
     public function accept(Enrollment $enrollment)
     {
-        $enrollment->update(['status' => 'accepted']);
+        $enrollment->update([
+            'status' => 'accepted',
+        ]);
 
-        return redirect()->route('add-students', ['enrollment' => $enrollment])
+        return redirect()
+            ->route('enrollments.index')
             ->with('success', 'Candidatura aceite com sucesso.');
     }
 
-    // Elimina a inscrição.
+    // Elimina uma inscrição (soft delete, se o model usar SoftDeletes).
     public function destroy(Enrollment $enrollment)
     {
         $enrollment->delete();
 
-        return redirect()->route('enrollments.index')
+        return redirect()
+            ->route('enrollments.index')
             ->with('success', 'Candidatura eliminada com sucesso.');
     }
 }

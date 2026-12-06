@@ -12,16 +12,26 @@ return new class extends Migration
             $table->id();
             $table->string('fullName')->nullable();
             $table->string('studentId')->nullable();
-            $table->string('department')->nullable();
-            $table->string('course')->nullable();
+            $table->foreignId('courseId')
+                ->nullable()
+                ->constrained('courses')
+                ->nullOnDelete();
             $table->date('dateOfBirth')->nullable();
             $table->string('gender', 20)->nullable();
             $table->string('phone', 30)->nullable();
-            $table->string('parentPhone', 30)->nullable();
             $table->string('email')->nullable();
-            $table->string('schoolClass')->nullable();
-            $table->string('academicYear', 20)->nullable();
-            $table->string('room', 30)->nullable();
+            $table->foreignId('schoolClassId')
+                ->nullable()
+                ->constrained('school_classes')
+                ->nullOnDelete();
+            $table->foreignId('academicYearId')
+                ->nullable()
+                ->constrained('academic_years')
+                ->nullOnDelete();
+            $table->foreignId('roomId')
+                ->nullable()
+                ->constrained('rooms', 'room_id')
+                ->nullOnDelete();
             $table->string('period', 20)->nullable();
             $table->timestamps();
             $table->softDeletes();

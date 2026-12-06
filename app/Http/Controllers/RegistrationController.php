@@ -49,23 +49,19 @@ class RegistrationController extends Controller
     // Guarda uma matrícula.
     public function store(Request $request)
     {
-        $data = $request->validate([
-            'fullName' => ['required', 'string', 'max:302'],
-            'studentId' => ['nullable', 'string', 'max:255'],
-            'departmentId' => ['nullable', 'integer', 'exists:departments,department_id'],
-            'academicYearId' => ['nullable', 'integer', 'exists:academic_years,id'],
-            'dateOfBirth' => ['nullable', 'date'],
-            'phone' => ['nullable', 'string', 'max:30'],
-            'parentPhone' => ['nullable', 'string', 'max:30'],
-            'email' => ['nullable', 'email'],
-            'gender' => ['nullable', 'string', 'max:20'],
-            'courseId' => ['nullable', 'integer', 'exists:courses,id'],
-            'schoolClassId' => ['nullable', 'integer', 'exists:school_classes,id'],
-            'roomId' => ['nullable', 'integer', 'exists:rooms,room_id'],
-            'period' => ['nullable', 'string', 'max:20'],
-        ]);
-
-        Registration::create($data);
+        Registration::create($request->only([
+            'fullName',
+            'studentId',
+            'academicYearId',
+            'dateOfBirth',
+            'phone',
+            'email',
+            'gender',
+            'courseId',
+            'schoolClassId',
+            'roomId',
+            'period',
+        ]));
 
         return redirect()
             ->route('all-students')
@@ -95,23 +91,21 @@ class RegistrationController extends Controller
     // Atualiza uma matrícula.
     public function update(Request $request, Registration $registration)
     {
-        $data = $request->validate([
-            'fullName' => ['required', 'string', 'max:302'],
-            'studentId' => ['nullable', 'string', 'max:255'],
-            'departmentId' => ['nullable', 'integer', 'exists:departments,department_id'],
-            'academicYearId' => ['nullable', 'integer', 'exists:academic_years,id'],
-            'dateOfBirth' => ['nullable', 'date'],
-            'phone' => ['nullable', 'string', 'max:30'],
-            'parentPhone' => ['nullable', 'string', 'max:30'],
-            'email' => ['nullable', 'email'],
-            'gender' => ['nullable', 'string', 'max:20'],
-            'courseId' => ['nullable', 'integer', 'exists:courses,id'],
-            'schoolClassId' => ['nullable', 'integer', 'exists:school_classes,id'],
-            'roomId' => ['nullable', 'integer', 'exists:rooms,room_id'],
-            'period' => ['nullable', 'string', 'max:20'],
-        ]);
 
-        $registration->update($data);
+
+        $registration->update($request->only([
+            'fullName',
+            'studentId',
+            'academicYearId',
+            'dateOfBirth',
+            'phone',
+            'email',
+            'gender',
+            'courseId',
+            'schoolClassId',
+            'roomId',
+            'period',
+        ]));
 
         return redirect()
             ->route('all-students')
