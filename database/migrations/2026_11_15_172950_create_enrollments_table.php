@@ -17,6 +17,8 @@ return new class extends Migration
             $table->string('gender', 20);
             $table->string('course_id');
             $table->string('status')->default('pending');
+            $table->string('idPath')->nullable();
+            $table->string('certificatePath')->nullable();
             $table->timestamps();
             $table->softDeletes();
         });

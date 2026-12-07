@@ -160,7 +160,7 @@ class RegistrationController extends Controller
     // Gera um número de estudante único no formato AL-XXXAA.
     private function generateStudentId(): string
     {
-        $year = now()->format('y');
+        $year = now()->format('y'); //usado para obter os dois ultimos digitos do ano corrente
 
         do {
             $studentId = sprintf('AL-%03d%s', random_int(0, 999), $year);
