@@ -208,7 +208,7 @@
                     {{-- Títulos das colunas --}}
                     <thead>
                         <tr>
-                            <th scope="col">ID</th>
+
                             <th scope="col">Designação</th>
                             <th scope="col">Capacidade</th>
                             <th scope="col" class="text-center">Ações</th>
@@ -219,7 +219,7 @@
                         {{-- Uma linha por sala --}}
                         @foreach ($rooms as $room)
                         <tr>
-                            <td class="py-2">{{ $room->room_id }}</td>
+
                             <td class="fw-semibold py-2">{{ $room->designation }}</td>
                             <td class="py-2">{{ $room->capacity }}</td>
 

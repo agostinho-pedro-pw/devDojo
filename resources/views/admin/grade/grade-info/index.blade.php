@@ -60,14 +60,10 @@
                 <div class="dashboard-card-body p-4">
                     <div class="row g-4">
                         <div class="col-md-6 col-xl-4">
-                            <span class="small text-muted d-block">ID</span>
-                            <span class="fw-semibold">{{ $classLevel->classLevelId }}</span>
-                        </div>
-                        <div class="col-md-6 col-xl-4">
                             <span class="small text-muted d-block">Nome da Classe</span>
                             <span class="fw-semibold">{{ $classLevel->classLevelName }}</span>
                         </div>
-                        <div class="col-12">
+                        <div class="col-md-6 col-xl-4">
                             <span class="small text-muted d-block">Descrição</span>
                             <span class="fw-semibold">{{ $classLevel->description }}</span>
                         </div>

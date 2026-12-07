@@ -19,8 +19,7 @@ class CourseController extends Controller
     // Mostra o formulário para criar um curso
     public function create()
     {
-        $departments = Department::orderBy('department_name')->get();
-        return view('admin.courses.add-course.index', compact('departments'));
+        return view('admin.courses.add-course.index');
     }
 
     // Guarda um novo curso
@@ -47,9 +46,8 @@ class CourseController extends Controller
     // Mostra o formulário para editar um curso
     public function edit(Course $course)
     {
-        $departments = Department::all();
 
-        return view('admin.courses.edit-course.index', compact('course', 'departments'));
+        return view('admin.courses.edit-course.index', compact('course'));
     }
 
     // Atualiza os dados do curso
@@ -58,7 +56,6 @@ class CourseController extends Controller
         $course->update($request->only([
             'courseCode',
             'courseName',
-            'department',
             'courseDescription',
         ]));
 

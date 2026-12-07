@@ -108,22 +108,6 @@
                                     @enderror
                                 </div>
                                 <div class="col-12">
-                                    <label for="department_id" class="form-label">Departamento</label>
-
-                                    <select name="department_id" id="department_id"
-                                        class="form-select @error('department_id') is-invalid @enderror">
-                                        <option value="">Selecione um departamento</option>
-
-                                        @foreach ($departments as $department)
-                                        <option value="{{ $department->department_id }}" @selected(old('department_id',
-                                            $course->department_id) == $department->department_id)>
-                                            {{ $department->department_name }}
-                                        </option>
-                                        @endforeach
-                                    </select>
-                                </div>
-
-                                <div class="col-12">
                                     <label for="courseDescription" class="form-label">Descrição do Curso</label>
                                     <textarea class="form-control @error('courseDescription') is-invalid @enderror"
                                         id="courseDescription" name="courseDescription" rows="4"

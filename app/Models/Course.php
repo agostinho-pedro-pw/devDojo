@@ -23,11 +23,6 @@ class Course extends Model
         'courseDescription',
     ];
 
-    public function department(): BelongsTo
-    {
-        return $this->belongsTo(Department::class, 'department_id', 'department_id');
-    }
-
     public function schoolClasses(): HasMany
     {
         return $this->hasMany(SchoolClass::class, 'course_id', 'id');

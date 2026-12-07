@@ -4,7 +4,6 @@ namespace App\Http\Controllers;
 
 use App\Models\AcademicYear;
 use App\Models\Course;
-use App\Models\Department;
 use App\Models\Enrollment;
 use App\Models\Registration;
 use App\Models\Room;
@@ -58,14 +57,12 @@ class RegistrationController extends Controller
             'enrollment' => $enrollment,
             'studentId' => $studentId,
             'studentIdToken' => $studentIdToken,
-            'departments' => Department::orderBy('department_name')->get(),
-            'courses' => Course::with('department')->orderBy('courseName')->get(),
+            'courses' => Course::orderBy('courseName')->get(),
             'schoolClasses' => SchoolClass::with(['course', 'room'])
                 ->orderBy('className')
                 ->get(),
             'rooms' => Room::orderBy('designation')->get(),
             'academicYears' => AcademicYear::orderBy('start_date', 'desc')->get(),
-            'selectedDepartmentId' => $enrollment?->course?->department?->department_id,
             'selectedCourseId' => $enrollment?->course_id,
         ]);
     }
@@ -148,7 +145,6 @@ class RegistrationController extends Controller
 
         return view('admin.students.edit-student.index', [
             'enrollment' => $registration,
-            'departments' => Department::orderBy('department_name')->get(),
             'courses' => Course::with('department')->orderBy('courseName')->get(),
             'schoolClasses' => SchoolClass::with(['course', 'room'])
                 ->orderBy('className')

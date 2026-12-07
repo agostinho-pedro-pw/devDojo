@@ -14,7 +14,7 @@ return new class extends Migration
         Schema::create('rooms', function (Blueprint $table) {
             $table->id('room_id');
             $table->string('designation');
-            $table->integer('capacity');
+            $table->integer('capacity')->nullable();
             $table->timestamps();
         });
     }

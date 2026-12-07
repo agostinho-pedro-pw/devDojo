@@ -106,24 +106,9 @@
                                     value="{{ old('courseName') }}" required placeholder="ex: multimédia">
                             </div>
                             <div class="col-12">
-                                <label for="department_id" class="form-label">
-                                    Departamento <span class="text-danger"></span>
-                                </label>
-
-                                <select class="form-select" id="department_id" name="department_id" required>
-                                    <option value="">Selecione um departamento</option>
-                                    {{--usado para obter os departamentos na DB--}}
-                                    @foreach ($departments as $department)
-                                    <option value="{{ $department->department_id }}">
-                                        {{ $department->department_name }}
-                                    </option>
-                                    @endforeach
-                                </select>
-                            </div>
-                            <div class="col-12">
                                 <label for="courseDescription" class="form-label">Descrição do Curso</label>
-                                <textarea class="form-control" id="courseDescription" name="courseDescription" rows="4"
-                                    placceholder="Alguma descrição">{{ old('courseDescription') }}</textarea>
+                                <textarea class="form-control" id="courseDescription" name="courseDescription"
+                                    placceholder="Alguma descrição" rows="4">{{ old('courseDescription') }}</textarea>
                             </div>
                             <div class="col-12">
                                 <button type="submit" class="btn btn-primary">

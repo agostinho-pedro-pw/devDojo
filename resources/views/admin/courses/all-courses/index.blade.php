@@ -199,7 +199,7 @@
                         </div>
                     </div>
                 </div>
-
+                <!-- caso n houver nenhum curso-->
                 @if ($courses->isEmpty())
                 <div class="px-4 py-5 text-center text-muted">
                     <i class="bi bi-inbox fs-2 d-block mb-2" aria-hidden="true"></i>
@@ -211,7 +211,7 @@
                         <tr>
                             <th scope="col">Código do Curso</th>
                             <th scope="col">Nome do Curso</th>
-                            <th scope="col">Departamento</th>
+                            <th scope="col">Descrição do Curso</th>
                             <th scope="col" class="text-center">Ações</th>
                         </tr>
                     </thead>
@@ -221,7 +221,7 @@
                         <tr>
                             <td class="fw-semibold py-2">{{ $course->courseCode }}</td>
                             <td class="py-2">{{ $course->courseName }}</td>
-                            <td class="py-2">{{ $course->department_id }}</td>
+                            <td class="py-2">{{ $course->courseDescription }}</td>
                             <td class="text-center text-nowrap py-2">
                                 <a class="btn-action btn-view" href="{{ route('courses.show', $course) }}"
                                     title="Detalhes" aria-label="Detalhes">

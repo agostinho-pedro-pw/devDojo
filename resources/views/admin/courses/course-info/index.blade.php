@@ -89,13 +89,6 @@
                         </div>
 
                         <div class="col-md-6 col-xl-4">
-                            <span class="small text-muted d-block">Departamento</span>
-                            <span class="fw-semibold">
-                                {{ $course->department?->department_name ?? 'Sem departamento associado' }}
-                            </span>
-                        </div>
-
-                        <div class="col-12">
                             <span class="small text-muted d-block">Descrição do Curso</span>
                             <span>{{ $course->courseDescription ?: 'Sem descrição disponível.' }}</span>
                         </div>

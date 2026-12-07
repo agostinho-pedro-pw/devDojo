@@ -164,8 +164,8 @@
                                 </div>
                             </div>
                             <div class="stat-value text-info fw-bold mb-1" style="font-size: 2rem;">
-                                {{ $totalDepartments }}</div><!-- Total de inscritos no sistema-->
-                            <div class="stat-label text-muted mb-2">Total de Departamentos</div>
+                                0</div><!-- Total de inscritos no sistema-->
+                            <div class="stat-label text-muted mb-2">Total de Turmas</div>
                             <div class="stat-change text-success small fw-semibold">
                                 <!--<i class="bi bi-arrow-up" style="font-size: 12px;"></i> +0.3-->
                             </div>

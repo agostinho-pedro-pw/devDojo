@@ -11,23 +11,18 @@ return new class extends Migration
         Schema::create('school_classes', function (Blueprint $table) {
             $table->id();
             $table->string('className', 20)->nullable();
-
             $table->foreignId('course_id')
                 ->constrained('courses')
                 ->restrictOnDelete();
-
             $table->string('period', 10);
-
             $table->foreignId('room_id')
                 ->nullable()
                 ->constrained('rooms', 'room_id')
                 ->nullOnDelete();
-
             $table->foreignId('class_level_id')
                 ->nullable()
                 ->constrained('class_levels', 'classLevelId')
                 ->nullOnDelete();
-
             $table->timestamps();
         });
     }

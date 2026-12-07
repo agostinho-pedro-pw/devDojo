@@ -1,21 +1,17 @@
-{{-- Página: Detalhes de uma candidatura de matrícula (herda o layout do painel admin) --}}
 @extends('layouts.main')
 
 @section('title', 'Detalhes da Candidatura')
 
 @section('language', 'pt-PT')
 
-{{-- Cabeçalho do HTML: meta tags, favicon, assets compilados e estilos da página --}}
 @section('head')
-
-
 
 <link rel="icon" type="image/x-icon" href="{{ asset('favicon.ico') }}">
 <script type="module" crossorigin src="{{ asset('dashboard/assets/dist/assets/main-ZZRh_wak.js') }}"></script>
 <link rel="stylesheet" crossorigin href="{{ asset('dashboard/assets/dist/assets/main-BV-wpnXD.css') }}">
 <link rel="stylesheet" crossorigin href="{{ asset('dashboard/assets/dist/assets/main-DVYj-QCH.css') }}">
 
-{{-- Só o espaçamento do conteúdo; o resto (sidebar, body, navbar) já vem dos CSS compilados --}}
+
 <style>
     .dashboard-content {
         padding: 24px;
@@ -48,7 +44,7 @@
     {{-- Conteúdo principal --}}
     <main class="dashboard-content" id="main-content">
         <div class="container-fluid">
-            {{-- Título da página e botões (Editar / Voltar) --}}
+
             <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-3 mb-4">
                 <div>
                     <h1 class="h3 mb-1 text-gray-800">Detalhes da Candidatura</h1>
@@ -63,7 +59,6 @@
                 </div>
             </div>
 
-            {{-- Cartão com os dados do candidato --}}
             <div class="dashboard-card">
                 <div class="dashboard-card-header py-4 px-4">
                     <h2 class="h5 mb-0">{{ $enrollment->fullName }}</h2>
@@ -94,7 +89,6 @@
                             </span>
                         </div>
 
-                        <!--ter acesso a data da candidatura-->
                         <div class="col-md-6 col-xl-4">
                             <span class="small text-muted d-block">Data da candidatura</span>
                             <!--Usado para ter a data actual-->
@@ -103,17 +97,17 @@
                                 \Carbon\Carbon::parse($enrollment->created_at)->format('d/m/Y H:i')
                                 : '—' }}</span>
                         </div>
-                        <!--ter acesso ao Telefone-->
+
                         <div class="col-md-6 col-xl-4">
                             <span class="small text-muted d-block">Telefone</span>
                             <span class="fw-semibold">{{ $enrollment->phone }}</span>
                         </div>
-                        <!--ter acesso ao E-amil-->
+
                         <div class="col-md-6 col-xl-4">
                             <span class="small text-muted d-block">Email</span>
                             <span class="fw-semibold">{{ $enrollment->email }}</span>
                         </div>
-                        <!--Visualizar os ficheiro-->
+
                         <div class="mt-4">
                             <label class="form-label fw-semibold">Ficheiros enviados</label>
 

@@ -32,11 +32,6 @@ class Registration extends Model
         return $this->belongsTo(Course::class, 'courseId', 'id');
     }
 
-    public function department(): BelongsTo
-    {
-        return $this->belongsTo(Department::class, 'departmentId', 'department_id');
-    }
-
     public function schoolClass(): BelongsTo
     {
         return $this->belongsTo(SchoolClass::class, 'schoolClassId', 'id');

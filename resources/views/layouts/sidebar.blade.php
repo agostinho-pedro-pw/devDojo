@@ -127,19 +127,6 @@
                         <li><a class="nav-link " href="{{ route('academicYears.index') }}">Listar Anos Letivos</a></li>
                     </ul>
                 </li>
-                {{-- Departamentos: entra no grupo Académico --}}
-                <li class="nav-item">
-                    <a class="nav-link has-submenu " href="javascript:void(0)" data-bs-toggle="collapse"
-                        data-bs-target="#departmentsSubmenu" aria-expanded="false">
-                        <i class="bi bi-building"></i>
-                        <span>Departamentos</span>
-                    </a>
-                    <ul id="departmentsSubmenu" class="submenu collapse list-unstyled">
-                        <li><a class="nav-link " href="{{ route('departments.create') }}">Adicionar Departamento</a>
-                        </li>
-                        <li><a class="nav-link " href="{{ route('departments.index') }}">Listar Departamentos</a></li>
-                    </ul>
-                </li>
                 <li class="nav-item">
                     <a class="nav-link has-submenu " href="javascript:void(0)" data-bs-toggle="collapse"
                         data-bs-target="#studentsSubmenu" aria-expanded="false">
