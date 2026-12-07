@@ -128,7 +128,8 @@
                                     <i class="bi bi-people-fill" style="font-size: 24px; color: #0d6efd;"></i>
                                 </div>
                             </div>
-                            <div class="stat-value text-primary fw-bold mb-1" style="font-size: 2rem;">0</div>
+                            <div class="stat-value text-primary fw-bold mb-1" style="font-size: 2rem;">{{
+                                $totalRegistration }}</div>
                             <!-- Total de inscritos no sistema-->
                             <div class="stat-label text-muted mb-2">Matriculados</div>
                             <div class="stat-change text-success small fw-semibold">

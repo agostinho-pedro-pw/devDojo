@@ -158,17 +158,24 @@
                     <h1 class="h3 fw-bold mb-1">Listar Matrículas</h1>
                     <p class="text-muted mb-0">Consultar e gerir as matrículas dos estudantes.</p>
                 </div>
-                <a href="{{ route('add-students') }}" class="btn btn-primary no-print">
-                    <i class="bi bi-plus-circle me-2"></i>Adicionar Matrícula
-                </a>
+                <div class="d-flex flex-wrap gap-2 no-print">
+                    <a href="{{ route('add-students') }}" class="btn btn-primary">
+                        <i class="bi bi-plus-circle me-2"></i>Adicionar Matrícula
+                    </a>
+                    <button type="button" id="printRegistrations" class="btn btn-outline-primary"
+                        @disabled($registrations->isEmpty())>
+                        <i class="bi bi-printer me-1" aria-hidden="true"></i>Imprimir
+                    </button>
+                </div>
             </div>
 
             @php
             $shiftLabels = ['manha' => 'Manhã', 'tarde' => 'Tarde', 'noite' => 'Noite'];
+            $classNames = $registrations->pluck('schoolClass.className')->filter()->unique()->sort();
             @endphp
 
             <div class="registration-list-card">
-                {{-- Cabeçalho do cartão: título, total, pesquisa, filtro e impressão --}}
+                {{-- Cabeçalho do cartão: título, total, pesquisa e filtros --}}
                 <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 p-4">
                     <div class="d-flex align-items-center gap-2">
                         <h5 class="mb-0">Estudantes matriculados</h5>
@@ -192,10 +199,13 @@
                             <option value="{{ $courseName }}">{{ $courseName }}</option>
                             @endforeach
                         </select>
-                        <button type="button" id="printRegistrations" class="btn btn-outline-primary"
-                            @disabled($registrations->isEmpty())>
-                            <i class="bi bi-printer me-1" aria-hidden="true"></i>Imprimir
-                        </button>
+                        <select id="classFilter" class="form-select registration-course-filter"
+                            aria-label="Filtrar por turma" @disabled($registrations->isEmpty())>
+                            <option value="">Todas as turmas</option>
+                            @foreach ($classNames as $className)
+                            <option value="{{ $className }}">{{ $className }}</option>
+                            @endforeach
+                        </select>
                     </div>
                 </div>
 
@@ -290,7 +300,6 @@
     @include('layouts.footer')
 </div>
 
-{{-- Scripts da datatable (jQuery + Bootstrap Table + tradução pt-PT) --}}
 <script src="https://cdn.jsdelivr.net/npm/jquery@3.7.1/dist/jquery.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap-table@1.22.6/dist/bootstrap-table.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap-table@1.22.6/dist/locale/bootstrap-table-pt-PT.min.js"></script>
@@ -298,15 +307,25 @@
 <script>
     const printButton = document.getElementById('printRegistrations');
     const courseFilter = document.getElementById('courseFilter');
+    const classFilter = document.getElementById('classFilter');
     const table = $('#registrationTable');
 
     // Só liga os eventos quando existe tabela (há matrículas)
     if (table.length) {
-        courseFilter.addEventListener('change', function () {
+        // Aplica os filtros de curso e turma em conjunto
+        function applyFilters() {
             // Escapa o valor para coincidir com o HTML da célula (ex.: nomes com "&")
-            const course = $('<div>').text(this.value).html();
-            table.bootstrapTable('filterBy', course ? { course: course } : {});
-        });
+            const escapeHtml = value => $('<div>').text(value).html();
+            const filters = {};
+
+            if (courseFilter.value) filters.course = escapeHtml(courseFilter.value);
+            if (classFilter.value) filters.schoolClass = escapeHtml(classFilter.value);
+
+            table.bootstrapTable('filterBy', filters);
+        }
+
+        courseFilter.addEventListener('change', applyFilters);
+        classFilter.addEventListener('change', applyFilters);
 
         // Antes de imprimir mostra todas as linhas; depois volta à paginação
         window.addEventListener('beforeprint', function () { table.bootstrapTable('togglePagination'); });

@@ -44,11 +44,14 @@ class RegistrationController extends Controller
     public function create(?Enrollment $enrollment = null)
     {
         $enrollment?->load('course.department');
+
         $studentId = $this->generateStudentId();
         $studentIdToken = (string) Str::uuid();
+
         $pendingStudentIds = session()->get('registration_student_ids', []);
         $pendingStudentIds = is_array($pendingStudentIds) ? $pendingStudentIds : [];
         $pendingStudentIds[$studentIdToken] = $studentId;
+
         session()->put('registration_student_ids', $pendingStudentIds);
 
         return view('admin.students.add-student.index', [
@@ -74,30 +77,41 @@ class RegistrationController extends Controller
         $studentIdToken = $request->input('studentIdToken');
         $studentId = null;
 
-        if (is_array($pendingStudentIds) && is_string($studentIdToken) && isset($pendingStudentIds[$studentIdToken])) {
+        if (
+            is_array($pendingStudentIds)
+            && is_string($studentIdToken)
+            && isset($pendingStudentIds[$studentIdToken])
+        ) {
             $studentId = $pendingStudentIds[$studentIdToken];
+
             unset($pendingStudentIds[$studentIdToken]);
             $request->session()->put('registration_student_ids', $pendingStudentIds);
         }
 
-        if (! is_string($studentId) || Registration::withTrashed()->where('studentId', $studentId)->exists()) {
+        if (
+            ! is_string($studentId)
+            || Registration::withTrashed()->where('studentId', $studentId)->exists()
+        ) {
             $studentId = $this->generateStudentId();
         }
 
-        Registration::create(array_merge($request->only([
-            'fullName',
-            'academicYearId',
-            'dateOfBirth',
-            'phone',
-            'email',
-            'gender',
-            'courseId',
-            'schoolClassId',
-            'roomId',
-            'period',
-        ]), [
-            'studentId' => $studentId,
-        ]));
+        Registration::create(array_merge(
+            $request->only([
+                'fullName',
+                'academicYearId',
+                'dateOfBirth',
+                'phone',
+                'email',
+                'gender',
+                'courseId',
+                'schoolClassId',
+                'roomId',
+                'period',
+            ]),
+            [
+                'studentId' => $studentId,
+            ]
+        ));
 
         return redirect()
             ->route('all-students')
@@ -115,20 +129,38 @@ class RegistrationController extends Controller
             'academicYear',
         ]);
 
-        return view('admin.students.student-profile.index', compact('registration'));
+        return view(
+            'admin.students.student-profile.index',
+            compact('registration')
+        );
     }
 
     // Abre o formulário para editar uma matrícula.
     public function edit(Registration $registration)
     {
-        return view('admin.students.edit-student.index', compact('registration'));
+        $registration->load([
+            'department',
+            'course',
+            'schoolClass',
+            'room',
+            'academicYear',
+        ]);
+
+        return view('admin.students.edit-student.index', [
+            'enrollment' => $registration,
+            'departments' => Department::orderBy('department_name')->get(),
+            'courses' => Course::with('department')->orderBy('courseName')->get(),
+            'schoolClasses' => SchoolClass::with(['course', 'room'])
+                ->orderBy('className')
+                ->get(),
+            'rooms' => Room::orderBy('designation')->get(),
+            'academicYears' => AcademicYear::orderBy('start_date', 'desc')->get(),
+        ]);
     }
 
     // Atualiza uma matrícula.
     public function update(Request $request, Registration $registration)
     {
-
-
         $registration->update($request->only([
             'fullName',
             'studentId',
@@ -157,10 +189,11 @@ class RegistrationController extends Controller
             ->route('all-students')
             ->with('success', 'Matrícula eliminada com sucesso.');
     }
+
     // Gera um número de estudante único no formato AL-XXXAA.
     private function generateStudentId(): string
     {
-        $year = now()->format('y'); //usado para obter os dois ultimos digitos do ano corrente
+        $year = now()->format('y');
 
         do {
             $studentId = sprintf('AL-%03d%s', random_int(0, 999), $year);
