@@ -12,13 +12,13 @@ class RoomController extends Controller
     {
         $rooms = Room::orderBy('designation', 'asc')->get();
 
-        return view('admin.rooms.all-rooms.index', compact('rooms'));
+        return view('admin.rooms.list.index', compact('rooms'));
     }
 
     // Mostra o formulário para criar uma sala
     public function create()
     {
-        return view('admin.rooms.add-room.index');
+        return view('admin.rooms.create.index');
     }
 
     // Guarda uma nova sala
@@ -36,13 +36,13 @@ class RoomController extends Controller
 
     public function show(Room $room)
     {
-        return view('admin.rooms.rooms.index', compact('room'));
+        return view('admin.rooms.show.index', compact('room'));
     }
 
     // Mostra o formulário para editar uma sala
     public function edit(Room $room)
     {
-        return view('admin.rooms.edit-room.index', compact('room'));
+        return view('admin.rooms.edit.index', compact('room'));
     }
 
     // Atualiza uma sala

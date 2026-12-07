@@ -8,9 +8,20 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 class Enrollment extends Model
 {
     use SoftDeletes; // usado para o backup dos dados na BD
+
     public function course()
     {
-        return $this->belongsTo(Course::class);
+        return $this->belongsTo(Course::class, 'course_id');
+    }
+
+    public function course2()
+    {
+        return $this->belongsTo(Course::class, 'courseId2');
+    }
+
+    public function course3()
+    {
+        return $this->belongsTo(Course::class, 'courseId3');
     }
 
     protected $fillable = [
@@ -20,12 +31,14 @@ class Enrollment extends Model
         'email',
         'gender',
         'course_id',
+        'courseId2',
+        'courseId3',
         'status',
         'idPath', // armazena o caminho do BI
         'certificatePath', // armazena o caminho do certificado
-
     ];
-    // transforma esses campos em objectos , não simples campos string!!
+
+    // transforma estes campos em objetos, não em simples strings
     protected function casts(): array
     {
         return [

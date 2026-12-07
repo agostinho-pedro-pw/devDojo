@@ -4,7 +4,6 @@ namespace App\Http\Controllers;
 
 use App\Models\Course;
 use Illuminate\Http\Request;
-use App\Models\Department;
 
 class CourseController extends Controller
 {
@@ -13,13 +12,13 @@ class CourseController extends Controller
     {
         $courses = Course::orderBy('courseCode')->get();
 
-        return view('admin.courses.all-courses.index', compact('courses'));
+        return view('admin.courses.list.index', compact('courses'));
     }
 
     // Mostra o formulário para criar um curso
     public function create()
     {
-        return view('admin.courses.add-course.index');
+        return view('admin.courses.create.index');
     }
 
     // Guarda um novo curso
@@ -40,14 +39,14 @@ class CourseController extends Controller
     // Mostra os dados de um curso
     public function show(Course $course)
     {
-        return view('admin.courses.course-info.index', compact('course'));
+        return view('admin.courses.show.index', compact('course'));
     }
 
     // Mostra o formulário para editar um curso
     public function edit(Course $course)
     {
 
-        return view('admin.courses.edit-course.index', compact('course'));
+        return view('admin.courses.edit.index', compact('course'));
     }
 
     // Atualiza os dados do curso

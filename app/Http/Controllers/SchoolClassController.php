@@ -18,7 +18,7 @@ class SchoolClassController extends Controller
             ->get();
 
         return view(
-            'admin.school-classes.all-school-classes.index',
+            'admin.schoolClasses.list.index',
             compact('schoolClasses')
         );
     }
@@ -26,7 +26,7 @@ class SchoolClassController extends Controller
     // Mostra o formulário para criar uma turma.
     public function create()
     {
-        return view('admin.school-classes.add-school-class.index', [
+        return view('admin.schoolClasses.create.index', [
             'courses' => Course::orderBy('courseName')->get(),
             'rooms' => Room::orderBy('designation')->get(),
             'classLevels' => ClassLevel::orderBy('classLevelName')->get(),
@@ -55,7 +55,7 @@ class SchoolClassController extends Controller
         $schoolClass->load(['course', 'room', 'classLevel']);
 
         return view(
-            'admin.school-classes.school-class-info.index',
+            'admin.schoolClasses.show.index',
             compact('schoolClass')
         );
     }
@@ -63,7 +63,7 @@ class SchoolClassController extends Controller
     // Mostra o formulário para editar uma turma.
     public function edit(SchoolClass $schoolClass)
     {
-        return view('admin.school-classes.edit-school-class.index', [
+        return view('admin.schoolClasses.edit.index', [
             'schoolClass' => $schoolClass,
             'courses' => Course::orderBy('courseName')->get(),
             'rooms' => Room::orderBy('designation')->get(),

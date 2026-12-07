@@ -68,7 +68,7 @@
                         @csrf
 
 
-                        <div class="row gx-4 gy-3">
+                        <div class="row gx-4 gy-4">
                             <div class="col-md-6">
                                 <label for="fullName" class="form-label">Nome</label>
                                 <input type="text" id="fullName" name="fullName" class="form-control"
@@ -126,6 +126,35 @@
                                     @endforeach
                                 </select>
                             </div>
+
+                            <div class="col-md-6">
+                                <label for="course_id_2" class="form-label">Segundo curso <span
+                                        class="text-muted">(opcional)</span></label>
+                                <select id="course_id_2" name="course_id_2" class="form-select">
+                                    <option value="">Selecione um segundo curso (opcional)</option>
+                                    @foreach ($courses as $course)
+                                    <option value="{{ $course->id }}" @selected((string) old('course_id_2',
+                                        $enrollment->course_id_2 ?? '') === (string) $course->id)>
+                                        {{ $course->courseCode }} - {{ $course->courseName }}
+                                    </option>
+                                    @endforeach
+                                </select>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label for="course_id_3" class="form-label">Terceiro curso <span
+                                        class="text-muted">(opcional)</span></label>
+                                <select id="course_id_3" name="course_id_3" class="form-select">
+                                    <option value="">Selecione um terceiro curso (opcional)</option>
+                                    @foreach ($courses as $course)
+                                    <option value="{{ $course->id }}" @selected((string) old('course_id_3',
+                                        $enrollment->course_id_3 ?? '') === (string) $course->id)>
+                                        {{ $course->courseCode }} - {{ $course->courseName }}
+                                    </option>
+                                    @endforeach
+                                </select>
+                            </div>
+
                             {{--Envio de documentos--}}
                             <div class="col-md-6">
                                 <label for="bi" class="form-label">Bilhete de Identidade</label>

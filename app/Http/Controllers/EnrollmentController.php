@@ -5,7 +5,6 @@ namespace App\Http\Controllers;
 use App\Models\Course;
 use App\Models\Enrollment;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Storage;
 
 class EnrollmentController extends Controller
 {
@@ -16,7 +15,7 @@ class EnrollmentController extends Controller
             ->orderByDesc('id')
             ->get();
 
-        return view('admin.enrollments.all-enrollments.index', compact('enrollments'));
+        return view('admin.enrollments.list.index', compact('enrollments'));
     }
 
     // Mostra o formulário de criação com os cursos existentes.
@@ -24,7 +23,7 @@ class EnrollmentController extends Controller
     {
         $courses = Course::orderBy('courseName')->get();
 
-        return view('admin.enrollments.add-enrollment.index', compact('courses'));
+        return view('admin.enrollments.create.index', compact('courses'));
     }
 
     // Guarda uma nova inscrição e os caminhos dos documentos enviados.
@@ -60,7 +59,7 @@ class EnrollmentController extends Controller
     {
         $enrollment->load('course');
 
-        return view('admin.enrollments.enrollment-info.index', compact('enrollment'));
+        return view('admin.enrollments.show.index', compact('enrollment'));
     }
 
     // Atualiza os dados e substitui documentos apenas quando novos ficheiros forem enviados.

@@ -48,5 +48,5 @@ Route::redirect('/add-courses', '/courses/create')->name('add-courses');
 Route::redirect('/edit-course', '/courses')->name('edit-course');
 Route::redirect('/course-info', '/courses')->name('course-info');
 
-Route::view('/course-payment', 'admin.courses.course-payment.index')
+Route::view('/course-payment', 'admin.courses.coursePayment.index')
     ->name('course-payment');

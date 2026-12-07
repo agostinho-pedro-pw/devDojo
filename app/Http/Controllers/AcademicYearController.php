@@ -3,9 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\AcademicYear;
-use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\View\View;
 
 class AcademicYearController extends Controller
 {
@@ -14,13 +12,13 @@ class AcademicYearController extends Controller
     {
         $academicYears = AcademicYear::orderBy('start_date', 'desc')->get();
 
-        return view('admin.academic-years.all-academic-years.index', compact('academicYears'));
+        return view('admin.academicYears.list.index', compact('academicYears'));
     }
 
     // Mostra o formulário para criar um ano letivo.
     public function create()
     {
-        return view('admin.academic-years.add-academic-year.index');
+        return view('admin.academicYears.create.index');
     }
 
     // Guarda um novo ano letivo.
@@ -41,13 +39,13 @@ class AcademicYearController extends Controller
     // Mostra os detalhes de um ano letivo.
     public function show(AcademicYear $academicYear)
     {
-        return view('admin.academic-years.academic-year-info.index', compact('academicYear'));
+        return view('admin.academicYears.show.index', compact('academicYear'));
     }
 
     // Mostra o formulário para editar um ano letivo.
     public function edit(AcademicYear $academicYear)
     {
-        return view('admin.academic-years.edit-academic-year.index', compact('academicYear'));
+        return view('admin.academicYears.edit.index', compact('academicYear'));
     }
 
     // Atualiza um ano letivo.

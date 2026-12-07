@@ -12,13 +12,13 @@ class ClassLevelController extends Controller
     {
         $classLevels = ClassLevel::orderBy('classLevelName')->get();
 
-        return view('admin.grade.all-grade.index', compact('classLevels'));
+        return view('admin.grade.list.index', compact('classLevels'));
     }
 
     // Mostra o formulário para criar um nível de classe.
     public function create()
     {
-        return view('admin.grade.add-grade.index');
+        return view('admin.grade.create.index');
     }
 
     // Guarda um novo nível de classe.
@@ -39,13 +39,13 @@ class ClassLevelController extends Controller
     // Mostra os detalhes de um nível de classe.
     public function show(ClassLevel $classLevel)
     {
-        return view('admin.grade.grade-info.index', compact('classLevel'));
+        return view('admin.grade.show.index', compact('classLevel'));
     }
 
     // Mostra o formulário para editar um nível de classe.
     public function edit(ClassLevel $classLevel)
     {
-        return view('admin.grade.edit-grade.index', compact('classLevel'));
+        return view('admin.grade.edit.index', compact('classLevel'));
     }
 
     // Atualiza um nível de classe.

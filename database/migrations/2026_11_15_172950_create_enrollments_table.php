@@ -15,7 +15,18 @@ return new class extends Migration
             $table->string('phone', 30)->nullable();
             $table->string('email')->nullable();
             $table->string('gender', 20);
-            $table->string('course_id')->nullable();
+            $table->foreignId('course_id')
+                ->nullable()
+                ->constrained('courses')
+                ->nullOnDelete();
+            $table->foreignId('courseId2')
+                ->nullable()
+                ->constrained('courses')
+                ->nullOnDelete();
+            $table->foreignId('courseId3')
+                ->nullable()
+                ->constrained('courses')
+                ->nullOnDelete();
             $table->string('status')->default('pending');
             $table->string('idPath')->nullable();
             $table->string('certificatePath')->nullable();

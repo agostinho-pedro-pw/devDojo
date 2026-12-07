@@ -33,7 +33,7 @@ class RegistrationController extends Controller
             ->sort()
             ->values();
 
-        return view('admin.students.all-students.index', [
+        return view('admin.students.list.index', [
             'registrations' => $registrations,
             'courseNames' => $courseNames,
         ]);
@@ -53,7 +53,7 @@ class RegistrationController extends Controller
 
         session()->put('registration_student_ids', $pendingStudentIds);
 
-        return view('admin.students.add-student.index', [
+        return view('admin.students.create.index', [
             'enrollment' => $enrollment,
             'studentId' => $studentId,
             'studentIdToken' => $studentIdToken,
@@ -127,7 +127,7 @@ class RegistrationController extends Controller
         ]);
 
         return view(
-            'admin.students.student-profile.index',
+            'admin.students.show.index',
             compact('registration')
         );
     }
@@ -143,7 +143,7 @@ class RegistrationController extends Controller
             'academicYear',
         ]);
 
-        return view('admin.students.edit-student.index', [
+        return view('admin.students.edit.index', [
             'enrollment' => $registration,
             'courses' => Course::with('department')->orderBy('courseName')->get(),
             'schoolClasses' => SchoolClass::with(['course', 'room'])
