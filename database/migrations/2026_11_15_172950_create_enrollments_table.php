@@ -10,12 +10,12 @@ return new class extends Migration
     {
         Schema::create('enrollments', function (Blueprint $table) {
             $table->id();
-            $table->string('fullName', 302);
-            $table->date('dateOfBirth');
-            $table->string('phone', 30);
+            $table->string('fullName', 302)->nullable();
+            $table->date('dateOfBirth')->nullable();
+            $table->string('phone', 30)->nullable();
             $table->string('email')->nullable();
             $table->string('gender', 20);
-            $table->string('course_id');
+            $table->string('course_id')->nullable();
             $table->string('status')->default('pending');
             $table->string('idPath')->nullable();
             $table->string('certificatePath')->nullable();

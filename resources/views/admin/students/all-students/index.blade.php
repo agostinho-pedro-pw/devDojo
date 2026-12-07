@@ -11,15 +11,14 @@
 <link rel="stylesheet" crossorigin href="{{ asset('dashboard/assets/dist/assets/main-DVYj-QCH.css') }}">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-table@1.22.6/dist/bootstrap-table.min.css">
 <style>
-    /* Estilos locais da tabela de matrículas, sem redefinir o layout do painel. */
     #registrationTable th,
     #registrationTable td {
-        /* Mais espaço dentro das células */
+
         padding: 1rem 1.25rem;
         vertical-align: middle;
     }
 
-    /* Evita espaçamento duplicado nos títulos criado pela datatable */
+
     #registrationTable thead th .th-inner {
         padding: 0;
     }
@@ -35,7 +34,7 @@
     }
 
     .registration-list-card {
-        /* Sem overflow: assim não aparece a barra de scroll nem o menu de ações fica cortado */
+
         border: 1px solid #e5e7eb;
         border-radius: 10px;
         background: #fff;
@@ -47,7 +46,7 @@
         font-weight: 600;
     }
 
-    /* Pesquisa, filtro e impressão alinhados no cabeçalho */
+
     .registration-list-controls {
         display: flex;
         align-items: center;
@@ -83,7 +82,6 @@
         display: none;
     }
 
-    /* Menu de ações: espaçamento e transição suave */
     #registrationTable .dropdown-menu {
         padding: .375rem
     }
@@ -134,6 +132,33 @@
             border: 0;
             box-shadow: none;
         }
+
+        html,
+        body,
+        .main-wrapper,
+        .dashboard-content,
+        .registration-list-card,
+        .registration-list-card .bootstrap-table,
+        .registration-list-card .fixed-table-container,
+        .registration-list-card .fixed-table-body {
+            overflow: visible !important;
+            height: auto !important;
+        }
+
+        ::-webkit-scrollbar {
+            display: none;
+        }
+
+        #registrationTable {
+            width: 100% !important;
+        }
+
+        #registrationTable th,
+        #registrationTable td {
+            padding: .4rem .3rem;
+            white-space: normal !important;
+            font-size: .75rem;
+        }
     }
 </style>
 @endsection
@@ -175,7 +200,7 @@
             @endphp
 
             <div class="registration-list-card">
-                {{-- Cabeçalho do cartão: título, total, pesquisa e filtros --}}
+
                 <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 p-4">
                     <div class="d-flex align-items-center gap-2">
                         <h5 class="mb-0">Estudantes matriculados</h5>
@@ -225,7 +250,8 @@
                             <th scope="col" data-field="academicYear">Ano lectivo</th>
                             <th scope="col" data-field="room">Sala</th>
                             <th scope="col" data-field="period">Turno</th>
-                            <th scope="col" data-field="actions" data-searchable="false">Acções</th>
+                            <th scope="col" data-field="actions" data-searchable="false" data-class="no-print">Acções
+                            </th>
                         </tr>
                     </thead>
                     <tbody>
