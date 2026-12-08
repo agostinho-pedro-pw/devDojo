@@ -29,6 +29,7 @@ class Enrollment extends Model
         'dateOfBirth',
         'phone',
         'email',
+        'idCard',
         'gender',
         'course_id',
         'courseId2',

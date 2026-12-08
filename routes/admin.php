@@ -12,7 +12,7 @@ use App\Http\Controllers\SchoolClassController;
 use Illuminate\Support\Facades\Route;
 
 // Dashboard
-Route::redirect('/', '/dashboard')->name('dashboard_sec');
+Route::redirect('/', '/dashboard')->name('dashboardMain');
 Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
 
 // Inscrição
@@ -24,29 +24,16 @@ Route::post('/enrollments/{enrollment}/accept', [EnrollmentController::class, 'a
 // Matrículas
 Route::resource('registrations', RegistrationController::class);
 
-Route::get('/all-students', [RegistrationController::class, 'index'])->name('all-students');
-Route::get('/add-students/{enrollment?}', [RegistrationController::class, 'create'])->name('add-students');
-Route::get('/edit-students/{registration}/edit', [RegistrationController::class, 'edit'])->name('edit-students');
-Route::get('/profile-students/{registration}', [RegistrationController::class, 'show'])->name('profile-students');
-
-// Turmas e anos letivos
+// Turmas 
 Route::resource('schoolClasses', SchoolClassController::class);
+//Anos letivos
 Route::resource('academicYears', AcademicYearController::class);
+// Classe
 Route::resource('classes', ClassLevelController::class)
     ->parameters(['classes' => 'classLevel']);
 
-// Salas e departamentos
+// Salas
 Route::resource('rooms', RoomController::class);
-Route::resource('departments', DepartmentController::class)->except('show');
-Route::get('/departments/{department}', [DepartmentController::class, 'show'])->name('departments.show');
 
 // Cursos
 Route::resource('courses', CourseController::class);
-
-Route::redirect('/all-course', '/courses')->name('all-course');
-Route::redirect('/add-courses', '/courses/create')->name('add-courses');
-Route::redirect('/edit-course', '/courses')->name('edit-course');
-Route::redirect('/course-info', '/courses')->name('course-info');
-
-Route::view('/course-payment', 'admin.courses.coursePayment.index')
-    ->name('course-payment');

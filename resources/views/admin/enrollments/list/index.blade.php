@@ -271,9 +271,10 @@
                                 {{-- Títulos das colunas --}}
                                 <thead>
                                     <tr>
+                                        <th scope="col" data-field="enrollmentCode">Código de inscrição</th>
                                         <th scope="col" data-field="fullName">Candidato</th>
                                         <th scope="col" data-field="phone">Telefone</th>
-                                        <th scope="col" data-field="course">Curso pretendido</th>
+                                        <th scope="col" data-field="course">Numéro do Bilhete</th>
                                         <th scope="col" data-field="applicationDate">Data da candidatura</th>
                                         <th scope="col" data-field="actions" data-searchable="false"
                                             data-switchable="false" data-halign="center" data-align="center">Ações</th>
@@ -284,6 +285,9 @@
                                     {{-- Uma linha por candidatura --}}
                                     @foreach ($enrollments as $enrollment)
                                     <tr>
+                                        <td class="text-nowrap py-2">
+                                            {{ $enrollment->enrollmentCode ?? '—' }}
+                                        </td>
                                         {{-- Candidato: avatar redondo e pequeno + nome --}}
                                         <td class="py-2">
                                             <div class="d-flex align-items-center"> {{-- foi usado para ter o icone das
@@ -305,9 +309,7 @@
 
                                         {{-- Curso: nome obtido pela relação com Course --}}
                                         <td class="py-2">
-                                            {{ $enrollment->course
-                                            ? $enrollment->course->courseName
-                                            : ' — ' }}
+                                            {{ $enrollment->idCard ? : ' — ' }}
                                         </td>
 
                                         {{-- Data: aceita objeto de data ou texto e formata como dd/mm/aaaa --}}

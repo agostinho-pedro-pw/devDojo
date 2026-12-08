@@ -81,11 +81,21 @@
 
                         {{-- Curso obtido pela relação com Course --}}
                         <div class="col-md-6 col-xl-4">
-                            <span class="small text-muted d-block">Curso pretendido</span>
+                            <span class="small text-muted d-block">Curso(s) pretendido</span>
                             <span class="fw-semibold">
                                 {{--Apresenta o nome do curso da entidade curso--}}
                                 {{ $enrollment->course ?
-                                $enrollment->course->courseName : '—' }}
+                                $enrollment->course->courseName : '—' }},
+                            </span>
+                            <span class="fw-semibold">
+                                {{--Apresenta o nome do curso da entidade curso--}}
+                                {{ $enrollment->course2 ?
+                                $enrollment->course2->courseName : '' }},
+                            </span>
+                            <span class="fw-semibold">
+                                {{--Apresenta o nome do curso da entidade curso--}}
+                                {{ $enrollment->course3 ?
+                                $enrollment->course3->courseName : '' }}
                             </span>
                         </div>
 

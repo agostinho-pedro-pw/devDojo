@@ -10,23 +10,16 @@ return new class extends Migration
     {
         Schema::create('enrollments', function (Blueprint $table) {
             $table->id();
+            $table->string('enrollmentCode', 20)->nullable()->unique();
             $table->string('fullName', 302)->nullable();
             $table->date('dateOfBirth')->nullable();
             $table->string('phone', 30)->nullable();
             $table->string('email')->nullable();
             $table->string('gender', 20);
-            $table->foreignId('course_id')
-                ->nullable()
-                ->constrained('courses')
-                ->nullOnDelete();
-            $table->foreignId('courseId2')
-                ->nullable()
-                ->constrained('courses')
-                ->nullOnDelete();
-            $table->foreignId('courseId3')
-                ->nullable()
-                ->constrained('courses')
-                ->nullOnDelete();
+            $table->string('idCard')->nullable();
+            $table->foreignId('course_id')->nullable()->constrained('courses')->nullOnDelete();
+            $table->foreignId('courseId2')->nullable()->constrained('courses')->nullOnDelete();
+            $table->foreignId('courseId3')->nullable()->constrained('courses')->nullOnDelete();
             $table->string('status')->default('pending');
             $table->string('idPath')->nullable();
             $table->string('certificatePath')->nullable();

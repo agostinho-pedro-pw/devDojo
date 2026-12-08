@@ -134,8 +134,8 @@
                         <span>Matrícula</span>
                     </a>
                     <ul id="studentsSubmenu" class="submenu collapse  list-unstyled">
-                        <li><a class="nav-link " href="{{ route('add-students') }}">Adicionar matrícula</a></li>
-                        <li><a class="nav-link " href="{{ route('all-students') }}">Listar matrículas</a></li>
+                        <li><a class="nav-link " href="{{ route('registrations.create') }}">Adicionar matrícula</a></li>
+                        <li><a class="nav-link " href="{{ route('registrations.index') }}">Listar matrículas</a></li>
                     </ul>
                 </li>
             </ul>
