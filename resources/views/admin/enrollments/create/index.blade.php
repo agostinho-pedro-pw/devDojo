@@ -215,4 +215,46 @@
 
     @include('layouts.footer')
 </div>
+@if (!empty($paymentData))
+<div class="modal fade show d-block" id="paymentModal" tabindex="-1" role="dialog" aria-modal="true" aria-hidden="false"
+    style="background-color: rgba(0, 0, 0, .5);">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content bg-white">
+            <div class="modal-header">
+                <h5 class="modal-title">Candidatura submetida</h5>
+            </div>
+
+            <div class="modal-body">
+                <p>
+                    <strong>Candidato:</strong>
+                    {{ $paymentData['candidate'] }}
+                </p>
+
+                <p>Referências provisórias:</p>
+
+                @foreach ($paymentData['courses'] as $course)
+                <div class="border rounded p-3 mb-2">
+                    <strong>{{ $course['name'] }}</strong><br>
+                    RUPE {{ $course['number'] }}: {{ $course['reference'] }}
+                </div>
+                @endforeach
+
+                <small class="text-muted">
+                    Referências provisórias para teste.
+                </small>
+            </div>
+
+            <div class="modal-footer">
+                <a href="{{ route('enrollments.receipt') }}" class="btn btn-primary">
+                    Descarregar PDF
+                </a>
+
+                <a href="{{ route('enrollments.index') }}" class="btn btn-outline-secondary">
+                    Voltar à lista
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+@endif
 @endsection

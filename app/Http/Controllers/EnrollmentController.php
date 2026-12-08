@@ -4,12 +4,15 @@ namespace App\Http\Controllers;
 
 use App\Models\Course;
 use App\Models\Enrollment;
+use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
 
 class EnrollmentController extends Controller
 {
     public function index()
     {
+        session()->forget('paymentData');
+
         $enrollments = Enrollment::with(['course', 'course2', 'course3'])
             ->orderByDesc('id')
             ->get();
@@ -20,8 +23,12 @@ class EnrollmentController extends Controller
     public function create()
     {
         $courses = Course::orderBy('courseName')->get();
+        $paymentData = session('paymentData');
 
-        return view('admin.enrollments.create.index', compact('courses'));
+        return view(
+            'admin.enrollments.create.index',
+            compact('courses', 'paymentData')
+        );
     }
 
     public function store(Request $request)
@@ -48,12 +55,58 @@ class EnrollmentController extends Controller
         }
 
         $enrollment = Enrollment::create($data);
-        $enrollment->enrollmentCode = sprintf('INS-%03d-%s', random_int(0, 999), now()->format('y'));
+
+        $enrollment->enrollmentCode = sprintf(
+            'INS-%s-%06d',
+            now()->format('y'),
+            $enrollment->id
+        );
+
+        $enrollment->load(['course', 'course2', 'course3']);
         $enrollment->save();
 
+        $paymentData = [
+            'candidate' => $enrollment->fullName,
+            'courses' => collect([
+                $enrollment->course,
+                $enrollment->course2,
+                $enrollment->course3,
+            ])
+                ->filter()
+                ->values()
+                ->map(fn($course, $index) => [
+                    'number' => $index + 1,
+                    'name' => $course->courseName,
+                    'reference' => '1' . collect(range(1, 19))
+                        ->map(fn() => random_int(0, 9))
+                        ->implode(''),
+                ])
+                ->all(),
+        ];
+
+        session()->put('paymentData', $paymentData);
+
         return redirect()
-            ->route('enrollments.index')
+            ->route('enrollments.create')
             ->with('success', 'Inscrição criada com sucesso.');
+    }
+
+    public function downloadReceipt()
+    {
+        $paymentData = session('paymentData');
+
+        if (!$paymentData) {
+            return redirect()
+                ->route('enrollments.create')
+                ->with('error', 'Os dados do comprovativo já não estão disponíveis.');
+        }
+
+        return Pdf::loadView(
+            'admin.enrollments.paymentReceipt.index',
+            compact('paymentData')
+        )
+            ->setPaper('a4')
+            ->download('comprovativo-inscricao.pdf');
     }
 
     public function show(Enrollment $enrollment)

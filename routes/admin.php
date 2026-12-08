@@ -4,7 +4,6 @@ use App\Http\Controllers\AcademicYearController;
 use App\Http\Controllers\ClassLevelController;
 use App\Http\Controllers\CourseController;
 use App\Http\Controllers\DashboardController;
-use App\Http\Controllers\DepartmentController;
 use App\Http\Controllers\EnrollmentController;
 use App\Http\Controllers\RegistrationController;
 use App\Http\Controllers\RoomController;
@@ -37,3 +36,10 @@ Route::resource('rooms', RoomController::class);
 
 // Cursos
 Route::resource('courses', CourseController::class);
+
+// Dompdf
+
+Route::get(
+    '/enrollments/payment-receipt',
+    [EnrollmentController::class, 'downloadReceipt']
+)->name('enrollments.receipt');
