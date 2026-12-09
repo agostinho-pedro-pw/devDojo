@@ -272,6 +272,7 @@
                                             placeholder="Pesquisar candidaturas..." aria-label="Pesquisar candidaturas"
                                             @disabled($enrollments->isEmpty())>
                                     </div>
+<<<<<<< HEAD
                                     <select id="courseFilter" class="form-select enrollment-course-filter"
                                         aria-label="Filtrar por curso" @disabled($enrollments->isEmpty())>
                                         <option value="">Todos os cursos</option>
@@ -280,6 +281,21 @@
                                         <option value="{{ $courseName }}">{{ $courseName }}</option>
                                         @endforeach
                                     </select>
+=======
+
+                                    <select id="courseFilter" class="form-select enrollment-course-filter"
+                                        aria-label="Filtrar por curso" @disabled($courses->isEmpty())>
+
+                                        <option value="">Todos os cursos</option>
+
+                                        @foreach ($courses as $course)
+                                        <option value="{{ $course->courseName }}">
+                                            {{ $course->courseName }}
+                                        </option>
+                                        @endforeach
+                                    </select>
+
+>>>>>>> 5cdc36a (Agent host session 147126e1-d90a-430b-986f-5da98dcceffe - baseline checkpoint)
                                     <button type="button" id="printEnrollments" class="btn btn-outline-primary"
                                         @disabled($enrollments->isEmpty())>
                                         <i class="bi bi-printer me-1" aria-hidden="true"></i>Imprimir
@@ -373,7 +389,11 @@
                                         {{-- Curso (coluna oculta usada pelo filtro) --}}
                                         <td>{{ $enrollment->course->courseName ?? '' }}</td>
 
+<<<<<<< HEAD
                                         {{-- Ações: Detalhes, Aceitar e Eliminar --}}
+=======
+                                        {{-- Ações: Detalhes, estado da candidatura e Eliminar --}}
+>>>>>>> 5cdc36a (Agent host session 147126e1-d90a-430b-986f-5da98dcceffe - baseline checkpoint)
                                         <td class="text-center text-nowrap py-2">
                                             {{-- Ver detalhes da candidatura --}}
                                             <a class="btn-action btn-view"
@@ -382,6 +402,10 @@
                                                 <i aria-hidden="true" class="bi bi-eye"></i>
                                             </a>
 
+<<<<<<< HEAD
+=======
+                                            @if ($enrollment->status === 'pedente')
+>>>>>>> 5cdc36a (Agent host session 147126e1-d90a-430b-986f-5da98dcceffe - baseline checkpoint)
                                             {{-- Aceitar candidatura (POST protegido com CSRF) --}}
                                             <form class="d-inline"
                                                 action="{{ route('enrollments.accept', $enrollment) }}" method="POST">
@@ -391,6 +415,15 @@
                                                     <i aria-hidden="true" class="bi bi-check-circle"></i>
                                                 </button>
                                             </form>
+<<<<<<< HEAD
+=======
+                                            @elseif ($enrollment->status === 'aceite')
+                                            <a class="btn btn-sm btn-success"
+                                                href="{{ route('registrations.create', ['enrollment' => $enrollment->id]) }}">
+                                                Matricular
+                                            </a>
+                                            @endif
+>>>>>>> 5cdc36a (Agent host session 147126e1-d90a-430b-986f-5da98dcceffe - baseline checkpoint)
 
                                             {{-- Eliminar candidatura (DELETE com confirmação) --}}
                                             <form class="d-inline"

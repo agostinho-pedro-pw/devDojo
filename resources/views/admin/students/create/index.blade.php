@@ -12,7 +12,10 @@
 
 @section('content')
 @php
+<<<<<<< HEAD
 $genderOptions = ['Masculino' => 'Homem', 'Feminino' => 'Mulher'];
+=======
+>>>>>>> 5cdc36a (Agent host session 147126e1-d90a-430b-986f-5da98dcceffe - baseline checkpoint)
 $shiftOptions = ['manha' => 'Manhã', 'tarde' => 'Tarde', 'noite' => 'Noite'];
 @endphp
 
@@ -109,6 +112,47 @@ $shiftOptions = ['manha' => 'Manhã', 'tarde' => 'Tarde', 'noite' => 'Noite'];
                             </div>
                         </div>--}}
 
+<<<<<<< HEAD
+=======
+                        <form action="{{ route('registrations.store') }}" method="POST">
+                        @csrf
+                        <input type="hidden" name="enrollment" value="{{ $enrollment->id }}">
+
+                        <h2 class="h5 mb-3">
+                            <i class="bi bi-person-circle me-2" aria-hidden="true"></i>
+                            Dados do candidato
+                        </h2>
+
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label for="fullName" class="form-label">Nome completo</label>
+                                <input id="fullName" class="form-control" value="{{ $enrollment->fullName }}" readonly>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label for="dateOfBirth" class="form-label">Data de nascimento</label>
+                                <input id="dateOfBirth" class="form-control"
+                                    value="{{ $enrollment->dateOfBirth?->format('d/m/Y') }}" readonly>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label for="idCard" class="form-label">BI</label>
+                                <input id="idCard" class="form-control" value="{{ $enrollment->idCard }}" readonly>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label for="gender" class="form-label">Género</label>
+                                <input id="gender" class="form-control" value="{{ $enrollment->gender }}" readonly>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label for="course" class="form-label">Curso</label>
+                                <input id="course" class="form-control"
+                                    value="{{ $enrollment->course?->courseName }}" readonly>
+                            </div>
+                        </div>
+
+>>>>>>> 5cdc36a (Agent host session 147126e1-d90a-430b-986f-5da98dcceffe - baseline checkpoint)
                         <hr class="my-4">
 
                         <h2 class="h5 mb-3">
@@ -118,6 +162,7 @@ $shiftOptions = ['manha' => 'Manhã', 'tarde' => 'Tarde', 'noite' => 'Noite'];
 
                         <div class="row g-3">
                             <div class="col-md-6">
+<<<<<<< HEAD
                                 <label for="course" class="form-label">Curso</label>
                                 <select id="course" name="courseId" class="form-select">
                                     <option value="">Selecione um curso</option>
@@ -134,6 +179,10 @@ $shiftOptions = ['manha' => 'Manhã', 'tarde' => 'Tarde', 'noite' => 'Noite'];
                             <div class="col-md-6">
                                 <label for="schoolClass" class="form-label">Turma</label>
                                 <select id="schoolClass" name="schoolClassId" class="form-select">
+=======
+                                <label for="schoolClass" class="form-label">Turma</label>
+                                <select id="schoolClass" name="schoolClassId" class="form-select" required>
+>>>>>>> 5cdc36a (Agent host session 147126e1-d90a-430b-986f-5da98dcceffe - baseline checkpoint)
                                     <option value="">Selecione uma turma</option>
                                     @foreach ($schoolClasses as $schoolClass)
                                     <option value="{{ $schoolClass->id }}" @selected(old('schoolClassId', ''
@@ -147,7 +196,11 @@ $shiftOptions = ['manha' => 'Manhã', 'tarde' => 'Tarde', 'noite' => 'Noite'];
 
                             <div class="col-md-6">
                                 <label for="academicYear" class="form-label">Ano letivo</label>
+<<<<<<< HEAD
                                 <select id="academicYear" name="academicYearId" class="form-select">
+=======
+                                <select id="academicYear" name="academicYearId" class="form-select" required>
+>>>>>>> 5cdc36a (Agent host session 147126e1-d90a-430b-986f-5da98dcceffe - baseline checkpoint)
                                     <option value="">Selecione um ano letivo</option>
                                     @foreach ($academicYears as $academicYear)
                                     <option value="{{ $academicYear->id }}" @selected(old('academicYearId', ''
@@ -164,7 +217,12 @@ $shiftOptions = ['manha' => 'Manhã', 'tarde' => 'Tarde', 'noite' => 'Noite'];
                                 @foreach ($shiftOptions as $value => $label)
                                 <div class="form-check form-check-inline">
                                     <input class="form-check-input" type="radio" id="period{{ $loop->index }}"
+<<<<<<< HEAD
                                         name="period" value="{{ $value }}" @checked(old('period', '' )===$value)>
+=======
+                                        name="period" value="{{ $value }}" required
+                                        @checked(old('period', '' )===$value)>
+>>>>>>> 5cdc36a (Agent host session 147126e1-d90a-430b-986f-5da98dcceffe - baseline checkpoint)
                                     <label class="form-check-label" for="period{{ $loop->index }}">
                                         {{ $label }}
                                     </label>

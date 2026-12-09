@@ -8,7 +8,11 @@ use App\Models\Enrollment;
 use App\Models\Registration;
 use App\Models\SchoolClass;
 use Illuminate\Http\Request;
+<<<<<<< HEAD
 use Illuminate\Support\Str;
+=======
+use Illuminate\Validation\Rule;
+>>>>>>> 5cdc36a (Agent host session 147126e1-d90a-430b-986f-5da98dcceffe - baseline checkpoint)
 
 class RegistrationController extends Controller
 {
@@ -38,6 +42,7 @@ class RegistrationController extends Controller
     }
 
     // Abre o formulário para criar uma matrícula.
+<<<<<<< HEAD
     public function create(?Enrollment $enrollment = null)
     {
         $enrollment?->load('course.department');
@@ -61,12 +66,41 @@ class RegistrationController extends Controller
                 ->get(),
             'academicYears' => AcademicYear::orderBy('start_date', 'desc')->get(),
             'selectedCourseId' => $enrollment?->course_id,
+=======
+    public function create(Request $request)
+    {
+        // Buscar a candidatura pelo ID e confirmar que foi aceite.
+        $enrollment = Enrollment::where('id', $request->query('enrollment'))
+            ->where('status', 'aceite')
+            ->firstOrFail();
+
+        // Carregar o curso para mostrar os dados da candidatura.
+        $enrollment->load('course');
+
+        // Buscar as turmas disponíveis.
+        $schoolClasses = SchoolClass::with(['course', 'room'])
+            ->orderBy('className')
+            ->get();
+
+        // Buscar os anos letivos disponíveis.
+        $academicYears = AcademicYear::orderBy('start_date', 'desc')->get();
+
+        // Guardar o curso escolhido na candidatura.
+        $selectedCourseId = $enrollment->course_id;
+
+        return view('admin.students.create.index', [
+            'enrollment' => $enrollment,
+            'selectedCourseId' => $selectedCourseId,
+            'schoolClasses' => $schoolClasses,
+            'academicYears' => $academicYears,
+>>>>>>> 5cdc36a (Agent host session 147126e1-d90a-430b-986f-5da98dcceffe - baseline checkpoint)
         ]);
     }
 
     // Guarda uma matrícula.
     public function store(Request $request)
     {
+<<<<<<< HEAD
         $pendingStudentIds = $request->session()->get('registration_student_ids', []);
         $studentIdToken = $request->input('studentIdToken');
         $studentId = null;
@@ -108,6 +142,46 @@ class RegistrationController extends Controller
 
         return redirect()
             ->route('allStudents')
+=======
+        // Validar a candidatura aceite, a turma, o ano letivo e o turno.
+        $data = $request->validate([
+            'enrollment' => [
+                'required',
+                'integer',
+                Rule::exists('enrollments', 'id')->where('status', 'aceite'),
+            ],
+            'schoolClassId' => 'required|integer|exists:school_classes,id',
+            'academicYearId' => 'required|integer|exists:academic_years,id',
+            'period' => 'required|in:manha,tarde,noite',
+        ]);
+
+        // Buscar a candidatura que será matriculada.
+        $enrollment = Enrollment::where('id', $data['enrollment'])
+            ->where('status', 'aceite')
+            ->firstOrFail();
+
+        // Criar o registo do estudante com os dados da candidatura.
+        Registration::create([
+            'fullName' => $enrollment->fullName,
+            'studentId' => $this->generateStudentId(),
+            'academicYearId' => $data['academicYearId'],
+            'dateOfBirth' => $enrollment->dateOfBirth,
+            'phone' => $enrollment->phone,
+            'email' => $enrollment->email,
+            'gender' => $enrollment->gender,
+            'courseId' => $enrollment->course_id,
+            'schoolClassId' => $data['schoolClassId'],
+            'period' => $data['period'],
+        ]);
+
+        // Marcar a candidatura como matriculada.
+        $enrollment->update([
+            'status' => 'matriculado',
+        ]);
+
+        return redirect()
+            ->route('registrations.index')
+>>>>>>> 5cdc36a (Agent host session 147126e1-d90a-430b-986f-5da98dcceffe - baseline checkpoint)
             ->with('success', 'Matrícula criada com sucesso.');
     }
 
