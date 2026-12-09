@@ -10,7 +10,7 @@ class AcademicYearController extends Controller
     // Lista todos os anos letivos.
     public function index()
     {
-        $academicYears = AcademicYear::orderBy('start_date', 'desc')->get();
+        $academicYears = AcademicYear::orderBy('desc')->get();
 
         return view('admin.academicYears.list.index', compact('academicYears'));
     }
@@ -27,8 +27,6 @@ class AcademicYearController extends Controller
 
         AcademicYear::create($request->only([
             'designation',
-            'start_date',
-            'end_date',
         ]));
 
         return redirect()
@@ -53,8 +51,6 @@ class AcademicYearController extends Controller
     {
         $academicYear->update($request->only([
             'designation',
-            'start_date',
-            'end_date',
         ]));
 
         return redirect()

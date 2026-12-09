@@ -210,8 +210,6 @@
                     <thead>
                         <tr>
                             <th scope="col">Designação</th>
-                            <th scope="col">Data de Início</th>
-                            <th scope="col">Data de Fim</th>
                             <th scope="col" class="text-center">Ações</th>
                         </tr>
                     </thead>
@@ -221,8 +219,6 @@
                         @foreach ($academicYears as $academicYear)
                         <tr>
                             <td class="fw-semibold py-2">{{ $academicYear->designation }}</td>
-                            <td class="py-2">{{ date('d/m/Y', strtotime($academicYear->start_date)) }}</td>
-                            <td class="py-2">{{ date('d/m/Y', strtotime($academicYear->end_date)) }}</td>
 
                             {{-- Ações: Detalhes, Editar e Eliminar --}}
                             <td class="text-center text-nowrap py-2">

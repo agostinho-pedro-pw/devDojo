@@ -111,7 +111,7 @@ class RegistrationController extends Controller
         ));
 
         return redirect()
-            ->route('all-students')
+            ->route('allStudents')
             ->with('success', 'Matrícula criada com sucesso.');
     }
 
@@ -172,7 +172,7 @@ class RegistrationController extends Controller
         ]));
 
         return redirect()
-            ->route('all-students')
+            ->route('allStudents')
             ->with('success', 'Matrícula atualizada com sucesso.');
     }
 
@@ -182,7 +182,7 @@ class RegistrationController extends Controller
         $registration->delete();
 
         return redirect()
-            ->route('all-students')
+            ->route('allStudents')
             ->with('success', 'Matrícula eliminada com sucesso.');
     }
 

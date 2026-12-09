@@ -1,3 +1,4 @@
+
 <?php
 
 use App\Http\Controllers\AcademicYearController;
@@ -12,22 +13,38 @@ use Illuminate\Support\Facades\Route;
 
 // Dashboard
 Route::redirect('/', '/dashboard')->name('dashboardMain');
-Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
 
-// Inscrição
+Route::get('/dashboard', [DashboardController::class, 'index'])
+    ->name('dashboard');
+
+// Inscrições
+
+// Descarregar comprovativo PDF
+// Esta rota deve ficar antes do Route::resource.
+Route::get(
+    '/enrollments/download-receipt',
+    [EnrollmentController::class, 'downloadReceipt']
+)->name('enrollments.downloadReceipt');
+
+// Rotas de inscrições
 Route::resource('enrollments', EnrollmentController::class);
 
-Route::post('/enrollments/{enrollment}/accept', [EnrollmentController::class, 'accept'])
-    ->name('enrollments.accept');
+// Aceitar candidatura
+Route::post(
+    '/enrollments/{enrollment}/accept',
+    [EnrollmentController::class, 'accept']
+)->name('enrollments.accept');
 
 // Matrículas
 Route::resource('registrations', RegistrationController::class);
 
-// Turmas 
+// Turmas
 Route::resource('schoolClasses', SchoolClassController::class);
-//Anos letivos
+
+// Anos letivos
 Route::resource('academicYears', AcademicYearController::class);
-// Classe
+
+// Classes
 Route::resource('classes', ClassLevelController::class)
     ->parameters(['classes' => 'classLevel']);
 
@@ -36,10 +53,3 @@ Route::resource('rooms', RoomController::class);
 
 // Cursos
 Route::resource('courses', CourseController::class);
-
-// Dompdf
-
-Route::get(
-    '/enrollments/payment-receipt',
-    [EnrollmentController::class, 'downloadReceipt']
-)->name('enrollments.receipt');

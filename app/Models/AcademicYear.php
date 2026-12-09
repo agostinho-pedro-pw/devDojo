@@ -10,8 +10,6 @@ class AcademicYear extends Model
     // Campos que podem ser preenchidos pelos formulários.
     protected $fillable = [
         'designation',
-        'start_date',
-        'end_date',
     ];
 
     public function registrations(): HasMany

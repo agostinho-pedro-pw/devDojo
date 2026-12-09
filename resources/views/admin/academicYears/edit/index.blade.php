@@ -98,18 +98,6 @@
                                 <input type="text" class="form-control" id="designation" name="designation"
                                     value="{{ old('designation', $academicYear->designation) }}" required>
                             </div>
-                            <div class="col-md-6">
-                                <label for="start_date" class="form-label">Data de Início <span
-                                        class="text-danger">*</span></label>
-                                <input type="date" class="form-control" id="start_date" name="start_date"
-                                    value="{{ old('start_date', $academicYear->start_date) }}" required>
-                            </div>
-                            <div class="col-md-6">
-                                <label for="end_date" class="form-label">Data de Fim <span
-                                        class="text-danger">*</span></label>
-                                <input type="date" class="form-control" id="end_date" name="end_date"
-                                    value="{{ old('end_date', $academicYear->end_date) }}" required>
-                            </div>
                             <div class="col-12">
                                 <button type="submit" class="btn btn-primary">Atualizar Ano Letivo</button>
                             </div>

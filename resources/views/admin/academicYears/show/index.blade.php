@@ -64,16 +64,6 @@
                             <span class="small text-muted d-block">Designação</span>
                             <span class="fw-semibold">{{ $academicYear->designation }}</span>
                         </div>
-
-                        <div class="col-md-6 col-xl-4">
-                            <span class="small text-muted d-block">Data de Início</span>
-                            <span class="fw-semibold">{{ date('d/m/Y', strtotime($academicYear->start_date)) }}</span>
-                        </div>
-
-                        <div class="col-md-6 col-xl-4">
-                            <span class="small text-muted d-block">Data de Fim</span>
-                            <span class="fw-semibold">{{ date('d/m/Y', strtotime($academicYear->end_date)) }}</span>
-                        </div>
                     </div>
                 </div>
             </div>

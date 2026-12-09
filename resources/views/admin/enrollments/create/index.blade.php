@@ -245,7 +245,7 @@
             </div>
 
             <div class="modal-footer">
-                <a href="{{ route('enrollments.receipt') }}" class="btn btn-primary">
+                <a href="{{ route('enrollments.downloadReceipt') }}" class="btn btn-primary">
                     Descarregar PDF
                 </a>
 
