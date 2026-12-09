@@ -184,7 +184,7 @@
                     <p class="text-muted mb-0">Consultar e gerir as matrículas dos estudantes.</p>
                 </div>
                 <div class="d-flex flex-wrap gap-2 no-print">
-                    <a href="{{ route('add-students') }}" class="btn btn-primary">
+                    <a href="{{ route('registrations.create') }}" class="btn btn-primary">
                         <i class="bi bi-plus-circle me-2"></i>Adicionar Matrícula
                     </a>
                     <button type="button" id="printRegistrations" class="btn btn-outline-primary"

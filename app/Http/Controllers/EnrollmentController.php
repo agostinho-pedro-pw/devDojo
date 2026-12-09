@@ -80,7 +80,7 @@ class EnrollmentController extends Controller
         // Gerar código da inscrição.
         $year = now()->format('y');
         $enrollment->enrollmentCode = sprintf(
-            'INS-%03d%s',
+            '#%03d%s',
             random_int(0, 999),
             $year
         );
@@ -246,7 +246,7 @@ class EnrollmentController extends Controller
     public function accept(Enrollment $enrollment)
     {
         $enrollment->update([
-            'status' => 'accepted'
+            'status' => 'aceite'
         ]);
 
         return redirect()

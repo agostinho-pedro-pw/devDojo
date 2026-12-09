@@ -125,8 +125,11 @@
         padding: 0 1.5rem 1rem;
     }
 
-    /* Esconde o texto "A mostrar X até Y de Z linhas" */
     .enrollment-page .fixed-table-pagination .pagination-info {
+        display: none;
+    }
+
+    .enrollment-page .print-only {
         display: none;
     }
 
@@ -161,6 +164,42 @@
         .dashboard-card {
             border: 0;
             box-shadow: none;
+        }
+
+        .enrollment-page .print-only {
+            display: block !important;
+            margin: 0 0 1rem;
+        }
+
+        .enrollment-page .dashboard-card-header .badge {
+            display: none !important;
+        }
+
+        html,
+        body,
+        .main-wrapper,
+        .enrollment-page,
+        .enrollment-page .dashboard-content,
+        .enrollment-page .dashboard-card,
+        .enrollment-page .dashboard-card-body,
+        .enrollment-page .table-responsive,
+        .enrollment-page .fixed-table-container,
+        .enrollment-page .fixed-table-body {
+            overflow: visible !important;
+            height: auto !important;
+            max-height: none !important;
+        }
+
+        ::-webkit-scrollbar {
+            display: none !important;
+        }
+
+        * {
+            scrollbar-width: none !important;
+        }
+
+        #enrollmentsTable tr {
+            break-inside: avoid;
         }
     }
 </style>
@@ -249,6 +288,9 @@
                             </div>
                         </div>
 
+                        {{-- Resumo que só aparece na impressão: curso filtrado e total de candidatos --}}
+                        <p class="print-only px-4 pt-3 mb-0 fw-semibold" id="printSummary"></p>
+
                         <div class="dashboard-card-body p-0">
                             {{-- Estado vazio: quando não há candidaturas --}}
                             @if ($enrollments->isEmpty())
@@ -274,8 +316,12 @@
                                         <th scope="col" data-field="enrollmentCode">Código de inscrição</th>
                                         <th scope="col" data-field="fullName">Candidato</th>
                                         <th scope="col" data-field="phone">Telefone</th>
-                                        <th scope="col" data-field="course">Numéro do Bilhete</th>
+                                        <th scope="col" data-field="idCard">Numéro do Bilhete</th>
                                         <th scope="col" data-field="applicationDate">Data da candidatura</th>
+                                        <th scope="col" data-field="status">Estado</th>
+                                        {{-- Coluna oculta: serve só para filtrar (e imprimir) por curso --}}
+                                        <th scope="col" data-field="courseName" data-visible="false"
+                                            data-switchable="false">Curso</th>
                                         <th scope="col" data-field="actions" data-searchable="false"
                                             data-switchable="false" data-halign="center" data-align="center">Ações</th>
                                     </tr>
@@ -289,7 +335,7 @@
                                             {{ $enrollment->enrollmentCode ?? '—' }}
                                         </td>
                                         {{-- Candidato: avatar redondo e pequeno + nome --}}
-                                        <td class="py-2">
+                                        <td class="text-nowrap py-2">
                                             <div class="d-flex align-items-center"> {{-- foi usado para ter o icone das
                                                 inscrições --}}
                                                 <img src="https://ui-avatars.com/api/?name={{ urlencode($enrollment->fullName ?? 'Candidato') }}&background=6366f1&color=fff"
@@ -308,7 +354,7 @@
                                         </td>
 
                                         {{-- Curso: nome obtido pela relação com Course --}}
-                                        <td class="py-2">
+                                        <td class="text-nowrap py-2">
                                             {{ $enrollment->idCard ? : ' — ' }}
                                         </td>
 
@@ -319,6 +365,13 @@
                                             \Carbon\Carbon::parse($enrollment->created_at)->format('d/m/Y H:i')
                                             : '—' }}
                                         </td>
+                                        {{-- Estado da candidatura --}}
+                                        <td class="text-nowrap py-2">
+                                            {{ $enrollment->status ? : ' — ' }}
+                                        </td>
+
+                                        {{-- Curso (coluna oculta usada pelo filtro) --}}
+                                        <td>{{ $enrollment->course->courseName ?? '' }}</td>
 
                                         {{-- Ações: Detalhes, Aceitar e Eliminar --}}
                                         <td class="text-center text-nowrap py-2">
@@ -372,24 +425,38 @@
 <script src="https://cdn.jsdelivr.net/npm/bootstrap-table@1.22.6/dist/bootstrap-table.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap-table@1.22.6/dist/locale/bootstrap-table-pt-PT.min.js"></script>
 
-{{-- Botão Imprimir: abre a janela de impressão com a lista de candidaturas --}}
+{{-- Filtro por curso e botão Imprimir: imprime só os candidatos que estão filtrados --}}
 <script>
     const printButton = document.getElementById('printEnrollments');
 
     const table = $('#enrollmentsTable');
     const courseFilter = document.getElementById('courseFilter');
+    const printSummary = document.getElementById('printSummary');
 
     if (courseFilter) {
         courseFilter.addEventListener('change', function () {
             const course = this.value;
-            table.bootstrapTable('filterBy', course ? { course: course } : {});
+            table.bootstrapTable('filterBy', course ? { courseName: course } : {});
         });
+    }
+
+    // Escreve na linha de resumo da impressão o curso filtrado e o total de candidatos
+    function updatePrintSummary() {
+        if (!printSummary) { return; }
+
+        const course = courseFilter && courseFilter.value ? courseFilter.value : 'Todos os cursos';
+        const total = table.bootstrapTable('getData').length;
+
+        printSummary.textContent = 'Curso: ' + course + ' — ' + total + ' candidato(s)';
     }
 
     if (printButton) {
 
-        // Antes de imprimir mostra todas as linhas (sem paginação); depois volta ao normal
-        window.addEventListener('beforeprint', function () { table.bootstrapTable('togglePagination'); });
+        // Antes de imprimir mostra todas as linhas filtradas (sem paginação); depois volta ao normal
+        window.addEventListener('beforeprint', function () {
+            updatePrintSummary();
+            table.bootstrapTable('togglePagination');
+        });
         window.addEventListener('afterprint', function () { table.bootstrapTable('togglePagination'); });
 
         printButton.addEventListener('click', function () { window.print(); });

@@ -6,7 +6,6 @@ use App\Models\AcademicYear;
 use App\Models\Course;
 use App\Models\Enrollment;
 use App\Models\Registration;
-use App\Models\Room;
 use App\Models\SchoolClass;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
@@ -20,7 +19,6 @@ class RegistrationController extends Controller
             'department',
             'course',
             'schoolClass',
-            'room',
             'academicYear',
         ])
             ->orderBy('id')
@@ -61,7 +59,6 @@ class RegistrationController extends Controller
             'schoolClasses' => SchoolClass::with(['course', 'room'])
                 ->orderBy('className')
                 ->get(),
-            'rooms' => Room::orderBy('designation')->get(),
             'academicYears' => AcademicYear::orderBy('start_date', 'desc')->get(),
             'selectedCourseId' => $enrollment?->course_id,
         ]);
@@ -102,7 +99,6 @@ class RegistrationController extends Controller
                 'gender',
                 'courseId',
                 'schoolClassId',
-                'roomId',
                 'period',
             ]),
             [
@@ -122,14 +118,10 @@ class RegistrationController extends Controller
             'department',
             'course',
             'schoolClass',
-            'room',
             'academicYear',
         ]);
 
-        return view(
-            'admin.students.show.index',
-            compact('registration')
-        );
+        return view('admin.students.show.index', compact('registration'));
     }
 
     // Abre o formulário para editar uma matrícula.
@@ -139,7 +131,6 @@ class RegistrationController extends Controller
             'department',
             'course',
             'schoolClass',
-            'room',
             'academicYear',
         ]);
 
@@ -149,7 +140,6 @@ class RegistrationController extends Controller
             'schoolClasses' => SchoolClass::with(['course', 'room'])
                 ->orderBy('className')
                 ->get(),
-            'rooms' => Room::orderBy('designation')->get(),
             'academicYears' => AcademicYear::orderBy('start_date', 'desc')->get(),
         ]);
     }
@@ -192,7 +182,7 @@ class RegistrationController extends Controller
         $year = now()->format('y');
 
         do {
-            $studentId = sprintf('AL-%03d%s', random_int(0, 999), $year);
+            $studentId = sprintf('%03d%s', random_int(0, 999), $year);
 
             $alreadyExists = Registration::withTrashed()
                 ->where('studentId', $studentId)

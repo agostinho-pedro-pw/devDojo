@@ -23,7 +23,6 @@ class Registration extends Model
         'gender',
         'courseId',
         'schoolClassId',
-        'roomId',
         'period',
     ];
 
@@ -35,11 +34,6 @@ class Registration extends Model
     public function schoolClass(): BelongsTo
     {
         return $this->belongsTo(SchoolClass::class, 'schoolClassId', 'id');
-    }
-
-    public function room(): BelongsTo
-    {
-        return $this->belongsTo(Room::class, 'roomId', 'room_id');
     }
 
     public function academicYear(): BelongsTo

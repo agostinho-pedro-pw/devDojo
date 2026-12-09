@@ -48,7 +48,7 @@ $shiftOptions = ['manha' => 'Manhã', 'tarde' => 'Tarde', 'noite' => 'Noite'];
                 </ul>
             </div>
             @endif
-
+            {{--
             <div class="dashboard-card">
                 <div class="dashboard-card-body p-4">
                     <form action="{{ route('registrations.store') }}" method="POST">
@@ -107,7 +107,7 @@ $shiftOptions = ['manha' => 'Manhã', 'tarde' => 'Tarde', 'noite' => 'Noite'];
                                 <input type="email" id="email" name="email" class="form-control"
                                     value="{{ old('email', $enrollment?->email) }}" placeholder="exemplo@sgschool.com">
                             </div>
-                        </div>
+                        </div>--}}
 
                         <hr class="my-4">
 
@@ -154,19 +154,6 @@ $shiftOptions = ['manha' => 'Manhã', 'tarde' => 'Tarde', 'noite' => 'Noite'];
                                         )==$academicYear->id)
                                         >
                                         {{ $academicYear->designation }}
-                                    </option>
-                                    @endforeach
-                                </select>
-                            </div>
-
-                            <div class="col-md-6">
-                                <label for="room" class="form-label">Sala</label>
-                                <select id="room" name="roomId" class="form-select">
-                                    <option value="">Selecione uma sala</option>
-                                    @foreach ($rooms as $room)
-                                    <option value="{{ $room->room_id }}" @selected(old('roomId', '' )==$room->room_id)
-                                        >
-                                        {{ $room->designation }}
                                     </option>
                                     @endforeach
                                 </select>
