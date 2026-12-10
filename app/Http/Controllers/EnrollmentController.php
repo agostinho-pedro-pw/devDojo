@@ -11,7 +11,6 @@ use Illuminate\Support\Facades\Log;
 class EnrollmentController extends Controller
 {
     /**
-<<<<<<< HEAD
      * Listar todas as inscrições.
      */
     public function index()
@@ -19,35 +18,15 @@ class EnrollmentController extends Controller
         $enrollments = Enrollment::with([
             'course',
             'course2',
-            'course3'
-=======
-     * Listar todas as inscrições e todos os cursos.
-     */
-    public function index()
-    {
-        // Buscar todas as inscrições com os respetivos cursos.
-        $enrollments = Enrollment::with([
-            'course',
-            'course2',
             'course3',
->>>>>>> 5cdc36a (Agent host session 147126e1-d90a-430b-986f-5da98dcceffe - baseline checkpoint)
         ])
+            ->where('status', 'pendente')
             ->orderByDesc('id')
             ->get();
 
-<<<<<<< HEAD
         return view(
             'admin.enrollments.list.index',
             compact('enrollments')
-=======
-        // Buscar TODOS os cursos diretamente da tabela courses.
-        // Não depende das inscrições existentes.
-        $courses = Course::orderBy('courseName', 'asc')->get();
-
-        return view(
-            'admin.enrollments.list.index',
-            compact('enrollments', 'courses')
->>>>>>> 5cdc36a (Agent host session 147126e1-d90a-430b-986f-5da98dcceffe - baseline checkpoint)
         );
     }
 
@@ -58,10 +37,7 @@ class EnrollmentController extends Controller
     {
         $courses = Course::orderBy('courseName')->get();
 
-<<<<<<< HEAD
         // Vem de session()->flash() no store(): dura só um pedido.
-=======
->>>>>>> 5cdc36a (Agent host session 147126e1-d90a-430b-986f-5da98dcceffe - baseline checkpoint)
         $paymentData = session('paymentData');
 
         return view(
@@ -104,10 +80,6 @@ class EnrollmentController extends Controller
 
         // Gerar código da inscrição.
         $year = now()->format('y');
-<<<<<<< HEAD
-=======
-
->>>>>>> 5cdc36a (Agent host session 147126e1-d90a-430b-986f-5da98dcceffe - baseline checkpoint)
         $enrollment->enrollmentCode = sprintf(
             '#%03d%s',
             random_int(0, 999),
@@ -117,11 +89,7 @@ class EnrollmentController extends Controller
         $enrollment->load([
             'course',
             'course2',
-<<<<<<< HEAD
-            'course3'
-=======
             'course3',
->>>>>>> 5cdc36a (Agent host session 147126e1-d90a-430b-986f-5da98dcceffe - baseline checkpoint)
         ]);
 
         $enrollment->save();
@@ -137,35 +105,20 @@ class EnrollmentController extends Controller
             ])
                 ->filter()
                 ->values()
-<<<<<<< HEAD
-                ->map(fn($course, $index) => [
-                    'number' => $index + 1,
-                    'name' => $course->courseName,
-                    'reference' => '1' . collect(range(1, 19))
-                        ->map(fn() => random_int(0, 9))
-=======
                 ->map(fn ($course, $index) => [
                     'number' => $index + 1,
                     'name' => $course->courseName,
                     'reference' => '1'.collect(range(1, 19))
                         ->map(fn () => random_int(0, 9))
->>>>>>> 5cdc36a (Agent host session 147126e1-d90a-430b-986f-5da98dcceffe - baseline checkpoint)
                         ->implode(''),
                 ])
                 ->all(),
         ];
 
-<<<<<<< HEAD
         // Dados para o modal (mostrados uma só vez).
         session()->flash('paymentData', $paymentData);
 
         // Dados para o download do PDF (ficam até descarregar).
-=======
-        // Dados para o modal.
-        session()->flash('paymentData', $paymentData);
-
-        // Dados para o download do PDF.
->>>>>>> 5cdc36a (Agent host session 147126e1-d90a-430b-986f-5da98dcceffe - baseline checkpoint)
         session()->put('receiptData', $paymentData);
 
         return redirect()
@@ -201,10 +154,7 @@ class EnrollmentController extends Controller
 
             $pdf->setPaper('A4', 'portrait');
 
-<<<<<<< HEAD
             // Limpar os dados do comprovativo depois de gerar o PDF.
-=======
->>>>>>> 5cdc36a (Agent host session 147126e1-d90a-430b-986f-5da98dcceffe - baseline checkpoint)
             session()->forget('receiptData');
 
             return $pdf->download(
@@ -235,11 +185,7 @@ class EnrollmentController extends Controller
         $enrollment->load([
             'course',
             'course2',
-<<<<<<< HEAD
-            'course3'
-=======
             'course3',
->>>>>>> 5cdc36a (Agent host session 147126e1-d90a-430b-986f-5da98dcceffe - baseline checkpoint)
         ]);
 
         return view(
@@ -300,27 +246,14 @@ class EnrollmentController extends Controller
      */
     public function accept(Enrollment $enrollment)
     {
-<<<<<<< HEAD
-        $enrollment->update([
-            'status' => 'aceite'
-        ]);
-
-        return redirect()
-            ->route('registrations.create', $enrollment)
-=======
-        if ($enrollment->status !== 'pedente') {
-            abort(404);
+        if ($enrollment->status !== 'aceite') {
+            $enrollment->update([
+                'status' => 'aceite',
+            ]);
         }
 
-        $enrollment->update([
-            'status' => 'aceite',
-        ]);
-
         return redirect()
-            ->route('registrations.create', [
-                'enrollment' => $enrollment->id,
-            ])
->>>>>>> 5cdc36a (Agent host session 147126e1-d90a-430b-986f-5da98dcceffe - baseline checkpoint)
+            ->route('registrations.create', ['enrollment' => $enrollment->id])
             ->with('success', 'Candidatura aceite com sucesso.');
     }
 

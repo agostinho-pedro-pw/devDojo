@@ -9,6 +9,18 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Registration extends Model
 {
+    // valores contantes do osistema
+    public const GENDERS = [
+        'Masculino' => 'Homem',
+        'Feminino' => 'Mulher',
+    ];
+
+    public const SHIFTS = [
+        'manha' => 'Manhã',
+        'tarde' => 'Tarde',
+        'noite' => 'Noite',
+    ];
+
     use HasFactory;
     use SoftDeletes;
 
@@ -16,8 +28,8 @@ class Registration extends Model
     protected $fillable = [
         'fullName',
         'studentId',
-        'academicYearId',
         'dateOfBirth',
+        'idCard',
         'phone',
         'email',
         'gender',
@@ -34,11 +46,6 @@ class Registration extends Model
     public function schoolClass(): BelongsTo
     {
         return $this->belongsTo(SchoolClass::class, 'schoolClassId', 'id');
-    }
-
-    public function academicYear(): BelongsTo
-    {
-        return $this->belongsTo(AcademicYear::class, 'academicYearId', 'id');
     }
 
     // Converte a data de nascimento para um objeto de data do Laravel.

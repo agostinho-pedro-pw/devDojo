@@ -107,7 +107,7 @@
                             <div class="col-md-6">
                                 <fieldset class="mb-2 border-0 p-0">
                                     <legend class="form-label">Género</legend>
-                                    @foreach (['Masculino', 'Feminino'] as $gender)
+                                    @foreach (array_keys(\App\Models\Registration::GENDERS) as $gender)
                                     <div class="form-check">
                                         <input class="form-check-input" type="radio" id="gender-{{ $loop->index }}"
                                             name="gender" value="{{ $gender }}" @checked(old('gender',

@@ -25,10 +25,6 @@ return new class extends Migration
                 ->nullable()
                 ->constrained('school_classes')
                 ->nullOnDelete();
-            $table->foreignId('academicYearId')
-                ->nullable()
-                ->constrained('academic_years')
-                ->nullOnDelete();
             $table->string('period', 20)->nullable();
             $table->timestamps();
             $table->softDeletes();

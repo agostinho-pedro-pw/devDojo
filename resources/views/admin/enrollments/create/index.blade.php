@@ -127,17 +127,14 @@
                                 <fieldset class="mb-2 border-0 p-0">
                                     <legend class="form-label">Género</legend>
 
+                                    @foreach (array_keys(\App\Models\Registration::GENDERS) as $gender)
                                     <div class="form-check">
-                                        <input class="form-check-input" type="radio" id="masculino" name="gender"
-                                            value="Masculino">
-                                        <label class="form-check-label" for="masculino">Masculino</label>
+                                        <input class="form-check-input" type="radio" id="{{ strtolower($gender) }}"
+                                            name="gender" value="{{ $gender }}">
+                                        <label class="form-check-label"
+                                            for="{{ strtolower($gender) }}">{{ $gender }}</label>
                                     </div>
-
-                                    <div class="form-check">
-                                        <input class="form-check-input" type="radio" id="feminino" name="gender"
-                                            value="Feminino">
-                                        <label class="form-check-label" for="feminino">Feminino</label>
-                                    </div>
+                                    @endforeach
                                 </fieldset>
                             </div>
 
