@@ -1,0 +1,406 @@
+/* Espaçamento da página */
+.enrollment-page .dashboard-content {
+    padding: 24px;
+}
+
+@media (max-width: 575.98px) {
+    .enrollment-page .dashboard-content {
+        padding: 16px;
+    }
+}
+
+/* Botão Nova Candidatura fora do cartão */
+.enrollment-page .page-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+/* Hover das linhas da tabela */
+.enrollment-page .table-hover tbody tr {
+    transition: background-color 0.15s ease;
+}
+
+.enrollment-page .table-hover tbody tr:hover {
+    background-color: rgba(13, 110, 253, 0.05);
+}
+
+/* Menu de ações */
+.enrollment-page .dropdown-menu {
+    padding: 0;
+    overflow: hidden;
+    border-radius: 8px;
+}
+
+.enrollment-page .dropdown-menu .dropdown-item {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    margin: 0;
+    padding: 0.6rem 1rem;
+    border-radius: 0;
+    transition:
+        background-color 0.15s ease,
+        color 0.15s ease;
+}
+
+.enrollment-page .dropdown-menu .dropdown-divider {
+    margin: 0;
+}
+
+.enrollment-page .dropdown-menu .dropdown-item i {
+    color: inherit;
+}
+
+.enrollment-page .dropdown-menu .item-view:hover,
+.enrollment-page .dropdown-menu .item-view:focus-visible {
+    background-color: rgba(13, 110, 253, 0.1);
+    color: #0d6efd !important;
+}
+
+.enrollment-page .dropdown-menu .item-edit:hover,
+.enrollment-page .dropdown-menu .item-edit:focus-visible {
+    background-color: rgba(253, 126, 20, 0.1);
+    color: #d9650a !important;
+}
+
+.enrollment-page .dropdown-menu .item-students:hover,
+.enrollment-page .dropdown-menu .item-students:focus-visible {
+    background-color: rgba(25, 135, 84, 0.1);
+    color: #198754 !important;
+}
+
+.enrollment-page .dropdown-menu .item-delete:hover,
+.enrollment-page .dropdown-menu .item-delete:focus-visible {
+    background-color: rgba(220, 53, 69, 0.1);
+    color: #dc3545 !important;
+}
+
+/* Barra de ferramentas */
+.enrollment-page .fixed-table-toolbar {
+    padding: 0 1.5rem;
+}
+
+.enrollment-page .enrollment-list-controls {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.enrollment-page .enrollment-search {
+    width: 280px;
+    max-width: 100%;
+}
+
+.enrollment-page .enrollment-course-filter {
+    width: 220px;
+    max-width: 100%;
+}
+
+@media (max-width: 767.98px) {
+    .enrollment-page .enrollment-list-controls {
+        width: 100%;
+        justify-content: stretch;
+    }
+
+    .enrollment-page .enrollment-search,
+    .enrollment-page .enrollment-course-filter {
+        width: 100%;
+    }
+}
+
+/* Paginação */
+.enrollment-page .fixed-table-pagination {
+    padding: 0 1.5rem 1rem;
+}
+
+.enrollment-page .print-only {
+    display: none;
+}
+
+/* Impressão */
+@media print {
+    .sidebar,
+    .sidebar-overlay,
+    .search-backdrop,
+    .top-navbar,
+    .dashboard-footer,
+    .alert,
+    .no-print,
+    .fixed-table-toolbar,
+    .fixed-table-pagination,
+    #enrollmentsTable th:last-child,
+    #enrollmentsTable td:last-child {
+        display: none !important;
+    }
+
+    body {
+        background: #fff;
+    }
+
+    .main-wrapper {
+        margin-left: 0 !important;
+    }
+
+    .enrollment-page .dashboard-content {
+        padding: 0;
+    }
+
+    .dashboard-card {
+        border: 0;
+        box-shadow: none;
+    }
+
+    .enrollment-page .print-only {
+        display: block !important;
+        margin-bottom: 1rem;
+    }
+
+    .enrollment-page .dashboard-card-header .badge {
+        display: none !important;
+    }
+
+    html,
+    body,
+    .main-wrapper,
+    .enrollment-page,
+    .enrollment-page .dashboard-content,
+    .enrollment-page .dashboard-card,
+    .enrollment-page .dashboard-card-body,
+    .enrollment-page .table-responsive,
+    .enrollment-page .dashboard-content {
+        padding: 24px;
+    }
+
+    @media (max-width: 575.98px) {
+        .enrollment-page .dashboard-content {
+            padding: 16px;
+        }
+    }
+
+    .enrollment-page .table-hover tbody tr {
+        transition: background-color 0.15s ease;
+    }
+
+    .enrollment-page .table-hover tbody tr:hover {
+        background-color: rgba(13, 110, 253, 0.05);
+    }
+
+    .enrollment-page .dropdown-menu {
+        padding: 0;
+        overflow: hidden;
+        border-radius: 8px;
+    }
+
+    .enrollment-page .dropdown-menu .dropdown-item {
+        display: flex;
+        align-items: center;
+        width: 100%;
+        margin: 0;
+        padding: 0.6rem 1rem;
+        border-radius: 0;
+        transition:
+            background-color 0.15s ease,
+            color 0.15s ease;
+    }
+
+    .enrollment-page .dropdown-menu .dropdown-divider {
+        margin: 0;
+    }
+
+    .enrollment-page .dropdown-menu .dropdown-item i {
+        color: inherit;
+    }
+
+    .enrollment-page .dropdown-menu .item-view:hover,
+    .enrollment-page .dropdown-menu .item-view:focus-visible {
+        background-color: rgba(13, 110, 253, 0.1);
+        color: #0d6efd !important;
+    }
+
+    .enrollment-page .dropdown-menu .item-edit:hover,
+    .enrollment-page .dropdown-menu .item-edit:focus-visible {
+        background-color: rgba(253, 126, 20, 0.1);
+        color: #d9650a !important;
+    }
+
+    .enrollment-page .dropdown-menu .item-students:hover,
+    .enrollment-page .dropdown-menu .item-students:focus-visible {
+        background-color: rgba(25, 135, 84, 0.1);
+        color: #198754 !important;
+    }
+
+    .enrollment-page .dropdown-menu .item-delete:hover,
+    .enrollment-page .dropdown-menu .item-delete:focus-visible {
+        background-color: rgba(220, 53, 69, 0.1);
+        color: #dc3545 !important;
+    }
+
+    .enrollment-page .fixed-table-toolbar {
+        padding: 0 1.5rem;
+    }
+
+    .enrollment-page .enrollment-list-controls {
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+    }
+
+    .enrollment-page .enrollment-search {
+        width: 280px;
+        max-width: 100%;
+    }
+
+    .enrollment-page .enrollment-course-filter {
+        width: 220px;
+        max-width: 100%;
+    }
+
+    @media (max-width: 767.98px) {
+        .enrollment-page .enrollment-list-controls {
+            width: 100%;
+            justify-content: stretch;
+        }
+
+        .enrollment-page .enrollment-search,
+        .enrollment-page .enrollment-course-filter {
+            width: 100%;
+        }
+    }
+
+    .enrollment-page .fixed-table-pagination {
+        padding: 0 1.5rem 1rem;
+    }
+
+    .enrollment-page .print-only {
+        display: none;
+    }
+
+    @media print {
+        .sidebar,
+        .sidebar-overlay,
+        .search-backdrop,
+        .top-navbar,
+        .dashboard-footer,
+        .alert,
+        .no-print,
+        .fixed-table-toolbar,
+        .fixed-table-pagination,
+        #enrollmentsTable th:last-child,
+        #enrollmentsTable td:last-child {
+            display: none !important;
+        }
+
+        body {
+            background: #fff;
+        }
+
+        .main-wrapper {
+            margin-left: 0 !important;
+        }
+
+        .enrollment-page .dashboard-content {
+            padding: 0;
+        }
+
+        .dashboard-card {
+            border: 0;
+            box-shadow: none;
+        }
+
+        .enrollment-page .print-only {
+            display: block !important;
+            margin: 0 0 1rem;
+        }
+
+        .enrollment-page .dashboard-card-header .badge {
+            display: none !important;
+        }
+
+        html,
+        body,
+        .main-wrapper,
+        .enrollment-page,
+        .enrollment-page .dashboard-content,
+        .enrollment-page .dashboard-card,
+        .enrollment-page .dashboard-card-body,
+        .enrollment-page .table-responsive,
+        .enrollment-page .fixed-table-container,
+        .enrollment-page .fixed-table-body {
+            overflow: visible !important;
+            height: auto !important;
+            max-height: none !important;
+        }
+
+        ::-webkit-scrollbar {
+            display: none !important;
+        }
+
+        * {
+            scrollbar-width: none !important;
+        }
+
+        #enrollmentsTable tr {
+            break-inside: avoid;
+        }
+    }
+
+    .enrollment-page .fixed-table-container,
+    .enrollment-page .fixed-table-body {
+        overflow: visible !important;
+        height: auto !important;
+        max-height: none !important;
+    }
+
+    ::-webkit-scrollbar {
+        display: none !important;
+    }
+
+    * {
+        scrollbar-width: none !important;
+    }
+
+    #enrollmentsTable tr {
+        break-inside: avoid;
+    }
+}
+.enrollment-page .status-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 100px;
+    padding: 7px 14px;
+    border-radius: 8px;
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: 0.2px;
+    background: transparent;
+    box-shadow: none;
+    cursor: default;
+    transition: none;
+}
+
+.enrollment-page .status-badge.pendente {
+    color: #f5a623;
+}
+
+.enrollment-page .status-badge.aceite {
+    color: #28b779;
+}
+
+.enrollment-page .status-badge.neutro {
+    color: #6c757d;
+}
+
+.enrollment-page .status-badge:hover {
+    background: transparent;
+    box-shadow: none;
+    transform: none;
+}

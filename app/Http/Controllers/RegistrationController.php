@@ -11,6 +11,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 
 class RegistrationController extends Controller
 {
@@ -41,8 +42,8 @@ class RegistrationController extends Controller
     public function create(Request $request, ?Enrollment $enrollment = null)
     {
         if ($request->enrollment) {
-            $enrollment = Enrollment::where('id', $request->enrollment)
-                ->where('status', 'aceite')
+            $enrollment = Enrollment::whereKey($request->enrollment)
+                ->whereIn('status', Enrollment::PENDING_STATUSES)
                 ->firstOrFail();
         }
 
@@ -115,7 +116,7 @@ class RegistrationController extends Controller
             $rules['enrollment'] = [
                 'required',
                 'integer',
-                Rule::exists('enrollments', 'id')->where('status', 'aceite'),
+                Rule::exists('enrollments', 'id'),
             ];
 
             $rules['courseId'] = [
@@ -136,26 +137,6 @@ class RegistrationController extends Controller
         }
 
         $data = $request->validate($rules);
-
-        if ($hasEnrollment) {
-            $enrollment = Enrollment::where('id', $data['enrollment'])
-                ->where('status', 'aceite')
-                ->firstOrFail();
-
-            $enrollmentCourseIds = array_filter([
-                $enrollment->course_id,
-                $enrollment->courseId2,
-                $enrollment->courseId3,
-            ]);
-
-            $request->validate([
-                'courseId' => [
-                    'required',
-                    'integer',
-                    Rule::in($enrollmentCourseIds),
-                ],
-            ]);
-        }
 
         return DB::transaction(function () use (
             $request,
@@ -198,10 +179,15 @@ class RegistrationController extends Controller
             }
 
             if ($hasEnrollment) {
-                $enrollment = Enrollment::where('id', $data['enrollment'])
-                    ->where('status', 'aceite')
+                $enrollment = Enrollment::whereKey($data['enrollment'])
                     ->lockForUpdate()
                     ->firstOrFail();
+
+                if (! in_array($enrollment->status, Enrollment::PENDING_STATUSES, true)) {
+                    throw ValidationException::withMessages([
+                        'enrollment' => 'Esta candidatura já foi processada.',
+                    ]);
+                }
 
                 $enrollment->load(['course', 'course2', 'course3']);
 
@@ -211,11 +197,13 @@ class RegistrationController extends Controller
                     $enrollment->courseId3,
                 ]);
 
-                abort_unless(
-                    in_array($data['courseId'], $allowedCourses),
-                    422,
-                    'O curso selecionado não pertence à candidatura.'
-                );
+                $request->validate([
+                    'courseId' => [
+                        'required',
+                        'integer',
+                        Rule::in($allowedCourses),
+                    ],
+                ]);
 
                 $registrationData = [
                     'fullName' => $enrollment->fullName,
@@ -233,12 +221,12 @@ class RegistrationController extends Controller
                 Registration::create($registrationData);
 
                 $enrollment->update([
-                    'status' => 'matriculado',
+                    'status' => Enrollment::ACCEPTED_STATUS,
                 ]);
 
                 return redirect()
-                    ->route('registrations.index')
-                    ->with('success', 'Matrícula criada com sucesso.');
+                    ->route('enrollments.index')
+                    ->with('success', 'Estudante criado com sucesso. Candidatura aceite.');
             }
 
             Registration::create(array_merge(

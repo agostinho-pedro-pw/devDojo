@@ -7,6 +7,10 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Enrollment extends Model
 {
+    public const PENDING_STATUSES = ['pendente', 'pedente'];
+
+    public const ACCEPTED_STATUS = 'Aceite';
+
     use SoftDeletes; // usado para o backup dos dados na BD
 
     public function course()

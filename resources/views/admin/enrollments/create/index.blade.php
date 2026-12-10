@@ -129,10 +129,10 @@
 
                                     @foreach (array_keys(\App\Models\Registration::GENDERS) as $gender)
                                     <div class="form-check">
-                                        <input class="form-check-input" type="radio" id="{{ strtolower($gender) }}"
-                                            name="gender" value="{{ $gender }}">
-                                        <label class="form-check-label"
-                                            for="{{ strtolower($gender) }}">{{ $gender }}</label>
+                                        <input class="form-check-input" type="radio" id="{{ $gender }}" name="gender"
+                                            value="{{ $gender }}">
+                                        <label class="form-check-label" for="{{ $gender }}">{{ $gender
+                                            }}</label>
                                     </div>
                                     @endforeach
                                 </fieldset>
@@ -219,6 +219,11 @@
         <div class="modal-content bg-white">
             <div class="modal-header">
                 <h5 class="modal-title">Candidatura submetida</h5>
+
+                <a href="{{ route('enrollments.index') }}" class="ms-auto ml-auto text-dark text-decoration-none"
+                    style="font-size: 1.75rem; line-height: 1;" aria-label="Fechar" title="Fechar">
+                    &times;
+                </a>
             </div>
 
             <div class="modal-body">
@@ -244,10 +249,6 @@
             <div class="modal-footer">
                 <a href="{{ route('enrollments.downloadReceipt') }}" class="btn btn-primary">
                     Descarregar PDF
-                </a>
-
-                <a href="{{ route('enrollments.index') }}" class="btn btn-outline-secondary">
-                    Voltar à lista
                 </a>
             </div>
         </div>

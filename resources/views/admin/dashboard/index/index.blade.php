@@ -163,8 +163,8 @@
                                     <i class="bi bi-award" style="font-size: 24px; color: #0dcaf0;"></i>
                                 </div>
                             </div>
-                            <div class="stat-value text-info fw-bold mb-1" style="font-size: 2rem;">
-                                0</div><!-- Total de inscritos no sistema-->
+                            <div class="stat-value text-info fw-bold mb-1" style="font-size: 2rem;"> {{
+                                $totalSchoolClass}}</div><!-- Total de inscritos no sistema-->
                             <div class="stat-label text-muted mb-2">Total de Turmas</div>
                             <div class="stat-change text-success small fw-semibold">
                                 <!--<i class="bi bi-arrow-up" style="font-size: 12px;"></i> +0.3-->
@@ -239,41 +239,36 @@
                 <div class="dashboard-card">
                     <div class="dashboard-card-header d-flex justify-content-between align-items-center">
                         <h5 class="dashboard-card-title mb-0">Estudantes Recentes</h5>
-                        <a href="#" class="btn btn-outline-primary btn-sm">Ver Todos</a>
+                        <a href="{{ route('registrations.index') }}" class="btn btn-outline-primary btn-sm">Ver
+                            Todos</a>
                     </div>
                     <div class="dashboard-card-body">
                         <div class="list-group list-group-flush">
+                            @forelse ($recentRegistrations as $registration)
+                            @php
+                            $nameParts = preg_split('/\s+/', trim($registration->fullName ?? ''), -1,
+                            PREG_SPLIT_NO_EMPTY);
+                            $initials = collect($nameParts)
+                            ->take(2)
+                            ->map(fn ($part) => mb_substr($part, 0, 1))
+                            ->implode('');
+                            @endphp
                             <div class="list-group-item d-flex align-items-center px-0 py-3">
-                                <img src="https://ui-avatars.com/api/?name=John+Smith&background=0d6efd&color=fff"
-                                    alt="John Smith" class="rounded-circle me-3" width="40" height="40" loading="lazy">
-                                <div class="flex-grow-1">
-                                    <h6 class="mb-1">John Smith</h6>
-                                    <small class="text-muted">Ciências da Computação - 1.º Ano</small>
-                                    <div class="small text-muted">Matriculado há 2 horas</div>
+                                <div class="rounded-circle me-3 d-flex align-items-center justify-content-center bg-primary text-white flex-shrink-0"
+                                    style="width: 40px; height: 40px;">
+                                    <span class="small fw-semibold">{{ mb_strtoupper($initials ?: 'E') }}</span>
                                 </div>
-                                <span class="badge bg-success">Activo</span>
-                            </div>
-                            <div class="list-group-item d-flex align-items-center px-0 py-3">
-                                <img src="https://ui-avatars.com/api/?name=Emily+Davis&background=198754&color=fff"
-                                    alt="Emily Davis" class="rounded-circle me-3" width="40" height="40" loading="lazy">
                                 <div class="flex-grow-1">
-                                    <h6 class="mb-1">Emily Davis</h6>
-                                    <small class="text-muted">Biologia - 2.º Ano</small>
-                                    <div class="small text-muted">Matriculada há 1 dia</div>
+                                    <h6 class="mb-1">{{ $registration->fullName ?: '—' }}</h6>
+                                    <small class="text-muted">{{ $registration->course?->courseName ?? '—' }}</small>
+                                    <div class="small text-muted">
+                                        {{ $registration->created_at->locale('pt')->diffForHumans() }}
+                                    </div>
                                 </div>
-                                <span class="badge bg-success">Activo</span>
                             </div>
-                            <div class="list-group-item d-flex align-items-center px-0 py-3">
-                                <img src="https://ui-avatars.com/api/?name=Michael+Brown&background=dc3545&color=fff"
-                                    alt="Michael Brown" class="rounded-circle me-3" width="40" height="40"
-                                    loading="lazy">
-                                <div class="flex-grow-1">
-                                    <h6 class="mb-1">Michael Brown</h6>
-                                    <small class="text-muted">Matemática - 3.º Ano</small>
-                                    <div class="small text-muted">Matriculado há 3 dias</div>
-                                </div>
-                                <span class="badge bg-warning text-dark">Pendente</span>
-                            </div>
+                            @empty
+                            <div class="list-group-item px-0 py-3 text-muted">Ainda não há matrículas.</div>
+                            @endforelse
                         </div>
                     </div>
                 </div>
@@ -281,47 +276,24 @@
                 <!-- Cursos populares -->
                 <div class="dashboard-card">
                     <div class="dashboard-card-header d-flex justify-content-between align-items-center">
-                        <h5 class="dashboard-card-title mb-0">Cursos Populares</h5>
-                        <a href="#" class="btn btn-outline-primary btn-sm">Ver Todos</a>
+                        <h5 class="dashboard-card-title mb-0">Cursos</h5>
+                        <a href="{{ route('courses.index') }}" class="btn btn-outline-primary btn-sm">Ver Todos</a>
                     </div>
                     <div class="dashboard-card-body">
                         <div class="list-group list-group-flush">
+                            @forelse ($popularCourses as $course)
                             <div class="list-group-item d-flex align-items-center px-0 py-3">
                                 <div class="bg-primary bg-opacity-10 text-primary rounded-circle d-flex align-items-center justify-content-center me-3 flex-shrink-0"
                                     style="width: 40px; height: 40px;">
-                                    <i class="bi bi-code-slash" style="color: #0d6efd;"></i>
+                                    <i class="bi bi-book-half" style="color: #0d6efd;"></i>
                                 </div>
                                 <div class="flex-grow-1">
-                                    <h6 class="mb-1">Programação Avançada</h6>
-                                    <small class="text-muted">Prof.ª Sarah Johnson</small>
-                                    <div class="small text-muted">45 estudantes inscritos</div>
+                                    <h6 class="mb-1">{{ $course->courseName ?? '—' }}</h6>
                                 </div>
-                                <span class="badge bg-success">85% Ocupado</span>
                             </div>
-                            <div class="list-group-item d-flex align-items-center px-0 py-3">
-                                <div class="bg-success bg-opacity-10 text-success rounded-circle d-flex align-items-center justify-content-center me-3 flex-shrink-0"
-                                    style="width: 40px; height: 40px;">
-                                    <i class="bi bi-calculator" style="color: #198754;"></i>
-                                </div>
-                                <div class="flex-grow-1">
-                                    <h6 class="mb-1">Cálculo II</h6>
-                                    <small class="text-muted">Prof. Michael Chen</small>
-                                    <div class="small text-muted">38 estudantes inscritos</div>
-                                </div>
-                                <span class="badge bg-success">76% Ocupado</span>
-                            </div>
-                            <div class="list-group-item d-flex align-items-center px-0 py-3">
-                                <div class="bg-info bg-opacity-10 text-info rounded-circle d-flex align-items-center justify-content-center me-3 flex-shrink-0"
-                                    style="width: 40px; height: 40px;">
-                                    <i class="bi bi-microscope" style="color: #0dcaf0;"></i>
-                                </div>
-                                <div class="flex-grow-1">
-                                    <h6 class="mb-1">Laboratório de Biologia</h6>
-                                    <small class="text-muted">Prof.ª Lisa Thompson</small>
-                                    <div class="small text-muted">28 estudantes inscritos</div>
-                                </div>
-                                <span class="badge bg-warning text-dark">56% Ocupado</span>
-                            </div>
+                            @empty
+                            <div class="list-group-item px-0 py-3 text-muted">Ainda não há cursos.</div>
+                            @endforelse
                         </div>
                     </div>
                 </div>

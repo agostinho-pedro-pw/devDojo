@@ -6,49 +6,48 @@ use App\Models\Course;
 use App\Models\Enrollment;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Log;
 
 class EnrollmentController extends Controller
 {
-    /**
-     * Listar todas as inscrições.
-     */
+    // Listar inscrições com filtro por estado.
     public function index()
     {
-        $enrollments = Enrollment::with([
-            'course',
-            'course2',
-            'course3',
-        ])
-            ->where('status', 'pendente')
-            ->orderByDesc('id')
-            ->get();
+        $statusOptions = [
+            '' => 'Estado',
+            'pendente' => 'Pendentes',
+            'Aceite' => 'ACEITES',
+        ];
 
-        return view(
-            'admin.enrollments.list.index',
-            compact('enrollments')
-        );
+        $status = (string) request('status');
+
+        $enrollments = Enrollment::with(['course', 'course2', 'course3'])
+            ->when($status !== '', fn ($query) => $query->whereIn(
+                'status',
+                strtolower($status) === 'pendente'
+                    ? Enrollment::PENDING_STATUSES
+                    : [$status, strtolower($status)]
+            ))
+            ->orderByDesc('id')
+            ->paginate(7)
+            ->withQueryString();
+
+        return view('admin.enrollments.list.index', compact(
+            'enrollments',
+            'statusOptions',
+            'status'
+        ));
     }
 
-    /**
-     * Mostrar formulário de inscrição.
-     */
+    // Mostrar formulário de inscrição.
     public function create()
     {
         $courses = Course::orderBy('courseName')->get();
-
-        // Vem de session()->flash() no store(): dura só um pedido.
         $paymentData = session('paymentData');
 
-        return view(
-            'admin.enrollments.create.index',
-            compact('courses', 'paymentData')
-        );
+        return view('admin.enrollments.create.index', compact('courses', 'paymentData'));
     }
 
-    /**
-     * Registar nova inscrição.
-     */
+    // Registar nova inscrição e guardar documentos.
     public function store(Request $request)
     {
         $data = $request->only([
@@ -63,62 +62,45 @@ class EnrollmentController extends Controller
             'courseId3',
         ]);
 
-        // Guardar Bilhete de Identidade.
+        // Guardar documentos enviados.
         if ($request->hasFile('bi')) {
-            $data['idPath'] = $request->file('bi')
-                ->store('enrollments/bi', 'local');
+            $data['idPath'] = $request->file('bi')->store('enrollments/bi', 'local');
         }
 
-        // Guardar certificado.
         if ($request->hasFile('certificado')) {
-            $data['certificatePath'] = $request->file('certificado')
-                ->store('enrollments/certificados', 'local');
+            $data['certificatePath'] = $request->file('certificado')->store('enrollments/certificados', 'local');
         }
 
-        // Criar inscrição.
+        // Criar inscrição e gerar código.
         $enrollment = Enrollment::create($data);
 
-        // Gerar código da inscrição.
-        $year = now()->format('y');
         $enrollment->enrollmentCode = sprintf(
             '#%03d%s',
             random_int(0, 999),
-            $year
+            now()->format('y')
         );
 
-        $enrollment->load([
-            'course',
-            'course2',
-            'course3',
-        ]);
-
+        $enrollment->load(['course', 'course2', 'course3']);
         $enrollment->save();
 
         // Preparar dados do comprovativo.
         $paymentData = [
             'candidate' => $enrollment->fullName,
-
-            'courses' => collect([
-                $enrollment->course,
-                $enrollment->course2,
-                $enrollment->course3,
-            ])
-                ->filter()
-                ->values()
-                ->map(fn ($course, $index) => [
-                    'number' => $index + 1,
-                    'name' => $course->courseName,
-                    'reference' => '1'.collect(range(1, 19))
-                        ->map(fn () => random_int(0, 9))
-                        ->implode(''),
-                ])
-                ->all(),
+            'courses' => [],
         ];
 
-        // Dados para o modal (mostrados uma só vez).
-        session()->flash('paymentData', $paymentData);
+        foreach ([$enrollment->course, $enrollment->course2, $enrollment->course3] as $course) {
+            if ($course) {
+                $paymentData['courses'][] = [
+                    'number' => count($paymentData['courses']) + 1,
+                    'name' => $course->courseName,
+                    'reference' => '1'.random_int(1000000000000000000, 9999999999999999999),
+                ];
+            }
+        }
 
-        // Dados para o download do PDF (ficam até descarregar).
+        // Guardar dados para o modal e o download do PDF.
+        session()->flash('paymentData', $paymentData);
         session()->put('receiptData', $paymentData);
 
         return redirect()
@@ -126,90 +108,42 @@ class EnrollmentController extends Controller
             ->with('success', 'Inscrição criada com sucesso.');
     }
 
-    /**
-     * Descarregar comprovativo de inscrição em PDF.
-     */
+    // Gerar e descarregar comprovativo em PDF.
     public function downloadReceipt()
     {
         $paymentData = session('receiptData');
 
-        if (
-            empty($paymentData) ||
-            empty($paymentData['candidate']) ||
-            empty($paymentData['courses'])
-        ) {
+        if (empty($paymentData['candidate']) || empty($paymentData['courses'])) {
             return redirect()
                 ->route('enrollments.create')
-                ->with(
-                    'error',
-                    'Os dados do comprovativo já não estão disponíveis. Efetue novamente a inscrição.'
-                );
+                ->with('error', 'Dados do comprovativo indisponíveis. Efetue novamente a inscrição.');
         }
 
-        try {
-            $pdf = Pdf::loadView(
-                'admin.enrollments.paymentReceipt.index',
-                compact('paymentData')
-            );
+        $pdf = Pdf::loadView('admin.enrollments.paymentReceipt.index', compact('paymentData'))
+            ->setPaper('A4', 'portrait');
 
-            $pdf->setPaper('A4', 'portrait');
+        session()->forget('receiptData');
 
-            // Limpar os dados do comprovativo depois de gerar o PDF.
-            session()->forget('receiptData');
-
-            return $pdf->download(
-                'comprovativo-inscricao.pdf'
-            );
-        } catch (\Throwable $e) {
-
-            Log::error('Erro ao gerar comprovativo PDF', [
-                'mensagem' => $e->getMessage(),
-                'ficheiro' => $e->getFile(),
-                'linha' => $e->getLine(),
-            ]);
-
-            return redirect()
-                ->route('enrollments.create')
-                ->with(
-                    'error',
-                    'Ocorreu um erro ao gerar o PDF. Consulte o registo de erros.'
-                );
-        }
+        return $pdf->download('comprovativo-inscricao.pdf');
     }
 
-    /**
-     * Mostrar detalhes da inscrição.
-     */
+    // Mostrar detalhes da inscrição.
     public function show(Enrollment $enrollment)
     {
-        $enrollment->load([
-            'course',
-            'course2',
-            'course3',
-        ]);
+        $enrollment->load(['course', 'course2', 'course3']);
 
-        return view(
-            'admin.enrollments.show.index',
-            compact('enrollment')
-        );
+        return view('admin.enrollments.show.index', compact('enrollment'));
     }
 
-    /**
-     * Editar inscrição.
-     */
+    // Mostrar formulário de edição.
     public function edit(Enrollment $enrollment)
     {
         $courses = Course::orderBy('courseName')->get();
 
-        return view(
-            'admin.enrollments.edit.index',
-            compact('enrollment', 'courses')
-        );
+        return view('admin.enrollments.edit.index', compact('enrollment', 'courses'));
     }
 
-    /**
-     * Atualizar inscrição.
-     */
+    // Atualizar dados da inscrição.
     public function update(Request $request, Enrollment $enrollment)
     {
         $data = $request->only([
@@ -224,14 +158,13 @@ class EnrollmentController extends Controller
             'courseId3',
         ]);
 
+        // Atualizar documentos, caso sejam enviados novos ficheiros.
         if ($request->hasFile('bi')) {
-            $data['idPath'] = $request->file('bi')
-                ->store('enrollments/bi', 'local');
+            $data['idPath'] = $request->file('bi')->store('enrollments/bi', 'local');
         }
 
         if ($request->hasFile('certificado')) {
-            $data['certificatePath'] = $request->file('certificado')
-                ->store('enrollments/certificados', 'local');
+            $data['certificatePath'] = $request->file('certificado')->store('enrollments/certificados', 'local');
         }
 
         $enrollment->update($data);
@@ -241,25 +174,19 @@ class EnrollmentController extends Controller
             ->with('success', 'Candidatura atualizada com sucesso.');
     }
 
-    /**
-     * Aceitar candidatura.
-     */
+    // Encaminhar a candidatura para confirmação dos dados da matrícula.
     public function accept(Enrollment $enrollment)
     {
-        if ($enrollment->status !== 'aceite') {
-            $enrollment->update([
-                'status' => 'aceite',
-            ]);
-        }
+        abort_unless(
+            in_array($enrollment->status, Enrollment::PENDING_STATUSES, true),
+            404
+        );
 
         return redirect()
-            ->route('registrations.create', ['enrollment' => $enrollment->id])
-            ->with('success', 'Candidatura aceite com sucesso.');
+            ->route('registrations.create', ['enrollment' => $enrollment->id]);
     }
 
-    /**
-     * Eliminar inscrição.
-     */
+    // Eliminar inscrição.
     public function destroy(Enrollment $enrollment)
     {
         $enrollment->delete();

@@ -6,8 +6,6 @@
 
 @section('head')
 
-
-
 <link rel="icon" type="image/x-icon" href="{{ asset('favicon.ico') }}">
 <script type="module" crossorigin src="{{ asset('dashboard/assets/dist/assets/main-ZZRh_wak.js') }}"></script>
 <link rel="stylesheet" crossorigin href="{{ asset('dashboard/assets/dist/assets/main-BV-wpnXD.css') }}">
@@ -15,194 +13,8 @@
 
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-table@1.22.6/dist/bootstrap-table.min.css">
 
-<style>
-    /* Espaçamento da página */
-    .enrollment-page .dashboard-content {
-        padding: 24px;
-    }
+<link rel="stylesheet" href="{{ asset('dashboard/assets/css/enrollment.css') }}">
 
-    @media (max-width: 575.98px) {
-        .enrollment-page .dashboard-content {
-            padding: 16px;
-        }
-    }
-
-    /* Hover das linhas da tabela */
-    .enrollment-page .table-hover tbody tr {
-        transition: background-color .15s ease;
-    }
-
-    .enrollment-page .table-hover tbody tr:hover {
-        background-color: rgba(13, 110, 253, 0.05);
-    }
-
-    /* Botões de ação (detalhes, aceitar, eliminar) */
-    .enrollment-page .btn-action {
-        width: 34px;
-        height: 34px;
-        padding: 0;
-        margin: 0 .125rem;
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        border: 0;
-        border-radius: 8px;
-        text-decoration: none;
-        cursor: pointer;
-        transition: background-color .15s ease, color .15s ease;
-    }
-
-    /* Detalhes: azul */
-    .enrollment-page .btn-view {
-        background-color: rgba(13, 110, 253, 0.1);
-        color: #0d6efd;
-    }
-
-    .enrollment-page .btn-view:hover {
-        background-color: #0d6efd;
-        color: #fff;
-    }
-
-    /* Aceitar: verde */
-    .enrollment-page .btn-accept {
-        background-color: rgba(25, 135, 84, 0.1);
-        color: #198754;
-    }
-
-    .enrollment-page .btn-accept:hover {
-        background-color: #198754;
-        color: #fff;
-    }
-
-    /* Eliminar: vermelho */
-    .enrollment-page .btn-delete {
-        background-color: rgba(220, 53, 69, 0.1);
-        color: #dc3545;
-    }
-
-    .enrollment-page .btn-delete:hover {
-        background-color: #dc3545;
-        color: #fff;
-    }
-
-    /* Datatable: espaçamento da barra de ferramentas e da paginação dentro do cartão */
-    .enrollment-page .fixed-table-toolbar {
-        padding: 0 1.5rem;
-    }
-
-    /* Mantém pesquisa, filtro e impressão alinhados no cabeçalho. */
-    .enrollment-page .enrollment-list-controls {
-        display: flex;
-        align-items: center;
-        justify-content: flex-end;
-        flex-wrap: wrap;
-        gap: .5rem;
-    }
-
-    .enrollment-page .enrollment-search {
-        width: 280px;
-        max-width: 100%;
-    }
-
-    .enrollment-page .enrollment-course-filter {
-        width: 220px;
-        max-width: 100%;
-    }
-
-    @media (max-width: 767.98px) {
-        .enrollment-page .enrollment-list-controls {
-            width: 100%;
-            justify-content: stretch;
-        }
-
-        .enrollment-page .enrollment-search,
-        .enrollment-page .enrollment-course-filter {
-            width: 100%;
-        }
-    }
-
-    .enrollment-page .fixed-table-pagination {
-        padding: 0 1.5rem 1rem;
-    }
-
-    .enrollment-page .fixed-table-pagination .pagination-info {
-        display: none;
-    }
-
-    .enrollment-page .print-only {
-        display: none;
-    }
-
-    @media print {
-
-        .sidebar,
-        .sidebar-overlay,
-        .search-backdrop,
-        .top-navbar,
-        .dashboard-footer,
-        .alert,
-        .no-print,
-        .fixed-table-toolbar,
-        .fixed-table-pagination,
-        #enrollmentsTable th:last-child,
-        #enrollmentsTable td:last-child {
-            display: none !important;
-        }
-
-        body {
-            background: #fff;
-        }
-
-        .main-wrapper {
-            margin-left: 0 !important;
-        }
-
-        .enrollment-page .dashboard-content {
-            padding: 0;
-        }
-
-        .dashboard-card {
-            border: 0;
-            box-shadow: none;
-        }
-
-        .enrollment-page .print-only {
-            display: block !important;
-            margin: 0 0 1rem;
-        }
-
-        .enrollment-page .dashboard-card-header .badge {
-            display: none !important;
-        }
-
-        html,
-        body,
-        .main-wrapper,
-        .enrollment-page,
-        .enrollment-page .dashboard-content,
-        .enrollment-page .dashboard-card,
-        .enrollment-page .dashboard-card-body,
-        .enrollment-page .table-responsive,
-        .enrollment-page .fixed-table-container,
-        .enrollment-page .fixed-table-body {
-            overflow: visible !important;
-            height: auto !important;
-            max-height: none !important;
-        }
-
-        ::-webkit-scrollbar {
-            display: none !important;
-        }
-
-        * {
-            scrollbar-width: none !important;
-        }
-
-        #enrollmentsTable tr {
-            break-inside: avoid;
-        }
-    }
-</style>
 @endsection
 
 @section('content')
@@ -244,12 +56,6 @@
                     $enrollments = $enrollments ?? collect();
                     @endphp
 
-                    <div class="d-flex justify-content-end mb-3 no-print">
-                        <a href="{{ route('enrollments.create') }}" class="btn btn-primary">
-                            <i class="bi bi-plus me-1" aria-hidden="true"></i>Nova Candidatura
-                        </a>
-                    </div>
-
                     <div class="dashboard-card">
                         {{-- Cabeçalho do cartão: título, total, pesquisa, imprimir e nova candidatura --}}
                         <div class="dashboard-card-header py-4 px-4">
@@ -259,7 +65,7 @@
                                     <h5 class="mb-0">Candidaturas submetidas</h5>
 
                                     <span class="badge bg-primary-subtle text-primary">
-                                        {{ $enrollments->count() }}
+                                        {{ $enrollments->isEmpty() ? 0 : $enrollments->total() }}
                                     </span>
                                 </div>
 
@@ -280,10 +86,23 @@
                                         <option value="{{ $courseName }}">{{ $courseName }}</option>
                                         @endforeach
                                     </select>
+                                    <form method="GET" action="{{ url()->current() }}">
+                                        <select name="status" class="form-select" aria-label="Filtrar por estado"
+                                            onchange="this.form.submit()">
+                                            @foreach ($statusOptions as $value => $label)
+                                            <option value="{{ $value }}" @selected($status===$value)>
+                                                {{ $label }}
+                                            </option>
+                                            @endforeach
+                                        </select>
+                                    </form>
                                     <button type="button" id="printEnrollments" class="btn btn-outline-primary"
                                         @disabled($enrollments->isEmpty())>
                                         <i class="bi bi-printer me-1" aria-hidden="true"></i>Imprimir
                                     </button>
+                                    <a href="{{ route('enrollments.create') }}" class="btn btn-primary">
+                                        <i class="bi bi-plus me-1" aria-hidden="true"></i>Nova Candidatura
+                                    </a>
                                 </div>
                             </div>
                         </div>
@@ -297,7 +116,7 @@
                             <div class="px-4 py-5 text-center">
                                 <div class="text-muted">
                                     <i class="bi bi-inbox fs-2 d-block mb-2" aria-hidden="true"></i>
-                                    <p class="fw-semibold mb-1">Ainda não existem candidaturas.</p>
+                                    <p class="fw-semibold mb-1">Não existem candidaturas neste estado.</p>
                                     <p class="small mb-0">
                                         As candidaturas submetidas aparecerão aqui.
                                     </p>
@@ -307,8 +126,7 @@
                             {{-- Datatable de candidaturas (pesquisa e paginação) --}}
                             <table id="enrollmentsTable" class="table table-custom table-hover align-middle mb-0"
                                 data-toggle="table" data-theme="bootstrap5" data-locale="pt-PT"
-                                data-classes="table table-custom table-hover align-middle mb-0" data-pagination="true"
-                                data-page-size="10" data-page-list="[10, 25, 50]" data-search="true"
+                                data-classes="table table-custom table-hover align-middle mb-0" data-search="true"
                                 data-search-selector="#enrollmentSearch">
                                 {{-- Títulos das colunas --}}
                                 <thead>
@@ -367,49 +185,100 @@
                                         </td>
                                         {{-- Estado da candidatura --}}
                                         <td class="text-nowrap py-2">
-                                            {{ $enrollment->status === 'pendente' ? 'Pendente' : $enrollment->status }}
+                                            @php
+                                            $statusBadgeClass = match (strtolower((string) $enrollment->status)) {
+                                            'pendente', 'pedente' => 'pendente',
+                                            'aceite' => 'aceite',
+                                            default => 'neutro',
+                                            };
+                                            $statusLabel = match (strtolower((string) $enrollment->status)) {
+                                            'pendente', 'pedente' => 'Pendente',
+                                            'aceite' => 'ACEITE',
+                                            default => $enrollment->status,
+                                            };
+                                            @endphp
+                                            <span class="status-badge {{ $statusBadgeClass }}">
+                                                {{ $statusLabel }}
+                                            </span>
                                         </td>
 
                                         {{-- Curso (coluna oculta usada pelo filtro) --}}
                                         <td>{{ $enrollment->course->courseName ?? '' }}</td>
 
-                                        {{-- Ações: Detalhes, Aceitar e Eliminar --}}
+                                        {{-- Ações: menu suspenso --}}
                                         <td class="text-center text-nowrap py-2">
-                                            {{-- Ver detalhes da candidatura --}}
-                                            <a class="btn-action btn-view"
-                                                href="{{ route('enrollments.show', $enrollment) }}" title="Detalhes"
-                                                aria-label="Detalhes">
-                                                <i aria-hidden="true" class="bi bi-eye"></i>
-                                            </a>
-
-                                            {{-- Aceitar candidatura (POST protegido com CSRF) --}}
-                                            @if (in_array($enrollment->status, ['pendente', 'pedente', 'aceite'], true))
-                                                <form class="d-inline"
-                                                    action="{{ route('enrollments.accept', $enrollment) }}" method="POST">
-                                                    @csrf
-                                                    <button type="submit" class="btn-action btn-accept" title="Aceitar"
-                                                        aria-label="Aceitar">
-                                                        <i aria-hidden="true" class="bi bi-check-circle"></i>
-                                                    </button>
-                                                </form>
-                                            @endif
-
-                                            {{-- Eliminar candidatura (DELETE com confirmação) --}}
-                                            <form class="d-inline"
-                                                action="{{ route('enrollments.destroy', $enrollment) }}" method="POST"
-                                                onsubmit="return confirm('Tem a certeza de que pretende eliminar esta candidatura?');">
-                                                @csrf
-                                                @method('DELETE')
-                                                <button type="submit" class="btn-action btn-delete" title="Eliminar"
-                                                    aria-label="Eliminar">
-                                                    <i aria-hidden="true" class="bi bi-trash"></i>
+                                            <div class="dropdown">
+                                                <button type="button" class="btn btn-sm btn-light"
+                                                    data-bs-toggle="dropdown"
+                                                    data-bs-popper-config='{"strategy":"fixed"}' aria-expanded="false"
+                                                    aria-label="Ações">
+                                                    <i class="bi bi-three-dots-vertical" aria-hidden="true"></i>
                                                 </button>
-                                            </form>
+
+                                                <ul class="dropdown-menu dropdown-menu-end">
+                                                    <li>
+                                                        <a class="dropdown-item item-view"
+                                                            href="{{ route('enrollments.show', $enrollment) }}">
+                                                            <i class="bi bi-eye me-2"></i> Ver
+                                                        </a>
+                                                    </li>
+                                                    <li>
+                                                        <a class="dropdown-item item-edit"
+                                                            href="{{ Route::has('enrollments.edit') ? route('enrollments.edit', $enrollment) : '#' }}">
+                                                            <i class="bi bi-pencil me-2"></i> Editar
+                                                        </a>
+                                                    </li>
+                                                    @if (in_array($enrollment->status,
+                                                    \App\Models\Enrollment::PENDING_STATUSES, true))
+                                                    <li>
+                                                        <form action="{{ route('enrollments.accept', $enrollment) }}"
+                                                            method="POST">
+                                                            @csrf
+                                                            <button type="submit"
+                                                                class="dropdown-item item-accept text-success">
+                                                                <i class="bi bi-check-circle me-2"
+                                                                    aria-hidden="true"></i>
+                                                                Aceitar
+                                                            </button>
+                                                        </form>
+                                                    </li>
+                                                    @endif
+                                                    <li>
+                                                        <hr class="dropdown-divider">
+                                                    </li>
+                                                    <li>
+                                                        <form action="{{ route('enrollments.destroy', $enrollment) }}"
+                                                            method="POST"
+                                                            onsubmit="return confirm('Tem a certeza de que pretende eliminar esta candidatura?');">
+                                                            @csrf
+                                                            @method('DELETE')
+                                                            <button type="submit"
+                                                                class="dropdown-item item-delete text-danger">
+                                                                <i class="bi bi-trash me-2"></i> Eliminar
+                                                            </button>
+                                                        </form>
+                                                    </li>
+                                                </ul>
+                                            </div>
                                         </td>
                                     </tr>
                                     @endforeach
                                 </tbody>
                             </table>
+
+                            {{-- Paginação (só aparece com mais de 7 candidaturas) --}}
+                            @if ($enrollments->hasPages())
+                            <div class="px-4 py-3 no-print">
+                                <ul class="pagination justify-content-end mb-0">
+                                    <li class="page-item {{ $enrollments->onFirstPage() ? 'disabled' : '' }}">
+                                        <a class="page-link" href="{{ $enrollments->previousPageUrl() }}">Anterior</a>
+                                    </li>
+                                    <li class="page-item {{ $enrollments->hasMorePages() ? '' : 'disabled' }}">
+                                        <a class="page-link" href="{{ $enrollments->nextPageUrl() }}">Seguinte</a>
+                                    </li>
+                                </ul>
+                            </div>
+                            @endif
                             @endif
                         </div>
                     </div>
@@ -454,12 +323,7 @@
 
     if (printButton) {
 
-        // Antes de imprimir mostra todas as linhas filtradas (sem paginação); depois volta ao normal
-        window.addEventListener('beforeprint', function () {
-            updatePrintSummary();
-            table.bootstrapTable('togglePagination');
-        });
-        window.addEventListener('afterprint', function () { table.bootstrapTable('togglePagination'); });
+        window.addEventListener('beforeprint', updatePrintSummary);
 
         printButton.addEventListener('click', function () { window.print(); });
     }
