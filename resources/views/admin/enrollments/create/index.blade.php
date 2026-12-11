@@ -14,20 +14,41 @@
         padding: 24px;
     }
 
-    #registerForm .form-label,
-    #registerForm legend.form-label {
+    /* Título de cada secção do formulário */
+    #registerForm .section-title {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 16px;
+        padding-bottom: 10px;
+        border-bottom: 1px solid rgba(128, 128, 128, 0.2);
         font-size: 1.05rem;
-        font-weight: 400;
+        font-weight: 600;
+    }
+
+    #registerForm .section-title i {
+        color: #0d6efd;
+    }
+
+    /* Campos */
+    #registerForm .form-label {
+        font-size: 0.95rem;
+        font-weight: 500;
     }
 
     #registerForm .form-control,
     #registerForm .form-select {
         min-height: 44px;
+        border-radius: 8px;
     }
 
     @media (max-width: 575.98px) {
         .dashboard-content {
             padding: 16px;
+        }
+
+        #registerForm .btn {
+            width: 100%;
         }
     }
 </style>
@@ -55,12 +76,14 @@
                 </p>
             </div>
 
+            {{-- Mensagem de sucesso --}}
             @if (session('success'))
             <div class="alert alert-success" role="status">
                 {{ session('success') }}
             </div>
             @endif
 
+            {{-- Erros de validação --}}
             @if ($errors->any())
             <div class="alert alert-danger" role="alert">
                 <ul class="mb-0">
@@ -73,16 +96,18 @@
 
             <div class="dashboard-card">
                 <div class="dashboard-card-body p-4">
-                    <h2 class="h5 mb-4">
-                        <i class="bi bi-person-circle me-2" aria-hidden="true"></i>
-                        Informações do candidato
-                    </h2>
-
+                    {{-- enctype é obrigatório para enviar ficheiros --}}
                     <form id="registerForm" method="POST" action="{{ route('enrollments.store') }}"
                         enctype="multipart/form-data">
                         @csrf
 
-                        <div class="row gx-4 gy-4">
+                        {{-- Secção 1: dados pessoais (old() mantém o valor se houver erro) --}}
+                        <h2 class="section-title">
+                            <i class="bi bi-person-circle" aria-hidden="true"></i>
+                            Dados pessoais
+                        </h2>
+
+                        <div class="row g-3 mb-4">
                             <div class="col-md-6">
                                 <label for="fullName" class="form-label">Nome completo</label>
                                 <input type="text" id="fullName" name="fullName" class="form-control"
@@ -90,120 +115,122 @@
                             </div>
 
                             <div class="col-md-6">
-                                <label for="dateOfBirth" class="form-label">
-                                    Data de nascimento
-                                </label>
+                                <label for="dateOfBirth" class="form-label">Data de nascimento</label>
                                 <input type="date" id="dateOfBirth" name="dateOfBirth" class="form-control"
                                     value="{{ old('dateOfBirth') }}">
                             </div>
 
                             <div class="col-md-6">
-                                <label for="phone" class="form-label">
-                                    Número de telefone
-                                </label>
-                                <input type="number" id="phone" name="phone" class="form-control"
-                                    value="{{ old('phone') }}" placeholder="Digite o número de telefone"
-                                    inputmode="numeric">
-                            </div>
-
-                            <div class="col-md-6">
-                                <label for="idCard" class="form-label">
-                                    Número do Bilhete de Identidade
-                                </label>
+                                <label for="idCard" class="form-label">Número do Bilhete de Identidade</label>
                                 <input type="text" id="idCard" name="idCard" class="form-control"
                                     value="{{ old('idCard') }}" placeholder="Digite o número do Bilhete de Identidade"
                                     maxlength="30" autocomplete="off">
                             </div>
 
                             <div class="col-md-6">
-                                <label for="email" class="form-label">
-                                    Endereço de email
-                                </label>
-                                <input type="email" id="email" name="email" class="form-control"
-                                    value="{{ old('email') }}" placeholder="exemplo@sgschool.com">
-                            </div>
-
-                            <div class="col-md-6">
-                                <fieldset class="mb-2 border-0 p-0">
+                                <fieldset>
                                     <legend class="form-label">Género</legend>
 
+                                    {{-- Os géneros vêm do model Registration --}}
                                     @foreach (array_keys(\App\Models\Registration::GENDERS) as $gender)
-                                    <div class="form-check">
+                                    <div class="form-check form-check-inline mt-2">
                                         <input class="form-check-input" type="radio" id="{{ $gender }}" name="gender"
-                                            value="{{ $gender }}">
-                                        <label class="form-check-label" for="{{ $gender }}">{{ $gender
-                                            }}</label>
+                                            value="{{ $gender }}" @checked(old('gender')==$gender)>
+                                        <label class="form-check-label" for="{{ $gender }}">{{ $gender }}</label>
                                     </div>
                                     @endforeach
                                 </fieldset>
                             </div>
 
                             <div class="col-md-6">
-                                <label for="course_id" class="form-label">Primeiro curso</label>
+                                <label for="phone" class="form-label">Número de telefone</label>
+                                <input type="tel" id="phone" name="phone" class="form-control"
+                                    value="{{ old('phone') }}" placeholder="Digite o número de telefone"
+                                    inputmode="numeric">
+                            </div>
 
+                            <div class="col-md-6">
+                                <label for="email" class="form-label">Endereço de email</label>
+                                <input type="email" id="email" name="email" class="form-control"
+                                    value="{{ old('email') }}" placeholder="exemplo@sgschool.com">
+                            </div>
+                        </div>
+
+                        {{-- Secção 2: cursos (o candidato pode escolher até 3) --}}
+                        <h2 class="section-title">
+                            <i class="bi bi-mortarboard" aria-hidden="true"></i>
+                            Cursos pretendidos
+                        </h2>
+
+                        <div class="row g-3 mb-4">
+                            <div class="col-md-4">
+                                <label for="course_id" class="form-label">Primeiro curso</label>
                                 <select id="course_id" name="course_id" class="form-select">
                                     <option value="">Selecione o curso</option>
 
                                     @foreach ($courses as $course)
-                                    <option value="{{ $course->id }}">
+                                    <option value="{{ $course->id }}" @selected(old('course_id')==$course->id)>
                                         {{ $course->courseCode }} - {{ $course->courseName }}
                                     </option>
                                     @endforeach
                                 </select>
                             </div>
 
-                            <div class="col-md-6">
+                            <div class="col-md-4">
                                 <label for="courseId2" class="form-label">Segundo curso (opcional)</label>
-
                                 <select id="courseId2" name="courseId2" class="form-select">
                                     <option value="">Selecione um segundo curso</option>
 
                                     @foreach ($courses as $course)
-                                    <option value="{{ $course->id }}">
+                                    <option value="{{ $course->id }}" @selected(old('courseId2')==$course->id)>
                                         {{ $course->courseCode }} - {{ $course->courseName }}
                                     </option>
                                     @endforeach
                                 </select>
                             </div>
 
-                            <div class="col-md-6">
+                            <div class="col-md-4">
                                 <label for="courseId3" class="form-label">Terceiro curso (opcional)</label>
-
                                 <select id="courseId3" name="courseId3" class="form-select">
                                     <option value="">Selecione um terceiro curso</option>
 
                                     @foreach ($courses as $course)
-                                    <option value="{{ $course->id }}">
+                                    <option value="{{ $course->id }}" @selected(old('courseId3')==$course->id)>
                                         {{ $course->courseCode }} - {{ $course->courseName }}
                                     </option>
                                     @endforeach
                                 </select>
                             </div>
+                        </div>
 
+                        {{-- Secção 3: documentos do candidato --}}
+                        <h2 class="section-title">
+                            <i class="bi bi-file-earmark-arrow-up" aria-hidden="true"></i>
+                            Documentos
+                        </h2>
+
+                        <div class="row g-3">
                             <div class="col-md-6">
-                                <label for="bi" class="form-label">
-                                    Bilhete de Identidade
-                                </label>
+                                <label for="bi" class="form-label">Bilhete de Identidade</label>
                                 <input class="form-control" type="file" id="bi" name="bi" accept=".pdf,.png,.jpg,.jpeg">
                                 <div class="form-text">Ficheiro até 2 MB.</div>
                             </div>
 
                             <div class="col-md-6">
-                                <label for="certificado" class="form-label">
-                                    Certificado de habilitação
-                                </label>
+                                <label for="certificado" class="form-label">Certificado de habilitação</label>
                                 <input class="form-control" type="file" id="certificado" name="certificado"
                                     accept=".pdf,.png,.jpg,.jpeg">
                                 <div class="form-text">Ficheiro até 2 MB.</div>
                             </div>
-                            <div class="col-md-6 d-flex align-items-center justify-content-center">
-                                <button type="submit" class="btn btn-primary px-4 py-2">
-                                    <i class="bi bi-check-circle me-2" aria-hidden="true"></i>
-                                    Submeter a inscrição
-                                </button>
-                            </div>
                         </div>
 
+                        {{-- Botão de envio --}}
+                        <div class="d-flex justify-content-end mt-4">
+                            <button type="submit" class="btn btn-primary px-4 py-2">
+                                <i class="bi bi-check-circle me-2" aria-hidden="true"></i>
+                                Submeter a inscrição
+                            </button>
+                        </div>
                     </form>
                 </div>
             </div>
@@ -212,6 +239,8 @@
 
     @include('layouts.footer')
 </div>
+
+{{-- Janela com as referências de pagamento: só aparece depois de submeter --}}
 @if (!empty($paymentData))
 <div class="modal fade show d-block" id="paymentModal" tabindex="-1" role="dialog" aria-modal="true" aria-hidden="false"
     style="background-color: rgba(0, 0, 0, .5);">
@@ -220,6 +249,7 @@
             <div class="modal-header">
                 <h5 class="modal-title">Candidatura submetida</h5>
 
+                {{-- Fechar volta para a lista de inscrições --}}
                 <a href="{{ route('enrollments.index') }}" class="ms-auto ml-auto text-dark text-decoration-none"
                     style="font-size: 1.75rem; line-height: 1;" aria-label="Fechar" title="Fechar">
                     &times;
@@ -234,6 +264,7 @@
 
                 <p>Referências provisórias:</p>
 
+                {{-- Uma referência RUPE por cada curso escolhido --}}
                 @foreach ($paymentData['courses'] as $course)
                 <div class="border rounded p-3 mb-2">
                     <strong>{{ $course['name'] }}</strong><br>

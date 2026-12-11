@@ -13,7 +13,103 @@
 
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-table@1.22.6/dist/bootstrap-table.min.css">
 
-<link rel="stylesheet" href="{{ asset('dashboard/assets/css/enrollment.css')}}">
+<style>
+    .registration-page .dashboard-content {
+        padding: 24px;
+    }
+
+    /* Filtros numa linha própria, por baixo do título */
+    .registration-page .registration-list-controls {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 12px;
+        width: 100%;
+        padding-top: 16px;
+        border-top: 1px solid rgba(128, 128, 128, 0.2);
+    }
+
+    .registration-page .registration-search {
+        flex: 1 1 260px;
+        width: auto;
+    }
+
+    .registration-page .registration-course-filter {
+        flex: 0 0 200px;
+        width: 200px;
+    }
+
+    .registration-page .registration-list-controls .form-control,
+    .registration-page .registration-list-controls .form-select,
+    .registration-page .registration-list-controls .input-group-text,
+    .registration-page .registration-list-controls .btn {
+        height: 40px;
+        font-size: 14px;
+        border-radius: 8px;
+    }
+
+    /* Une o ícone ao campo de pesquisa */
+    .registration-page .registration-search .input-group-text {
+        border-radius: 8px 0 0 8px;
+    }
+
+    .registration-page .registration-search .form-control {
+        border-radius: 0 8px 8px 0;
+    }
+
+    /* Espaço nas laterais da tabela e da paginação */
+    .registration-page #registrationTable th:first-child,
+    .registration-page #registrationTable td:first-child {
+        padding-left: 24px;
+    }
+
+    .registration-page .fixed-table-pagination {
+        padding: 0 24px 16px;
+    }
+
+    @media (max-width: 767.98px) {
+        .registration-page .dashboard-content {
+            padding: 16px;
+        }
+
+        .registration-page .registration-search,
+        .registration-page .registration-course-filter,
+        .registration-page .registration-list-controls .btn {
+            flex: 1 1 100%;
+            width: 100%;
+        }
+    }
+
+    /* Impressão */
+    @media print {
+
+        .sidebar,
+        .sidebar-overlay,
+        .search-backdrop,
+        .top-navbar,
+        .dashboard-footer,
+        .alert,
+        .no-print,
+        .fixed-table-pagination,
+        #registrationTable th:last-child,
+        #registrationTable td:last-child {
+            display: none !important;
+        }
+
+        .main-wrapper {
+            margin-left: 0 !important;
+        }
+
+        .registration-page .dashboard-content {
+            padding: 0;
+        }
+
+        .registration-page .dashboard-card {
+            border: 0;
+            box-shadow: none;
+        }
+    }
+</style>
 @endsection
 
 @section('content')

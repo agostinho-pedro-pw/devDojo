@@ -94,7 +94,7 @@
                                     Número do Bilhete de Identidade
                                 </label>
                                 <input type="text" id="enrollmentCard" name="enrollmentCard" class="form-control"
-                                    value="{{ old('enrollmentCard', $enrollment->enrollmentCard ?? '') }}">
+                                    value="{{ old('enrollmentCard', $enrollment->idCard ?? '') }}">
                             </div>
 
                             <div class="col-md-6">

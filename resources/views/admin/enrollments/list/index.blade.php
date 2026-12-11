@@ -13,7 +13,191 @@
 
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-table@1.22.6/dist/bootstrap-table.min.css">
 
-<link rel="stylesheet" href="{{ asset('dashboard/assets/css/enrollment.css') }}">
+<style>
+    .enrollment-page .dashboard-content {
+        padding: 24px;
+    }
+
+    /* Filtros numa linha própria, por baixo do título */
+    .enrollment-page .enrollment-list-controls {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 12px;
+        width: 100%;
+        padding-top: 16px;
+        border-top: 1px solid rgba(128, 128, 128, 0.2);
+    }
+
+    .enrollment-page .enrollment-search {
+        flex: 1 1 260px;
+        width: auto;
+    }
+
+    .enrollment-page .enrollment-course-filter,
+    .enrollment-page .enrollment-list-controls form {
+        flex: 0 0 200px;
+        width: 200px;
+        margin: 0;
+    }
+
+    .enrollment-page .enrollment-list-controls .form-control,
+    .enrollment-page .enrollment-list-controls .form-select,
+    .enrollment-page .enrollment-list-controls .input-group-text,
+    .enrollment-page .enrollment-list-controls .btn {
+        height: 40px;
+        font-size: 14px;
+        border-radius: 8px;
+    }
+
+    /* Une o ícone ao campo de pesquisa */
+    .enrollment-page .enrollment-search .input-group-text {
+        border-radius: 8px 0 0 8px;
+    }
+
+    .enrollment-page .enrollment-search .form-control {
+        border-radius: 0 8px 8px 0;
+    }
+
+    /* Espaço nas laterais da tabela */
+    .enrollment-page #enrollmentsTable th:first-child,
+    .enrollment-page #enrollmentsTable td:first-child {
+        padding-left: 24px;
+    }
+
+    /* Estado */
+    .enrollment-page .status-badge {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 68px;
+        padding: 2px 8px;
+        border-radius: 5px;
+        font-size: 12px;
+        font-weight: 600;
+    }
+
+    .enrollment-page .status-badge.pendente {
+        background: #f5a623;
+        color: #fff;
+    }
+
+    .enrollment-page .status-badge.aceite {
+        background: #28b779;
+        color: #fff;
+    }
+
+    .enrollment-page .status-badge.neutro {
+        color: #6c757d;
+    }
+
+    /* Menu de ações */
+    .enrollment-page .dropdown-menu {
+        padding: 0;
+        overflow: hidden;
+        border-radius: 8px;
+    }
+
+    .enrollment-page .dropdown-menu .dropdown-item {
+        display: flex;
+        align-items: center;
+        width: 100%;
+        margin: 0;
+        padding: 0.6rem 1rem;
+        border-radius: 0;
+    }
+
+    .enrollment-page .dropdown-menu .dropdown-item i {
+        color: inherit;
+    }
+
+    .enrollment-page .dropdown-menu .dropdown-divider {
+        margin: 0;
+    }
+
+    .enrollment-page .dropdown-menu .item-view:hover {
+        background-color: rgba(13, 110, 253, 0.1);
+        color: #0d6efd !important;
+    }
+
+    .enrollment-page .dropdown-menu .item-edit:hover {
+        background-color: rgba(253, 126, 20, 0.1);
+        color: #d9650a !important;
+    }
+
+    .enrollment-page .dropdown-menu .item-accept:hover {
+        background-color: rgba(25, 135, 84, 0.1);
+        color: #198754 !important;
+    }
+
+    .enrollment-page .dropdown-menu .item-delete:hover {
+        background-color: rgba(220, 53, 69, 0.1);
+        color: #dc3545 !important;
+    }
+
+    .enrollment-page .print-only {
+        display: none;
+    }
+
+    @media (max-width: 767.98px) {
+        .enrollment-page .dashboard-content {
+            padding: 16px;
+        }
+
+        .enrollment-page .enrollment-search,
+        .enrollment-page .enrollment-course-filter,
+        .enrollment-page .enrollment-list-controls form,
+        .enrollment-page .enrollment-list-controls .btn {
+            flex: 1 1 100%;
+            width: 100%;
+        }
+    }
+
+    /* Impressão */
+    @media print {
+
+        .sidebar,
+        .sidebar-overlay,
+        .search-backdrop,
+        .top-navbar,
+        .dashboard-footer,
+        .alert,
+        .no-print,
+        #enrollmentsTable th:last-child,
+        #enrollmentsTable td:last-child {
+            display: none !important;
+        }
+
+        .main-wrapper {
+            margin-left: 0 !important;
+        }
+
+        .enrollment-page .dashboard-content {
+            padding: 0;
+        }
+
+        .enrollment-page .dashboard-card {
+            border: 0;
+            box-shadow: none;
+        }
+
+        .enrollment-page .print-only {
+            display: block;
+        }
+
+        .enrollment-page .fixed-table-container,
+        .enrollment-page .fixed-table-body {
+            overflow: visible !important;
+            height: auto !important;
+        }
+
+        /* Mantém as cores do estado no papel */
+        .enrollment-page .status-badge {
+            -webkit-print-color-adjust: exact;
+            print-color-adjust: exact;
+        }
+    }
+</style>
 
 @endsection
 
@@ -192,8 +376,8 @@
                                             default => 'neutro',
                                             };
                                             $statusLabel = match (strtolower((string) $enrollment->status)) {
-                                            'pendente', 'pedente' => 'Pendente',
-                                            'aceite' => 'ACEITE',
+                                            'pendente', 'pedente' => 'pendente',
+                                            'aceite' => 'aceite',
                                             default => $enrollment->status,
                                             };
                                             @endphp

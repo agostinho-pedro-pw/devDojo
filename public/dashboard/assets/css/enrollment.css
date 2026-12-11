@@ -375,12 +375,13 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    min-width: 100px;
-    padding: 7px 14px;
-    border-radius: 8px;
-    font-size: 15px;
+    min-width: 68px;
+    padding: 2px 8px;
+    border-radius: 5px;
+    font-size: 12px;
     font-weight: 600;
     letter-spacing: 0.2px;
+    text-transform: lowercase !important;
     background: transparent;
     box-shadow: none;
     cursor: default;
@@ -388,11 +389,13 @@
 }
 
 .enrollment-page .status-badge.pendente {
-    color: #f5a623;
+    background: #f5a623;
+    color: #fff;
 }
 
 .enrollment-page .status-badge.aceite {
-    color: #28b779;
+    background: #28b779;
+    color: #fff;
 }
 
 .enrollment-page .status-badge.neutro {
@@ -400,7 +403,6 @@
 }
 
 .enrollment-page .status-badge:hover {
-    background: transparent;
     box-shadow: none;
     transform: none;
 }

@@ -18,6 +18,7 @@ return new class extends Migration
                 ->constrained('courses')
                 ->nullOnDelete();
             $table->date('dateOfBirth')->nullable();
+            $table->string('idCard', 30)->nullable(); // número do BI
             $table->string('gender', 20)->nullable();
             $table->string('phone', 30)->nullable();
             $table->string('email')->nullable();

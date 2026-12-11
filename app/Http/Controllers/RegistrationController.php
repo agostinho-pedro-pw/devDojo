@@ -86,36 +86,23 @@ class RegistrationController extends Controller
     public function store(Request $request)
     {
         $hasEnrollment = $request->filled('enrollment');
-
-        // Regras comuns aos dois casos.
-        $rules = [
-            'schoolClassId' => 'required|integer|exists:school_classes,id',
-            'period' => ['required', Rule::in(array_keys(Registration::SHIFTS))],
-            'courseId' => ['required', 'integer'],
-        ];
-
-        if ($hasEnrollment) {
-            // Com candidatura: os dados pessoais vêm dela.
-            $rules['enrollment'] = ['required', 'integer', Rule::exists('enrollments', 'id')];
-        } else {
-            // Sem candidatura: os dados vêm do formulário.
-            $rules['courseId'][] = 'exists:courses,id';
-            $rules += [
-                'fullName' => 'required|string|max:255',
-                'dateOfBirth' => 'required|date',
-                'idCard' => 'required|string|max:255',
-                'phone' => 'required|string|max:30',
-                'email' => 'required|email|max:255',
-                'gender' => ['required', Rule::in(array_keys(Registration::GENDERS))],
-            ];
-        }
-
-        $data = $request->validate($rules);
+        $data = $request->only([
+            'fullName',
+            'dateOfBirth',
+            'idCard',
+            'phone',
+            'email',
+            'gender',
+            'courseId',
+            'schoolClassId',
+            'period',
+            'enrollment',
+        ]);
 
         // Transação: se algo falhar, nada é gravado.
         return DB::transaction(
-            fn() => $hasEnrollment
-                ? $this->storeFromEnrollment($request, $data)
+            fn () => $hasEnrollment
+                ? $this->storeFromEnrollment($data)
                 : $this->storeDirect($request)
         );
     }
@@ -177,7 +164,7 @@ class RegistrationController extends Controller
     }
 
     // Cria a matrícula a partir de uma candidatura pendente.
-    private function storeFromEnrollment(Request $request, array $data)
+    private function storeFromEnrollment(array $data)
     {
         // Bloqueia o registo para não ser processado duas vezes ao mesmo tempo.
         $enrollment = Enrollment::whereKey($data['enrollment'])
@@ -201,9 +188,6 @@ class RegistrationController extends Controller
                 'courseId' => 'Esta candidatura não tem cursos associados.',
             ]);
         }
-
-        // O curso tem de ser um dos escolhidos na candidatura.
-        $request->validate(['courseId' => Rule::in($allowedCourses)]);
 
         Registration::create($enrollment->only([
             'fullName',

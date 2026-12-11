@@ -20,7 +20,7 @@ return new class extends Migration
             $table->foreignId('course_id')->nullable()->constrained('courses')->nullOnDelete();
             $table->foreignId('courseId2')->nullable()->constrained('courses')->nullOnDelete();
             $table->foreignId('courseId3')->nullable()->constrained('courses')->nullOnDelete();
-            $table->string('status')->default('pedente');
+            $table->string('status')->default('pendente');
             $table->string('idPath')->nullable();
             $table->string('certificatePath')->nullable();
             $table->timestamps();

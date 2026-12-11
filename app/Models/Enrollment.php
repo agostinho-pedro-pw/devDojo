@@ -7,26 +7,17 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Enrollment extends Model
 {
-    public const PENDING_STATUSES = ['pendente', 'pedente'];
-
-    public const ACCEPTED_STATUS = 'Aceite';
-
     use SoftDeletes; // usado para o backup dos dados na BD
 
-    public function course()
-    {
-        return $this->belongsTo(Course::class, 'course_id');
-    }
+    public const PENDING_STATUSES = ['pendente', 'pedente'];
 
-    public function course2()
-    {
-        return $this->belongsTo(Course::class, 'courseId2');
-    }
+    public const ACCEPTED_STATUS = 'aceite';
 
-    public function course3()
-    {
-        return $this->belongsTo(Course::class, 'courseId3');
-    }
+    public const STATUS_OPTIONS = [
+        '' => 'Estado',
+        'pendente' => 'pendente',
+        'aceite' => 'aceite',
+    ];
 
     protected $fillable = [
         'fullName',
@@ -49,5 +40,29 @@ class Enrollment extends Model
         return [
             'dateOfBirth' => 'date',
         ];
+    }
+
+    // filtra por estado
+    public function scopeStatus($query, $status)
+    {
+        return $query->when($status, fn ($q) => $q->whereIn(
+            'status',
+            $status === 'pendente' ? self::PENDING_STATUSES : [$status]
+        ));
+    }
+
+    public function course()
+    {
+        return $this->belongsTo(Course::class, 'course_id');
+    }
+
+    public function course2()
+    {
+        return $this->belongsTo(Course::class, 'courseId2');
+    }
+
+    public function course3()
+    {
+        return $this->belongsTo(Course::class, 'courseId3');
     }
 }

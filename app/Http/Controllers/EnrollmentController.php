@@ -12,30 +12,16 @@ class EnrollmentController extends Controller
     // Listar inscrições com filtro por estado.
     public function index()
     {
-        $statusOptions = [
-            '' => 'Estado',
-            'pendente' => 'Pendentes',
-            'Aceite' => 'ACEITES',
-        ];
-
-        $status = (string) request('status');
+        $statusOptions = Enrollment::STATUS_OPTIONS;
+        $status = strtolower((string) request('status'));
 
         $enrollments = Enrollment::with(['course', 'course2', 'course3'])
-            ->when($status !== '', fn ($query) => $query->whereIn(
-                'status',
-                strtolower($status) === 'pendente'
-                    ? Enrollment::PENDING_STATUSES
-                    : [$status, strtolower($status)]
-            ))
-            ->orderByDesc('id')
+            ->status($status)
+            ->latest('id')
             ->paginate(7)
             ->withQueryString();
 
-        return view('admin.enrollments.list.index', compact(
-            'enrollments',
-            'statusOptions',
-            'status'
-        ));
+        return view('admin.enrollments.list.index', compact('enrollments', 'statusOptions', 'status'));
     }
 
     // Mostrar formulário de inscrição.
