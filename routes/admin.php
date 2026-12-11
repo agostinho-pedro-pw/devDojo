@@ -1,4 +1,3 @@
-
 <?php
 
 use App\Http\Controllers\AcademicYearController;
@@ -12,7 +11,9 @@ use App\Http\Controllers\SchoolClassController;
 use Illuminate\Support\Facades\Route;
 
 // Dashboard
-Route::redirect('/', '/dashboard')->name('dashboardMain');
+Route::get('/', function () {
+    return redirect(route('dashboard'));
+});
 
 Route::get('/dashboard', [DashboardController::class, 'index'])
     ->name('dashboard');

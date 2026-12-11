@@ -65,12 +65,33 @@
             <div class="dashboard-card">
                 <div class="dashboard-card-body p-4">
 
+                    <form action="{{ route('registrations.create') }}" method="GET" class="mb-4">
+                        <div class="row g-2 align-items-end">
+                            <div class="col-md-6">
+                                <label for="enrollmentSearchCode" class="form-label">Código da candidatura</label>
+                                <input type="text" id="enrollmentSearchCode" name="enrollmentCode"
+                                    class="form-control" maxlength="20" value="{{ request('enrollmentCode') }}"
+                                    required>
+                            </div>
+                            <div class="col-auto">
+                                <button type="submit" class="btn btn-primary">Pesquisar</button>
+                            </div>
+                        </div>
+                    </form>
+
+                    @if ($enrollmentSearchMessage)
+                    <div class="alert alert-info" role="status">
+                        {{ $enrollmentSearchMessage }}
+                    </div>
+                    @endif
+
                     <form action="{{ route('registrations.store') }}" method="POST">
 
                         @csrf
 
                         <input type="hidden" name="studentIdToken" value="{{ $studentIdToken }}">
 
+                        <section id="student-data" @unless ($enrollment) hidden @endunless>
                         {{-- MATRÍCULA ATRAVÉS DE CANDIDATURA --}}
                         @if ($enrollment)
 
@@ -198,51 +219,49 @@
 
                         @endif
 
-                        <hr class="my-4">
+                        <div class="row g-3 mt-0">
 
-                        <h2 class="h5 mb-3">
-                            <i class="bi bi-journal-text me-2" aria-hidden="true"></i>
-                            Dados da matrícula
-                        </h2>
-
-                        <div class="row g-3">
-
-                            {{-- CURSO --}}
                             <div class="col-md-6">
 
                                 @if ($enrollment)
 
-                                @if (count($enrollmentCourses) === 1)
+                                @if ($enrollmentCourses->count() === 1)
 
                                 <label class="form-label">
                                     Curso
                                 </label>
 
-                                <input type="text" class="form-control" value="{{ $enrollmentCourses[0]->courseName }}"
-                                    readonly>
+                                <input type="text" class="form-control"
+                                    value="{{ $enrollmentCourses->first()->courseName }}" readonly>
 
-                                <input type="hidden" name="courseId" value="{{ $enrollmentCourses[0]->id }}">
+                                <input type="hidden" name="courseId" value="{{ $enrollmentCourses->first()->id }}">
 
-                                @else
+                                @elseif ($enrollmentCourses->isNotEmpty())
 
-                                <label for="registrationCourse" class="form-label">
+                                <label for="enrollmentCourse" class="form-label">
                                     Curso
                                 </label>
 
-                                <select id="registrationCourse" name="courseId" class="form-select" required>
+                                <select id="enrollmentCourse" name="courseId" class="form-select" required>
                                     <option value="">Selecione um curso</option>
 
                                     @foreach ($enrollmentCourses as $course)
 
-                                    <option value="{{ $course->id }}" @selected((string) old('courseId',
-                                        $selectedCourseId)===(string) $course->id)
-                                        >
+                                    <option value="{{ $course->id }}" @selected((string) old('courseId')===(string)
+                                        $course->id)>
                                         {{ $course->courseName }}
                                     </option>
 
                                     @endforeach
 
                                 </select>
+
+                                @else
+
+                                <div class="alert alert-info mb-0" role="status">
+                                    Esta candidatura não tem cursos associados. Não é possível criar uma matrícula sem
+                                    um curso selecionado na inscrição.
+                                </div>
 
                                 @endif
 
@@ -258,8 +277,7 @@
                                     @foreach ($courses as $course)
 
                                     <option value="{{ $course->id }}" @selected((string) old('courseId',
-                                        $selectedCourseId ?? '' )===(string) $course->id)
-                                        >
+                                        $selectedCourseId)===(string) $course->id)>
                                         {{ $course->courseName }}
                                     </option>
 
@@ -270,6 +288,19 @@
                                 @endif
 
                             </div>
+
+                        </div>
+
+                        </section>
+
+                        <hr class="my-4">
+
+                        <h2 class="h5 mb-3">
+                            <i class="bi bi-journal-text me-2" aria-hidden="true"></i>
+                            Dados da matrícula
+                        </h2>
+
+                        <div class="row g-3">
 
                             {{-- NÚMERO DE ESTUDANTE --}}
                             <div class="col-md-6">
@@ -335,7 +366,8 @@
 
                         <div class="d-flex flex-wrap gap-2 mt-4">
 
-                            <button type="submit" class="btn btn-primary">
+                            <button type="submit" class="btn btn-primary"
+                                @disabled($enrollment && $enrollmentCourses->isEmpty())>
                                 <i class="bi bi-person-plus me-1" aria-hidden="true"></i>
                                 Criar matrícula
                             </button>

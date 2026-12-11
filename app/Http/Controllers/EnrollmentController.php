@@ -183,7 +183,7 @@ class EnrollmentController extends Controller
         );
 
         return redirect()
-            ->route('registrations.create', ['enrollment' => $enrollment->id]);
+            ->route('registrations.create', ['enrollmentCode' => $enrollment->enrollmentCode]);
     }
 
     // Eliminar inscrição.

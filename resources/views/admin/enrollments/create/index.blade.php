@@ -101,7 +101,7 @@
                                 <label for="phone" class="form-label">
                                     Número de telefone
                                 </label>
-                                <input type="tel" id="phone" name="phone" class="form-control"
+                                <input type="number" id="phone" name="phone" class="form-control"
                                     value="{{ old('phone') }}" placeholder="Digite o número de telefone"
                                     inputmode="numeric">
                             </div>
@@ -196,14 +196,14 @@
                                     accept=".pdf,.png,.jpg,.jpeg">
                                 <div class="form-text">Ficheiro até 2 MB.</div>
                             </div>
+                            <div class="col-md-6 d-flex align-items-center justify-content-center">
+                                <button type="submit" class="btn btn-primary px-4 py-2">
+                                    <i class="bi bi-check-circle me-2" aria-hidden="true"></i>
+                                    Submeter a inscrição
+                                </button>
+                            </div>
                         </div>
 
-                        <div class="mt-4 d-flex flex-wrap gap-2">
-                            <button type="submit" class="btn btn-primary">
-                                <i class="bi bi-check-circle me-2" aria-hidden="true"></i>
-                                Submeter a inscrição
-                            </button>
-                        </div>
                     </form>
                 </div>
             </div>

@@ -18,84 +18,67 @@ class RegistrationController extends Controller
     // Lista as matrículas.
     public function index()
     {
-        $registrations = Registration::with([
-            'course',
-            'schoolClass.room',
-        ])
+        $registrations = Registration::with(['course', 'schoolClass.room'])
             ->orderBy('id')
             ->get();
 
-        $courseNames = $registrations
-            ->pluck('course.courseName')
+        // Nomes dos cursos, sem repetições, em ordem alfabética.
+        $courseNames = $registrations->pluck('course.courseName')
             ->filter()
             ->unique()
             ->sort()
             ->values();
 
-        return view('admin.students.list.index', [
-            'registrations' => $registrations,
-            'courseNames' => $courseNames,
-        ]);
+        return view('admin.students.list.index', compact('registrations', 'courseNames'));
     }
 
-    // Abre o formulário para criar uma matrícula.
+    // Abre o formulário de matrícula (com ou sem candidatura).
     public function create(Request $request, ?Enrollment $enrollment = null)
     {
-        if ($request->enrollment) {
-            $enrollment = Enrollment::whereKey($request->enrollment)
-                ->whereIn('status', Enrollment::PENDING_STATUSES)
-                ->firstOrFail();
-        }
+        $enrollmentSearchMessage = null;
 
-        if ($enrollment) {
-            $enrollment->load([
-                'course',
-                'course2',
-                'course3',
+        // Pesquisa uma candidatura pendente pelo código.
+        if ($request->has('enrollmentCode')) {
+            $search = $request->validate([
+                'enrollmentCode' => ['required', 'string', 'max:20'],
             ]);
+
+            $enrollment = Enrollment::where('enrollmentCode', $search['enrollmentCode'])
+                ->whereIn('status', Enrollment::PENDING_STATUSES)
+                ->first();
+
+            if (! $enrollment) {
+                $enrollmentSearchMessage = 'Não foi encontrada uma candidatura pendente com este código.';
+            }
         }
 
-        $enrollmentCourses = [];
+        $enrollment?->load(['course', 'course2', 'course3']);
 
-        if ($enrollment?->course) {
-            $enrollmentCourses[] = $enrollment->course;
-        }
+        // Cursos escolhidos na candidatura (até 3).
+        $enrollmentCourses = collect([
+            $enrollment?->course,
+            $enrollment?->course2,
+            $enrollment?->course3,
+        ])->filter()->unique('id')->values();
 
-        if ($enrollment?->course2) {
-            $enrollmentCourses[] = $enrollment->course2;
-        }
-
-        if ($enrollment?->course3) {
-            $enrollmentCourses[] = $enrollment->course3;
-        }
-
+        // Reserva o número de estudante na sessão, identificado por um token.
         $studentId = $this->generateStudentId();
         $studentIdToken = (string) Str::uuid();
-
-        $pendingStudentIds = session()->get('registration_student_ids', []);
-        $pendingStudentIds = is_array($pendingStudentIds)
-            ? $pendingStudentIds
-            : [];
-
-        $pendingStudentIds[$studentIdToken] = $studentId;
-
-        session()->put('registration_student_ids', $pendingStudentIds);
-
-        $selectedCourseId = count($enrollmentCourses) === 1
-            ? $enrollmentCourses[0]->id
-            : ($enrollment?->course_id ?? '');
+        session()->put("registration_student_ids.$studentIdToken", $studentId);
 
         return view('admin.students.create.index', [
             'enrollment' => $enrollment,
+            'enrollmentSearchMessage' => $enrollmentSearchMessage,
             'enrollmentCourses' => $enrollmentCourses,
             'studentId' => $studentId,
             'studentIdToken' => $studentIdToken,
             'courses' => Course::orderBy('courseName')->get(),
-            'schoolClasses' => SchoolClass::with(['course', 'room'])
-                ->orderBy('className')
-                ->get(),
+            'schoolClasses' => $this->schoolClasses(),
             'academicYears' => AcademicYear::orderBy('start_date', 'desc')->get(),
-            'selectedCourseId' => $selectedCourseId,
+            // Se houver só um curso, já vem selecionado.
+            'selectedCourseId' => $enrollmentCourses->count() === 1
+                ? $enrollmentCourses->first()->id
+                : '',
         ]);
     }
 
@@ -104,181 +87,56 @@ class RegistrationController extends Controller
     {
         $hasEnrollment = $request->filled('enrollment');
 
+        // Regras comuns aos dois casos.
         $rules = [
             'schoolClassId' => 'required|integer|exists:school_classes,id',
-            'period' => [
-                'required',
-                Rule::in(array_keys(Registration::SHIFTS)),
-            ],
+            'period' => ['required', Rule::in(array_keys(Registration::SHIFTS))],
+            'courseId' => ['required', 'integer'],
         ];
 
         if ($hasEnrollment) {
-            $rules['enrollment'] = [
-                'required',
-                'integer',
-                Rule::exists('enrollments', 'id'),
-            ];
-
-            $rules['courseId'] = [
-                'required',
-                'integer',
-            ];
+            // Com candidatura: os dados pessoais vêm dela.
+            $rules['enrollment'] = ['required', 'integer', Rule::exists('enrollments', 'id')];
         } else {
-            $rules['fullName'] = 'required|string|max:255';
-            $rules['dateOfBirth'] = 'required|date';
-            $rules['idCard'] = 'required|string|max:255';
-            $rules['phone'] = 'required|string|max:30';
-            $rules['email'] = 'required|email|max:255';
-            $rules['gender'] = [
-                'required',
-                Rule::in(array_keys(Registration::GENDERS)),
+            // Sem candidatura: os dados vêm do formulário.
+            $rules['courseId'][] = 'exists:courses,id';
+            $rules += [
+                'fullName' => 'required|string|max:255',
+                'dateOfBirth' => 'required|date',
+                'idCard' => 'required|string|max:255',
+                'phone' => 'required|string|max:30',
+                'email' => 'required|email|max:255',
+                'gender' => ['required', Rule::in(array_keys(Registration::GENDERS))],
             ];
-            $rules['courseId'] = 'required|integer|exists:courses,id';
         }
 
         $data = $request->validate($rules);
 
-        return DB::transaction(function () use (
-            $request,
-            $data,
-            $hasEnrollment
-        ) {
-            $studentId = null;
-
-            if (! $hasEnrollment) {
-                $pendingStudentIds = $request->session()->get(
-                    'registration_student_ids',
-                    []
-                );
-
-                $studentIdToken = $request->input('studentIdToken');
-
-                if (
-                    is_array($pendingStudentIds)
-                    && is_string($studentIdToken)
-                    && isset($pendingStudentIds[$studentIdToken])
-                ) {
-                    $studentId = $pendingStudentIds[$studentIdToken];
-
-                    unset($pendingStudentIds[$studentIdToken]);
-
-                    $request->session()->put(
-                        'registration_student_ids',
-                        $pendingStudentIds
-                    );
-                }
-            }
-
-            if (
-                ! is_string($studentId)
-                || Registration::withTrashed()
-                    ->where('studentId', $studentId)
-                    ->exists()
-            ) {
-                $studentId = $this->generateStudentId();
-            }
-
-            if ($hasEnrollment) {
-                $enrollment = Enrollment::whereKey($data['enrollment'])
-                    ->lockForUpdate()
-                    ->firstOrFail();
-
-                if (! in_array($enrollment->status, Enrollment::PENDING_STATUSES, true)) {
-                    throw ValidationException::withMessages([
-                        'enrollment' => 'Esta candidatura já foi processada.',
-                    ]);
-                }
-
-                $enrollment->load(['course', 'course2', 'course3']);
-
-                $allowedCourses = array_filter([
-                    $enrollment->course_id,
-                    $enrollment->courseId2,
-                    $enrollment->courseId3,
-                ]);
-
-                $request->validate([
-                    'courseId' => [
-                        'required',
-                        'integer',
-                        Rule::in($allowedCourses),
-                    ],
-                ]);
-
-                $registrationData = [
-                    'fullName' => $enrollment->fullName,
-                    'studentId' => $studentId,
-                    'dateOfBirth' => $enrollment->dateOfBirth,
-                    'idCard' => $enrollment->idCard,
-                    'phone' => $enrollment->phone,
-                    'email' => $enrollment->email,
-                    'gender' => $enrollment->gender,
-                    'courseId' => $data['courseId'],
-                    'schoolClassId' => $data['schoolClassId'],
-                    'period' => $data['period'],
-                ];
-
-                Registration::create($registrationData);
-
-                $enrollment->update([
-                    'status' => Enrollment::ACCEPTED_STATUS,
-                ]);
-
-                return redirect()
-                    ->route('enrollments.index')
-                    ->with('success', 'Estudante criado com sucesso. Candidatura aceite.');
-            }
-
-            Registration::create(array_merge(
-                $request->only([
-                    'fullName',
-                    'academicYearId',
-                    'dateOfBirth',
-                    'idCard',
-                    'phone',
-                    'email',
-                    'gender',
-                    'courseId',
-                    'schoolClassId',
-                    'period',
-                ]),
-                [
-                    'studentId' => $studentId,
-                ]
-            ));
-
-            return redirect()
-                ->route('registrations.index')
-                ->with('success', 'Matrícula criada com sucesso.');
-        });
+        // Transação: se algo falhar, nada é gravado.
+        return DB::transaction(
+            fn() => $hasEnrollment
+                ? $this->storeFromEnrollment($request, $data)
+                : $this->storeDirect($request)
+        );
     }
 
     // Mostra uma matrícula.
     public function show(Registration $registration)
     {
-        $registration->load([
-            'course',
-            'schoolClass.room',
-        ]);
+        $registration->load(['course', 'schoolClass.room']);
 
         return view('admin.students.show.index', compact('registration'));
     }
 
-    // Abre o formulário para editar uma matrícula.
+    // Abre o formulário de edição.
     public function edit(Registration $registration)
     {
-        $registration->load([
-            'course',
-            'schoolClass',
-        ]);
+        $registration->load(['course', 'schoolClass']);
 
         return view('admin.students.edit.index', [
-            'enrollment' => $registration,
-            'courses' => Course::orderBy('courseName')
-                ->get(),
-            'schoolClasses' => SchoolClass::with(['course', 'room'])
-                ->orderBy('className')
-                ->get(),
+            'enrollment' => $registration, // a view usa o nome "enrollment"
+            'courses' => Course::orderBy('courseName')->get(),
+            'schoolClasses' => $this->schoolClasses(),
         ]);
     }
 
@@ -286,14 +144,8 @@ class RegistrationController extends Controller
     public function update(Request $request, Registration $registration)
     {
         $request->validate([
-            'gender' => [
-                'required',
-                Rule::in(array_keys(Registration::GENDERS)),
-            ],
-            'period' => [
-                'required',
-                Rule::in(array_keys(Registration::SHIFTS)),
-            ],
+            'gender' => ['required', Rule::in(array_keys(Registration::GENDERS))],
+            'period' => ['required', Rule::in(array_keys(Registration::SHIFTS))],
         ]);
 
         $registration->update($request->only([
@@ -324,12 +176,102 @@ class RegistrationController extends Controller
             ->with('success', 'Matrícula eliminada com sucesso.');
     }
 
-    // Gera um número de estudante sequencial.
+    // Cria a matrícula a partir de uma candidatura pendente.
+    private function storeFromEnrollment(Request $request, array $data)
+    {
+        // Bloqueia o registo para não ser processado duas vezes ao mesmo tempo.
+        $enrollment = Enrollment::whereKey($data['enrollment'])
+            ->lockForUpdate()
+            ->firstOrFail();
+
+        if (! in_array($enrollment->status, Enrollment::PENDING_STATUSES, true)) {
+            throw ValidationException::withMessages([
+                'enrollment' => 'Esta candidatura já foi processada.',
+            ]);
+        }
+
+        $allowedCourses = array_filter([
+            $enrollment->course_id,
+            $enrollment->courseId2,
+            $enrollment->courseId3,
+        ]);
+
+        if ($allowedCourses === []) {
+            throw ValidationException::withMessages([
+                'courseId' => 'Esta candidatura não tem cursos associados.',
+            ]);
+        }
+
+        // O curso tem de ser um dos escolhidos na candidatura.
+        $request->validate(['courseId' => Rule::in($allowedCourses)]);
+
+        Registration::create($enrollment->only([
+            'fullName',
+            'dateOfBirth',
+            'idCard',
+            'phone',
+            'email',
+            'gender',
+        ]) + [
+            'studentId' => $this->generateStudentId(),
+            'courseId' => $data['courseId'],
+            'schoolClassId' => $data['schoolClassId'],
+            'period' => $data['period'],
+        ]);
+
+        $enrollment->update(['status' => Enrollment::ACCEPTED_STATUS]);
+
+        return redirect()
+            ->route('enrollments.index')
+            ->with('success', 'Estudante criado com sucesso. Candidatura aceite.');
+    }
+
+    // Cria a matrícula com os dados do formulário.
+    private function storeDirect(Request $request)
+    {
+        // Recupera (e remove da sessão) o número mostrado no formulário.
+        $token = $request->input('studentIdToken');
+        $studentId = is_string($token)
+            ? $request->session()->pull("registration_student_ids.$token")
+            : null;
+
+        // Gera outro se não existir ou já estiver em uso.
+        if (
+            ! is_string($studentId)
+            || Registration::withTrashed()->where('studentId', $studentId)->exists()
+        ) {
+            $studentId = $this->generateStudentId();
+        }
+
+        Registration::create($request->only([
+            'fullName',
+            'academicYearId',
+            'dateOfBirth',
+            'idCard',
+            'phone',
+            'email',
+            'gender',
+            'courseId',
+            'schoolClassId',
+            'period',
+        ]) + ['studentId' => $studentId]);
+
+        return redirect()
+            ->route('registrations.index')
+            ->with('success', 'Matrícula criada com sucesso.');
+    }
+
+    // Turmas com curso e sala (usado no create e no edit).
+    private function schoolClasses()
+    {
+        return SchoolClass::with(['course', 'room'])->orderBy('className')->get();
+    }
+
+    // Número de estudante, ex.: AL-11126 (sequência + ano).
     private function generateStudentId(): string
     {
         $number = 111 + Registration::withTrashed()->count();
-        $year = now()->format('y');
 
-        return sprintf('AL-%03d%s', $number, $year);
+        return sprintf('AL-%03d%s', $number, now()->format('y'));
     }
 }
