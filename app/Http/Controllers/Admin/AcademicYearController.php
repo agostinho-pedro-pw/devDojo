@@ -1,7 +1,8 @@
 <?php
 
-namespace App\Http\Controllers;
+namespace App\Http\Controllers\Admin;
 
+use App\Http\Controllers\Controller;
 use App\Models\AcademicYear;
 use Illuminate\Http\Request;
 
@@ -10,7 +11,7 @@ class AcademicYearController extends Controller
     // Lista todos os anos letivos.
     public function index()
     {
-        $academicYears = AcademicYear::orderBy('desc')->get();
+        $academicYears = AcademicYear::orderBy('id')->get();
 
         return view('admin.academicYears.list.index', compact('academicYears'));
     }

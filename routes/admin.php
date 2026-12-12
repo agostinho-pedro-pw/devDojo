@@ -1,13 +1,13 @@
 <?php
 
-use App\Http\Controllers\AcademicYearController;
-use App\Http\Controllers\ClassLevelController;
-use App\Http\Controllers\CourseController;
-use App\Http\Controllers\DashboardController;
-use App\Http\Controllers\EnrollmentController;
-use App\Http\Controllers\RegistrationController;
-use App\Http\Controllers\RoomController;
-use App\Http\Controllers\SchoolClassController;
+use App\Http\Controllers\Admin\AcademicYearController;
+use App\Http\Controllers\Admin\ClassLevelController;
+use App\Http\Controllers\Admin\CourseController;
+use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\EnrollmentController;
+use App\Http\Controllers\Admin\RegistrationController;
+use App\Http\Controllers\Admin\RoomController;
+use App\Http\Controllers\Admin\SchoolClassController;
 use Illuminate\Support\Facades\Route;
 
 // Dashboard

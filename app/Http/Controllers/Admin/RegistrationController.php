@@ -1,7 +1,8 @@
 <?php
 
-namespace App\Http\Controllers;
+namespace App\Http\Controllers\Admin;
 
+use App\Http\Controllers\Controller;
 use App\Models\AcademicYear;
 use App\Models\Course;
 use App\Models\Enrollment;
@@ -101,7 +102,7 @@ class RegistrationController extends Controller
 
         // Transação: se algo falhar, nada é gravado.
         return DB::transaction(
-            fn () => $hasEnrollment
+            fn() => $hasEnrollment
                 ? $this->storeFromEnrollment($data)
                 : $this->storeDirect($request)
         );

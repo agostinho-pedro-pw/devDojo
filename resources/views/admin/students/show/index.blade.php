@@ -130,12 +130,6 @@
                                         <i class="bi bi-person me-2"></i>Visão geral
                                     </button>
                                 </li>
-                                <li class="nav-item" role="presentation">
-                                    <button class="nav-link" id="courses-tab" data-bs-toggle="tab"
-                                        data-bs-target="#courses" type="button" role="tab">
-                                        <i class="bi bi-book me-2"></i>Cursos
-                                    </button>
-                                </li>
                             </ul>
 
                             <!-- Conteúdo dos separadores -->
@@ -194,7 +188,8 @@
                                                     </tr>
                                                     <tr>
                                                         <td class="text-muted">Turno:</td>
-                                                        <td>{{ \App\Models\Registration::SHIFTS[$registration->period ?? ''] ??
+                                                        <td>{{ \App\Models\Registration::SHIFTS[$registration->period ??
+                                                            ''] ??
                                                             $registration->period }}</td>
                                                     </tr>
                                                 </tbody>
