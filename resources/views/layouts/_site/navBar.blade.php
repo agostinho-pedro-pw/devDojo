@@ -22,20 +22,24 @@
 </div>
 <nav class="navbar navbar-expand-md probootstrap-navbar">
     <div class="container">
-        <a class="navbar-brand" href="index.html" title="uiCookies:Enlight">Enlight</a>
+
+
+        <a href="{{ route('homePage') }}" class="sgschool-logo">
+            <i class="icon-graduation-cap"></i>
+            <span>SG<span class="school-text">SCHOOL</span></span>
+        </a>
+
+
         <button type="button" class="navbar-toggler navbar-toggle collapsed" data-bs-toggle="collapse"
             data-bs-target="#navbar-collapse" aria-expanded="false" aria-controls="navbar-collapse"
             aria-label="Toggle navigation">
-            <span class="visually-hidden">Toggle navigation</span>
-            <span class="icon-bar"></span>
-            <span class="icon-bar"></span>
-            <span class="icon-bar"></span>
         </button>
+
 
         <div id="navbar-collapse" class="navbar-collapse collapse">
             <ul class="nav navbar-nav ms-auto">
-                <li class="active"><a href="index.html">Home</a></li>
-                <li><a href="#">Courses</a></li>
+                <li class="active"><a href="{{ route('homePage')}}">Home</a></li>
+                <li><a href="{{ route('enrollments.create')}}">Inscrição</a></li>
 
                 {{-- <li><a href="teachers.html">Teachers</a></li>
                 <li><a href="events.html">Events</a></li>

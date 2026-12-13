@@ -63,7 +63,7 @@
 <div class="search-backdrop" id="searchBackdrop"></div>
 <div class="sidebar-overlay" id="sidebarOverlay"></div>
 
-@include('layouts._admin.sidebar')
+{{-- @include('layouts._admin.sidebar') --}}
 
 <div class="main-wrapper" id="mainWrapper">
     @include('layouts._admin.header')

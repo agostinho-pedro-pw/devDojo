@@ -79,7 +79,8 @@
                 <h2 class="probootstrap-animate" data-animate-effect="fadeInRight">
                     Garanta já a sua vaga!
                 </h2>
-                <a href="#" role="button" class="btn btn-primary btn-lg btn-ghost probootstrap-animate"
+                <a href="{{ route('enrollments.create')}}" role="button"
+                    class="btn btn-primary btn-lg btn-ghost probootstrap-animate"
                     data-animate-effect="fadeInLeft">Inscreva-se</a>
             </div>
         </div>
@@ -133,11 +134,11 @@
                         </li>
                         <li>
                             <i class="icon-mail"></i>
-                            <span>info@dominio.com</span>
+                            <span>info@sgschool.com</span>
                         </li>
                         <li>
                             <i class="icon-phone2"></i>
-                            <span>+244 000 000 000</span>
+                            <span>+244 935 555 500</span>
                         </li>
                     </ul>
                 </div>
@@ -152,7 +153,6 @@
                 <div class="col-md-8 text-start">
                     <p>
                         &copy; 2026 Todos os direitos reservados.
-                        Desenvolvido com <i class="icon icon-heart"></i>.
                     </p>
                 </div>
 
