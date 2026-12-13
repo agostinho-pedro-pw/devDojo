@@ -1,5 +1,5 @@
 {{-- Formulário para criar uma sala --}}
-@extends('layouts.main')
+@extends('layouts._admin.main')
 
 @section('title', 'Adicionar Sala - sgSchool')
 @section('language', 'pt-PT')
@@ -70,10 +70,10 @@
 <div class="sidebar-overlay" id="sidebarOverlay"></div>
 
 {{-- Barra lateral --}}
-@include('layouts.sidebar')
+@include('layouts._admin.sidebar')
 
 <div class="main-wrapper" id="mainWrapper">
-    @include('layouts.header')
+    @include('layouts._admin.header')
 
     <main class="dashboard-content" id="main-content">
         <div class="container-fluid">
@@ -127,6 +127,6 @@
         </div>
     </main>
 
-    @include('layouts.footer')
+    @include('layouts._admin.footer')
 </div>
 @endsection

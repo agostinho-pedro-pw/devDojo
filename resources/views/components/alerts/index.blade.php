@@ -1,4 +1,4 @@
-@extends('layouts.admin')
+@extends('layouts._admin.admin')
 
 @section('title', 'Componentes de alerta - Painel sgSchool')
 

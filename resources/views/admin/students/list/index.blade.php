@@ -1,4 +1,4 @@
-@extends('layouts.main')
+@extends('layouts._admin.main')
 
 @section('title', 'Listar Matrículas - sgSchool')
 
@@ -52,10 +52,10 @@
     <div class="search-backdrop" id="searchBackdrop"></div>
     <div class="sidebar-overlay" id="sidebarOverlay"></div>
 
-    @include('layouts.sidebar')
+    @include('layouts._admin.sidebar')
 
     <div class="main-wrapper" id="mainWrapper">
-        @include('layouts.header')
+        @include('layouts._admin.header')
 
         <main class="dashboard-content" id="main-content">
             <div class="container-fluid">
@@ -200,7 +200,7 @@
             </div>
         </main>
 
-        @include('layouts.footer')
+        @include('layouts._admin.footer')
     </div>
 </div>
 

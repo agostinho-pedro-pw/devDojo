@@ -1,4 +1,4 @@
-@extends('layouts.main')
+@extends('layouts._admin.main')
 
 @section('title', 'Perfil do estudante - Painel sgSchool')
 
@@ -69,12 +69,12 @@
 <div class="sidebar-overlay" id="sidebarOverlay"></div>
 
 <!-- Barra lateral -->
-@include('layouts.sidebar')
+@include('layouts._admin.sidebar')
 
 <!-- Área principal -->
 <div class="main-wrapper" id="mainWrapper">
     <!-- Cabeçalho -->
-    @include('layouts.header')
+    @include('layouts._admin.header')
 
     <!-- Conteúdo principal -->
     <main class="dashboard-content" id="main-content">
@@ -206,6 +206,6 @@
     </main>
 
     <!-- Rodapé -->
-    @include('layouts.footer')
+    @include('layouts._admin.footer')
 </div>
 @endsection

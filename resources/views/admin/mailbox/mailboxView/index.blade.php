@@ -1,4 +1,4 @@
-@extends('layouts.main')
+@extends('layouts._admin.main')
 
 @section('title', 'Ver mensagem - Painel sgSchool')
 
@@ -62,11 +62,11 @@
     <div class="search-backdrop" id="searchBackdrop"></div>
     <div class="sidebar-overlay" id="sidebarOverlay"></div>
     <!-- Sidebar -->
-    @include('layouts.sidebar')
+    @include('layouts._admin.sidebar')
     <!-- Main Content Wrapper -->
     <div class="main-wrapper" id="mainWrapper">
         <!-- Header -->
-        @include('layouts.header')
+        @include('layouts._admin.header')
 
         <!-- Main Content -->
         <main class="dashboard-content" id="main-content">
