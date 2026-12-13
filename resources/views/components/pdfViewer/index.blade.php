@@ -1,4 +1,4 @@
-@extends('layouts.admin')
+@extends('layouts._admin.admin')
 
 @section('title', 'Visualizador de PDF - Painel sgSchool')
 

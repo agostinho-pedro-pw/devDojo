@@ -1,4 +1,4 @@
-@extends('layouts.main')
+@extends('layouts._admin.main')
 
 @section('title', 'Eventos - Painel sgSchool')
 
@@ -192,13 +192,13 @@
 
 
     <!-- Sidebar, painel lateral do site usando include -->
-    @include('layouts.sidebar')
+    @include('layouts._admin.sidebar')
 
 
     <!-- Main Content Wrapper -->
     <div class="main-wrapper" id="mainWrapper">
         <!-- Header -->
-        @include('layouts.header')
+        @include('layouts._admin.header')
 
         <!-- Main Content -->
         <main class="dashboard-content" id="main-content">

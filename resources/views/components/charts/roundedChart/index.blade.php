@@ -1,4 +1,4 @@
-@extends('layouts.main')
+@extends('layouts._admin.main')
 
 @section('title', 'Gráficos arredondados - Painel sgSchool')
 
@@ -351,7 +351,7 @@
     <!-- Main Content Wrapper -->
     <div class="main-wrapper" id="mainWrapper">
         <!-- Header -->
-        @include('layouts.header')
+        @include('layouts._admin.header')
 
         <!-- Main Content -->
         <main class="dashboard-content" id="main-content">

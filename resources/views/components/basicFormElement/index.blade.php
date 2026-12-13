@@ -1,4 +1,4 @@
-@extends('layouts.admin')
+@extends('layouts._admin.admin')
 
 @section('title', 'Elementos básicos de formulário - Painel sgSchool')
 

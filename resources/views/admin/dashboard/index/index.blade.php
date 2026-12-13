@@ -1,4 +1,4 @@
-@extends('layouts.main')
+@extends('layouts._admin.main')
 
 @section('title', 'Dashboard Principal')
 
@@ -82,12 +82,12 @@
 <div class="search-backdrop" id="searchBackdrop"></div>
 <div class="sidebar-overlay" id="sidebarOverlay"></div>
 <!-- Sidebar -->
-@include('layouts.sidebar')
+@include('layouts._admin.sidebar')
 
 <!-- Contentor principal -->
 <div class="main-wrapper" id="mainWrapper">
     <!-- Cabeçalho -->
-    @include('layouts.header')
+    @include('layouts._admin.header')
 
     <!-- Conteúdo principal -->
     <main class="dashboard-content" id="main-content">
@@ -302,7 +302,7 @@
     </main>
 
     {{--Rodapé--}}
-    @include('layouts.footer')
+    @include('layouts._admin.footer')
 
     <!-- Chart.js: biblioteca dos gráficos -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>

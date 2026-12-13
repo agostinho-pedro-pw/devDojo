@@ -1,4 +1,4 @@
-@extends('layouts.main')
+@extends('layouts._admin.main')
 
 @section('title', 'Painel - Variante 1 - sgSchool')
 
@@ -81,11 +81,11 @@
 <div class="sidebar-overlay" id="sidebarOverlay"></div>
 
 <!-- Sidebar, painel lateral do site usando include -->
-@include('layouts.sidebar')
+@include('layouts._admin.sidebar')
 <!-- Main Content Wrapper -->
 <div class="main-wrapper" id="mainWrapper">
     <!-- Header -->
-    @include('layouts.header')
+    @include('layouts._admin.header')
 
 <!-- Main Content -->
 <main class="dashboard-content" id="main-content">
@@ -434,7 +434,7 @@
 </main>
 
 {{--Rodapé--}}
-@include('layouts.footer')
+@include('layouts._admin.footer')
 </div>
 
 <script>
