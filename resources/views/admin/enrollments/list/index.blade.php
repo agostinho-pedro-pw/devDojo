@@ -18,11 +18,12 @@
         padding: 24px;
     }
 
-    /* Filtros numa linha própria, por baixo do título */
+    /* Filtros por baixo do título, encostados à direita */
     .enrollment-page .enrollment-list-controls {
         display: flex;
         align-items: center;
         flex-wrap: wrap;
+        justify-content: flex-end;
         gap: 12px;
         width: 100%;
         padding-top: 16px;
@@ -30,8 +31,8 @@
     }
 
     .enrollment-page .enrollment-search {
-        flex: 1 1 260px;
-        width: auto;
+        flex: 0 1 340px;
+        width: 340px;
     }
 
     .enrollment-page .enrollment-course-filter,
@@ -39,6 +40,12 @@
         flex: 0 0 200px;
         width: 200px;
         margin: 0;
+    }
+
+    .enrollment-page .enrollment-course-filter {
+        flex: 0 1 260px;
+        width: 260px;
+        text-overflow: ellipsis;
     }
 
     .enrollment-page .enrollment-list-controls .form-control,

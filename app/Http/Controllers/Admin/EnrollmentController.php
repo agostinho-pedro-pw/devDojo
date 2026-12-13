@@ -81,7 +81,7 @@ class EnrollmentController extends Controller
                 $paymentData['courses'][] = [
                     'number' => count($paymentData['courses']) + 1,
                     'name' => $course->courseName,
-                    'reference' => '1' . random_int(1000000000000000000, 9999999999999999999),
+                    'reference' => '1' . random_int(1000000000, 9999999999) . random_int(100000000, 999999999),
                 ];
             }
         }
