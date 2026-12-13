@@ -4,6 +4,7 @@
 @section('language', 'pt-PT')
 
 @section('head')
+
 <link rel="icon" type="image/x-icon" href="{{ asset('favicon.ico') }}">
 <script type="module" crossorigin src="{{ asset('dashboard/assets/dist/assets/main-ZZRh_wak.js') }}"></script>
 <link rel="stylesheet" crossorigin href="{{ asset('dashboard/assets/dist/assets/main-BV-wpnXD.css') }}">
@@ -240,7 +241,7 @@
     @include('layouts._admin.footer')
 </div>
 
-{{-- Janela com as referências de pagamento: só aparece depois de submeter --}}
+{{-- O Modal com as referências de pagamento: só aparece depois de submeter --}}
 @if (!empty($paymentData))
 <div class="modal fade show d-block" id="paymentModal" tabindex="-1" role="dialog" aria-modal="true" aria-hidden="false"
     style="background-color: rgba(0, 0, 0, .5);">
@@ -285,5 +286,6 @@
         </div>
     </div>
 </div>
+
 @endif
 @endsection
