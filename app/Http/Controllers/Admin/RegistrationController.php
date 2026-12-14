@@ -150,7 +150,7 @@ class RegistrationController extends Controller
         ]));
 
         return redirect()
-            ->route('registrations.edit', $registration)
+            ->route('registrations.', $registration)
             ->with('success', 'Matrícula atualizada com sucesso.');
     }
 

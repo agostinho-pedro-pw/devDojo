@@ -12,6 +12,7 @@
     <meta name="author" content="Agostinho Pedro">
     <title>@yield('title', 'sgSchool')</title>
     {{-- Estilo principal da HomePage --}}
+
     <link href="https://fonts.googleapis.com/css?family=Raleway:300,400,500,700|Open+Sans" rel="stylesheet">
     <link rel="stylesheet" href="{{ asset('site/css/vendor/bootstrap.min.css')}}">
     <link rel="stylesheet" href=" {{ asset('site/css/style.min.css')}}">
