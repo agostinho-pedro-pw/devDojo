@@ -75,7 +75,7 @@ class RegistrationController extends Controller
             'studentIdToken' => $studentIdToken,
             'courses' => Course::orderBy('courseName')->get(),
             'schoolClasses' => $this->schoolClasses(),
-            'academicYears' => AcademicYear::orderBy('start_date', 'desc')->get(),
+            'academicYears' => AcademicYear::orderBy('id')->get(),
             // Se houver só um curso, já vem selecionado.
             'selectedCourseId' => $enrollmentCourses->count() === 1
                 ? $enrollmentCourses->first()->id

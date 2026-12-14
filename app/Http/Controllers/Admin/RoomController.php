@@ -50,7 +50,7 @@ class RoomController extends Controller
     public function update(Request $request, Room $room)
     {
 
-        $room->update($request([
+        $room->update($request->only([
             'designation',
             'capacity',
         ]));
