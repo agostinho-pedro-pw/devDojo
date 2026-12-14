@@ -6,6 +6,9 @@ use Illuminate\Support\Facades\Route;
 
 Route::get('/home', [IndexController::class, 'home'])->name('homePage');
 Route::get('/checkEnrollment', [IndexController::class, 'checkEnrollment'])->name('checkout');
-Route::get('/inscricao', [SiteEnrollmentController::class, 'create'])->name('site.inscricao');
-Route::post('/inscricao', [SiteEnrollmentController::class, 'store'])
-    ->name('site.inscricao.store');
+Route::get('/enrollmentsWeb', [SiteEnrollmentController::class, 'create'])
+    ->name('enrollmentsWeb.create');
+Route::post('/enrollmentsWeb', [SiteEnrollmentController::class, 'store'])
+    ->name('enrollmentsWeb.store');
+Route::get('/enrollmentsWeb/receipt', [SiteEnrollmentController::class, 'receipt'])
+    ->name('enrollmentsWeb.receipt');

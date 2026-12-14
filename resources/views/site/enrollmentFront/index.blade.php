@@ -73,7 +73,7 @@
                     {{-- <h2>Inscrição para Candidatos</h2> --}}
                     <p>Preencha os dados para candidatura abaixo.</p>
 
-                    <form id="onlineEnrollmentForm" action="{{ route('site.inscricao.store') }}" method="POST"
+                    <form id="onlineEnrollmentForm" action="{{ route('enrollmentsWeb.store') }}" method="POST"
                         class="probootstrap-form" enctype="multipart/form-data">
                         @csrf
 
@@ -198,28 +198,49 @@
 <script src="{{ asset('site/js/vendor/bootstrap.bundle.min.js')}}"></script>
 <script src="{{ asset('site/js/custom.js')}}"></script>
 
-@if ($enrollmentCode)
-<div class="modal fade" id="enrollmentSuccessModal" tabindex="-1" aria-labelledby="enrollmentSuccessModalLabel"
-    aria-hidden="true">
+@if (!empty($paymentData))
+<div class="modal fade show d-block" id="paymentModal" tabindex="-1" role="dialog" aria-modal="true"
+    aria-hidden="false" style="background-color: rgba(0, 0, 0, .5);">
     <div class="modal-dialog modal-dialog-centered">
-        <div class="modal-content">
+        <div class="modal-content bg-white">
             <div class="modal-header">
-                <h2 class="modal-title fs-5" id="enrollmentSuccessModalLabel">Inscrição enviada com sucesso!</h2>
+                <h5 class="modal-title">Candidatura submetida</h5>
+                <button type="button" class="ms-auto ml-auto text-dark text-decoration-none border-0 bg-transparent"
+                    style="font-size: 1.75rem; line-height: 1;" aria-label="Fechar" title="Fechar"
+                    data-bs-dismiss="modal">
+                    &times;
+                </button>
             </div>
-            <div class="modal-body text-center">
-                <p class="mb-2">Código de inscrição:</p>
-                <p class="display-4 fw-bold">{{ $enrollmentCode }}</p>
-                <p class="mb-0">Guarde este código para consultar a sua candidatura.</p>
+            <div class="modal-body">
+                <p>
+                    <strong>Candidato:</strong>
+                    {{ $paymentData['candidate'] }}
+                </p>
+
+                <p>Referências provisórias:</p>
+
+                @foreach ($paymentData['courses'] as $course)
+                <div class="border rounded p-3 mb-2">
+                    <strong>{{ $course['name'] }}</strong><br>
+                    RUPE {{ $course['number'] }}: {{ $course['reference'] }}
+                </div>
+                @endforeach
+
+                <small class="text-muted">
+                    Referências provisórias para teste.
+                </small>
             </div>
             <div class="modal-footer">
-                <button type="button" class="btn btn-primary" data-bs-dismiss="modal">Fechar</button>
+                <a href="{{ route('enrollmentsWeb.receipt') }}" class="btn btn-primary">
+                    Descarregar PDF
+                </a>
             </div>
         </div>
     </div>
 </div>
 <script>
     document.addEventListener('DOMContentLoaded', function () {
-        const modalElement = document.getElementById('enrollmentSuccessModal');
+        const modalElement = document.getElementById('paymentModal');
         bootstrap.Modal.getOrCreateInstance(modalElement).show();
     });
 </script>

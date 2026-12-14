@@ -5,11 +5,11 @@ namespace App\Http\Controllers\Site;
 use App\Http\Controllers\Controller;
 use App\Models\Course;
 use App\Models\Enrollment;
-use App\Models\Registration;
+use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Validation\Rule;
+use Symfony\Component\HttpFoundation\Response;
 
 class SiteEnrollmentController extends Controller
 {
@@ -17,7 +17,7 @@ class SiteEnrollmentController extends Controller
     {
         return view('site.enrollmentFront.index', [
             'courses' => Course::orderBy('courseName')->get(),
-            'enrollmentCode' => session('enrollmentCode'),
+            'paymentData' => session('paymentData'),
         ]);
     }
 
@@ -53,8 +53,45 @@ class SiteEnrollmentController extends Controller
         $enrollment->enrollmentCode = $enrollmentCode;
         $enrollment->save();
 
+        $enrollment->load(['course', 'course2', 'course3']);
+        $paymentData = [
+            'candidate' => $enrollment->fullName,
+            'courses' => [],
+        ];
+
+        foreach ([$enrollment->course, $enrollment->course2, $enrollment->course3] as $course) {
+            if ($course) {
+                $paymentData['courses'][] = [
+                    'number' => count($paymentData['courses']) + 1,
+                    'name' => $course->courseName,
+                    'reference' => '1'.random_int(1000000000, 9999999999).random_int(100000000, 999999999),
+                ];
+            }
+        }
+
+        session()->flash('paymentData', $paymentData);
+        session()->put('enrollmentReceiptId', $enrollment->id);
+        session()->put('enrollmentReceiptData', $paymentData);
+
         return redirect()
-            ->route('site.inscricao')
-            ->with('enrollmentCode', $enrollmentCode);
+            ->route('enrollmentsWeb.create');
+    }
+
+    public function receipt(): Response
+    {
+        $enrollmentId = session('enrollmentReceiptId');
+        abort_unless($enrollmentId, 404);
+
+        $enrollment = Enrollment::findOrFail($enrollmentId);
+        $paymentData = session('enrollmentReceiptData');
+        abort_unless(is_array($paymentData) && isset($paymentData['courses']), 404);
+        $paymentData['candidate'] = $enrollment->fullName;
+
+        $pdf = Pdf::loadView('admin.enrollments.paymentReceipt.index', compact('paymentData'))
+            ->setPaper('A4', 'portrait');
+
+        session()->forget(['enrollmentReceiptId', 'enrollmentReceiptData']);
+
+        return $pdf->download('comprovativo-inscricao.pdf');
     }
 }
