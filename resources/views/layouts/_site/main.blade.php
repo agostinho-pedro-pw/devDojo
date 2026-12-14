@@ -47,6 +47,15 @@
             }
         }
 
+        /* Botões da navBar da HomePage */
+        .probootstrap-navbar .btn-inscricao {
+            border-radius: 18px !important;
+            padding: 12px 24px !important;
+            font-size: 15px !important;
+            line-height: 1.4 !important;
+            height: auto !important;
+        }
+
         /* Secção Sobre */
         .about-section .container {
             width: 90%;

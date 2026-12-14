@@ -20,28 +20,33 @@
         </div>
     </div>
 </div>
+
 <nav class="navbar navbar-expand-md probootstrap-navbar">
     <div class="container">
-
 
         <a href="{{ route('homePage') }}" class="sgschool-logo">
             <i class="icon-graduation-cap"></i>
             <span>SG<span class="school-text">SCHOOL</span></span>
         </a>
 
-
         <button type="button" class="navbar-toggler navbar-toggle collapsed" data-bs-toggle="collapse"
             data-bs-target="#navbar-collapse" aria-expanded="false" aria-controls="navbar-collapse"
             aria-label="Toggle navigation">
         </button>
 
-
         <div id="navbar-collapse" class="navbar-collapse collapse">
-            <ul class="nav navbar-nav ms-auto">
-                {{-- <li class="active"><a href="{{ route('homePage')}}">Home</a></li> --}}
-                <p><a href="#" class="btn btn-primary">Inscrição</a></p>
+            <ul class="nav navbar-nav ms-auto align-items-center">
 
-                <li><a href="{{ route('checkout')}}">Consultar Inscrição</a></li>
+                {{-- <li class="active"><a href="{{ route('homePage')}}">Home</a></li> --}}
+
+                <li>
+                    <a href="#" class="btn btn-primary btn-inscricao">Inscrição</a>
+                </li>
+
+                <li>
+                    <a href="{{ route('checkout') }}">Consultar Inscrição</a>
+                </li>
+
                 {{-- <li><a href="events.html">Events</a></li>
                 <li class="dropdown">
                     <a href="#" data-bs-toggle="dropdown" class="dropdown-toggle">Pages</a>
@@ -63,6 +68,7 @@
                     </ul>
                 </li>
                 <li><a href="contact.html">Contact</a></li> --}}
+
             </ul>
         </div>
     </div>

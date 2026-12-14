@@ -15,6 +15,6 @@ class IndexController extends Controller
     // Chama a view consultar inscrição
     public function checkEnrollment()
     {
-        return view('site.contact.index');
+        return view('site.checkEnrollments.index');
     }
 }
