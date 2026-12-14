@@ -41,8 +41,8 @@
                 <li class="active"><a href="{{ route('homePage')}}">Home</a></li>
                 <li><a href="{{ route('enrollments.create')}}">Inscrição</a></li>
 
-                {{-- <li><a href="teachers.html">Teachers</a></li>
-                <li><a href="events.html">Events</a></li>
+                <li><a href="{{ route('checkout')}}">Consultar Inscrição</a></li>
+                {{-- <li><a href="events.html">Events</a></li>
                 <li class="dropdown">
                     <a href="#" data-bs-toggle="dropdown" class="dropdown-toggle">Pages</a>
                     <ul class="dropdown-menu">
