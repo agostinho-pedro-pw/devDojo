@@ -38,8 +38,8 @@
 
         <div id="navbar-collapse" class="navbar-collapse collapse">
             <ul class="nav navbar-nav ms-auto">
-                <li class="active"><a href="{{ route('homePage')}}">Home</a></li>
-                <li><a href="{{ route('enrollments.create')}}">Inscrição</a></li>
+                {{-- <li class="active"><a href="{{ route('homePage')}}">Home</a></li> --}}
+                <p><a href="#" class="btn btn-primary">Inscrição</a></p>
 
                 <li><a href="{{ route('checkout')}}">Consultar Inscrição</a></li>
                 {{-- <li><a href="events.html">Events</a></li>

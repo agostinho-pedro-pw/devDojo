@@ -122,6 +122,7 @@
 <body>
     {{-- Todo o corpo da pagina será colocado aqui! --}}
     @yield('content')
+
 </body>
 
 </html>

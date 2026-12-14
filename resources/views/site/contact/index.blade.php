@@ -37,16 +37,6 @@
       <div class="row">
         <div class="col-md-12">
           <div class="row probootstrap-gutter0">
-            <div class="col-md-4" id="probootstrap-sidebar">
-              <div class="probootstrap-sidebar-inner probootstrap-overlap probootstrap-animate">
-                <h3>Páginas</h3>
-                <ul class="probootstrap-side-menu">
-
-                  <li><a href="{{ route('homePage')}}">Home Page</a></li>
-                  <li class="active"><a>Sobre Nós</a></li>
-                </ul>
-              </div>
-            </div>
             <div class="col-md-7 offset-md-1  probootstrap-animate" id="probootstrap-content">
               <h2>Insira o seu Código de inscrição</h2>
               <p>Se por algum acaso esqueceu o codigo de inscrição consulte a direição da instituição</p>
