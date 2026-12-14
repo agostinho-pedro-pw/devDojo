@@ -40,7 +40,7 @@
                 {{-- <li class="active"><a href="{{ route('homePage')}}">Home</a></li> --}}
 
                 <li>
-                    <a href="#" class="btn btn-primary btn-inscricao">Inscrição</a>
+                    <a href="{{ route('site.inscricao') }}" class="btn btn-primary btn-inscricao">Inscrição</a>
                 </li>
 
                 <li>

@@ -64,6 +64,7 @@
                         <span>Inscrição</span>
                     </a>
                     <ul id="enrollmentsSubmenu" class="submenu collapse list-unstyled">
+                        <li><a class="nav-link " href="{{ route('site.inscricao') }}"> inscrição Online</a></li>
                         <li><a class="nav-link " href="{{ route('enrollments.create') }}">Fazer inscrição</a></li>
                         <li><a class="nav-link " href="{{ route('enrollments.index') }}">Listar inscrições</a></li>
                     </ul>
@@ -139,10 +140,9 @@
                     </ul>
                 </li>
             </ul>
-        </div>{{--
+        </div>
         <div class="menu-section">
-            <div class="menu-section-title">Comunicação</div>
-            <ul class="nav flex-column">
+            {{--<ul class="nav flex-column">
                 <li class="nav-item">
                     <a class="nav-link has-submenu " href="javascript:void(0)" data-bs-toggle="collapse"
                         data-bs-target="#mailboxSubmenu" aria-expanded="false">
