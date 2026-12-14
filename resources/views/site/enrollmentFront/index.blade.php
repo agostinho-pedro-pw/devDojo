@@ -42,6 +42,43 @@
     #probootstrap-content>p {
         color: #222;
     }
+
+    /* Ajusta apenas o modal da inscrição. */
+    #paymentModal .modal-dialog {
+        width: calc(100% - 1rem);
+        max-width: 800px;
+    }
+
+    #paymentModal .modal-content {
+        width: 100%;
+        height: auto;
+    }
+
+    #paymentModal .modal-header,
+    #paymentModal .modal-footer {
+        padding: 1.25rem 1.5rem;
+    }
+
+    #paymentModal .modal-body {
+        padding: 1.5rem;
+        font-size: 1.05rem;
+    }
+
+    #paymentModal .modal-body>p {
+        margin-bottom: 1.25rem;
+    }
+
+    #paymentModal .enrollment-reference {
+        padding: 1.25rem !important;
+        margin-bottom: 0.75rem !important;
+        line-height: 1.5;
+    }
+
+    #paymentModal .enrollment-reference-code {
+        font-size: 1.1em;
+        font-weight: 700;
+        overflow-wrap: anywhere;
+    }
 </style>
 @endsection
 
@@ -201,7 +238,7 @@
 @if (!empty($paymentData))
 <div class="modal fade show d-block" id="paymentModal" tabindex="-1" role="dialog" aria-modal="true"
     aria-hidden="false" style="background-color: rgba(0, 0, 0, .5);">
-    <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
         <div class="modal-content bg-white">
             <div class="modal-header">
                 <h5 class="modal-title">Candidatura submetida</h5>
@@ -220,9 +257,10 @@
                 <p>Referências provisórias:</p>
 
                 @foreach ($paymentData['courses'] as $course)
-                <div class="border rounded p-3 mb-2">
+                <div class="border rounded p-3 mb-2 enrollment-reference">
                     <strong>{{ $course['name'] }}</strong><br>
-                    RUPE {{ $course['number'] }}: {{ $course['reference'] }}
+                    RUPE {{ $course['number'] }}:
+                    <strong class="enrollment-reference-code">{{ $course['reference'] }}</strong>
                 </div>
                 @endforeach
 
