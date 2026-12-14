@@ -274,11 +274,15 @@
 
                             <div class="row g-3">
 
-                                {{-- NÚMERO DE ESTUDANTE (gerado automaticamente) --}}
+                                {{-- NÚMERO DE ESTUDANTE: só de leitura com candidatura --}}
                                 <div class="col-md-6">
                                     <label for="studentId" class="form-label">Número de estudante</label>
+                                    @if ($enrollment)
                                     <input type="text" id="studentId" class="form-control" value="{{ $studentId }}"
                                         readonly>
+                                    @else
+                                    <input type="text" id="studentId" class="form-control" value="" disabled>
+                                    @endif
                                 </div>
 
                                 {{-- CURSO: 1 escolhido = só leitura; mais de 1 = lista --}}
