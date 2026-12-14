@@ -180,8 +180,14 @@
                                 {{-- Número de estudante (gerado automaticamente) --}}
                                 <div class="col-md-6">
                                     <label for="studentId" class="form-label">Número de estudante</label>
+                                    @if (! $enrollment)
+                                    {{-- Sem candidatura: campo desativado e vazio --}}
+                                    <input type="text" id="studentId" class="form-control" disabled>
+                                    @else
+                                    {{-- Com candidatura: número de estudante só de leitura --}}
                                     <input type="text" id="studentId" class="form-control" value="{{ $studentId }}"
                                         readonly>
+                                    @endif
                                 </div>
 
                                 {{-- Curso --}}
