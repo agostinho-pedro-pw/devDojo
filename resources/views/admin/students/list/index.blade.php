@@ -13,7 +13,9 @@
 <link rel="stylesheet" href="{{ asset('dashboard/assets/css/registration.css') }}">
 
 <style>
-    /* Filtros encostados à esquerda, por baixo do título */
+    /* ===== ECRÃ ===== */
+
+    /* Filtros alinhados à direita, por baixo do título */
     .registration-page .registration-list-controls {
         display: flex !important;
         flex-wrap: wrap;
@@ -24,14 +26,13 @@
         margin: 0 !important;
     }
 
-
-    .registration-page .registration-list-controls .registration-search {
+    /* Largura da pesquisa e do filtro de cursos */
+    .registration-page .registration-search {
         flex: 0 1 340px !important;
         width: 340px !important;
     }
 
-    /* Todos os cursos: um pouco mais largo */
-    .registration-page .registration-list-controls #courseFilter {
+    .registration-page #courseFilter {
         flex: 0 1 260px !important;
         width: 260px !important;
         text-overflow: ellipsis;
@@ -40,6 +41,61 @@
     /* Esconde "A mostrar 1 até 3 de 3 linhas" */
     .registration-page .pagination-info {
         display: none !important;
+    }
+
+    /* Linha de resumo: escondida no ecrã */
+    .registration-page .print-only {
+        display: none;
+    }
+
+    /* ===== IMPRESSÃO (igual à lista de inscrições) ===== */
+    @media print {
+
+        /* Esconde menu, cabeçalho, rodapé, botões, paginação e a coluna "Ações" */
+        .sidebar,
+        .sidebar-overlay,
+        .search-backdrop,
+        .top-navbar,
+        .dashboard-footer,
+        .alert,
+        /* Botões e filtros: precisa deste seletor para vencer o "display: flex !important" do ecrã */
+        .registration-page .no-print,
+        .registration-page .registration-list-controls,
+        .registration-page .fixed-table-pagination,
+        #registrationTable th:last-child,
+        #registrationTable td:last-child {
+            display: none !important;
+        }
+
+        .main-wrapper {
+            margin-left: 0 !important;
+        }
+
+        .registration-page .dashboard-content {
+            padding: 0;
+        }
+
+        .registration-page .dashboard-card {
+            border: 0;
+            box-shadow: none;
+        }
+
+        .registration-page .print-only {
+            display: block;
+        }
+
+        /* Tira a barra de rolagem da tabela */
+        .registration-page .fixed-table-container,
+        .registration-page .fixed-table-body {
+            overflow: visible !important;
+            height: auto !important;
+        }
+
+        /* Texto longo passa para a linha de baixo, sem cortar na folha */
+        #registrationTable td,
+        #registrationTable .th-inner {
+            white-space: normal !important;
+        }
     }
 </style>
 @endsection
@@ -65,6 +121,7 @@
 
                 <div class="dashboard-row">
                     @php
+                    // Turmas sem repetição, para o filtro
                     $classNames = $registrations->pluck('schoolClass.className')->filter()->unique()->sort();
                     @endphp
 
@@ -75,6 +132,7 @@
                     </div>
 
                     <div class="dashboard-card">
+                        {{-- Título, total e filtros --}}
                         <div class="dashboard-card-header py-4 px-4">
                             <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
                                 <div class="d-flex align-items-center gap-2">
@@ -118,6 +176,9 @@
                             </div>
                         </div>
 
+                        {{-- Resumo que só aparece na impressão --}}
+                        <p class="print-only px-4 pt-3 mb-0 fw-semibold" id="printSummary"></p>
+
                         <div class="dashboard-card-body p-0">
                             @if ($registrations->isEmpty())
                             <div class="px-4 py-5 text-center text-muted">
@@ -126,6 +187,7 @@
                                 <p class="small mb-0">As matrículas realizadas aparecerão aqui.</p>
                             </div>
                             @else
+                            {{-- Bootstrap Table: paginação e pesquisa --}}
                             <table id="registrationTable" class="table table-custom table-hover align-middle mb-0"
                                 data-toggle="table" data-locale="pt-PT"
                                 data-classes="table table-custom table-hover align-middle mb-0" data-pagination="true"
@@ -139,6 +201,7 @@
                                         <th scope="col" data-field="schoolClass">Turma</th>
                                         <th scope="col" data-field="room">Sala</th>
                                         <th scope="col" data-field="period">Turno</th>
+                                        {{-- Manter como última coluna: é escondida na impressão --}}
                                         <th scope="col" data-field="actions" data-searchable="false"
                                             data-halign="center" data-align="center">Ações</th>
                                     </tr>
@@ -212,21 +275,33 @@
     const table = $('#registrationTable');
 
     if (table.length) {
-        const filters = { course: '#courseFilter', schoolClass: '#classFilter' };
-
+        // Filtros por curso e turma
         $('#courseFilter, #classFilter').on('change', function () {
             const active = {};
 
-            $.each(filters, function (field, selector) {
+            $.each({ course: '#courseFilter', schoolClass: '#classFilter' }, function (field, selector) {
                 const value = $(selector).val();
+                // Codifica o texto para coincidir com o HTML da célula
                 if (value) active[field] = $('<div>').text(value).html();
             });
 
             table.bootstrapTable('filterBy', active);
         });
 
-        // Imprime todas as linhas, sem paginação
-        $(window).on('beforeprint afterprint', () => table.bootstrapTable('togglePagination'));
+        // Antes de imprimir: mostra todas as linhas e escreve o resumo
+        $(window).on('beforeprint', function () {
+            table.bootstrapTable('togglePagination');
+
+            const course = $('#courseFilter').val() || 'Todos os cursos';
+            const schoolClass = $('#classFilter').val() || 'Todas as turmas';
+            const total = table.bootstrapTable('getData').length;
+
+            $('#printSummary').text(`Curso: ${course} — Turma: ${schoolClass} — ${total} estudante(s)`);
+        });
+
+        // Depois de imprimir: volta a paginar
+        $(window).on('afterprint', () => table.bootstrapTable('togglePagination'));
+
         $('#printRegistrations').on('click', () => window.print());
     }
 </script>
