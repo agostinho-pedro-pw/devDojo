@@ -13,8 +13,6 @@
 <link rel="stylesheet" href="{{ asset('dashboard/assets/css/registration.css') }}">
 
 <style>
-    /* ===== ECRÃ ===== */
-
     /* Filtros alinhados à direita, por baixo do título */
     .registration-page .registration-list-controls {
         display: flex !important;
@@ -48,7 +46,6 @@
         display: none;
     }
 
-    /* ===== IMPRESSÃO (igual à lista de inscrições) ===== */
     @media print {
 
         /* Esconde menu, cabeçalho, rodapé, botões, paginação e a coluna "Ações" */
