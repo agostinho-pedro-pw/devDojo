@@ -83,7 +83,7 @@
                 de competências e oportunidades para um futuro melhor. Através de um ensino comprometido com a
                 excelência, preparamos estudantes para os desafios do mercado de trabalho e da sociedade.
               </p>
-              <p><a href="#" class="btn btn-primary">Saiba Mais</a></p>
+              {{-- <p><a href="#" class="btn btn-primary">Saiba Mais</a></p> --}}
             </div>
           </div>
         </div>

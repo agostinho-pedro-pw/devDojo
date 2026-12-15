@@ -45,7 +45,7 @@
                   <label for="search">Código da Candidatura ou BI</label>
                   <input type="text" class="form-control" id="search" name="search" value="{{ old('search') }}">
                   @error('search')
-                    <span class="text-danger">{{ $message }}</span>
+                  <div class="alert alert-danger" role="alert">{{ $message }}</div>
                   @enderror
                 </div>
                 <div class="form-group">
@@ -64,39 +64,53 @@
 
 </div>
 
-{{-- Modal com o resultado da consulta da candidatura. --}}
-@if (isset($enrollment))
+{{-- Modal com o resultado da consulta: só aparece se a candidatura existir e não houver erro --}}
+@if (isset($enrollment) && ! $errors->has('search'))
 <div class="modal fade show d-block" id="enrollmentModal" tabindex="-1" role="dialog" aria-modal="true"
-    aria-hidden="false" style="background-color: rgba(0, 0, 0, .5);">
-    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
-        <div class="modal-content bg-white">
-            <div class="modal-header">
-                <h5 class="modal-title">Consulta de candidatura</h5>
-                <a href="{{ route('checkout') }}"
-                    class="ms-auto ml-auto text-dark text-decoration-none border-0 bg-transparent"
-                    style="font-size: 1.75rem; line-height: 1;" aria-label="Fechar" title="Fechar">
-                    &times;
-                </a>
-            </div>
-            <div class="modal-body">
-                <p><strong>Candidato:</strong> {{ $enrollment->fullName }}</p>
-                <p><strong>Cursos pretendidos:</strong></p>
-                @foreach ([$enrollment->course, $enrollment->course2, $enrollment->course3] as $course)
-                    @if ($course)
-                    <p>{{ $course->courseName }}</p>
-                    @endif
-                @endforeach
-                <p>
-                    <strong>Estado:</strong>
-                    @if ($enrollment->status === \App\Models\Enrollment::ACCEPTED_STATUS)
-                    <span class="badge bg-success">Aceite</span>
-                    @else
-                    <span class="badge bg-warning text-dark">Pendente</span>
-                    @endif
-                </p>
-            </div>
-        </div>
+  aria-hidden="false" style="background-color: rgba(0, 0, 0, .5);">
+
+  {{-- Tamanho do modal: largura máxima de 650px (ocupa 95% do ecrã em telemóveis) --}}
+  <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable" style="max-width: 650px; width: 95%;">
+    <div class="modal-content bg-white">
+
+      {{-- Cabeçalho: título e X (fecha e volta à página de consulta) --}}
+      <div class="modal-header px-4 py-3">
+        <h5 class="modal-title">Consulta de candidatura</h5>
+        <a href="{{ route('checkout') }}" class="ms-auto ml-auto text-dark text-decoration-none"
+          style="font-size: 1.75rem; line-height: 1;" aria-label="Fechar" title="Fechar">
+          &times;
+        </a>
+      </div>
+
+      {{-- Corpo: mais espaço (padding) à volta do conteúdo --}}
+      <div class="modal-body px-5 py-4">
+
+        {{-- Nome do candidato --}}
+        <p class="mb-4">
+          <strong>Candidato:</strong>
+          {{ $enrollment->fullName }}
+        </p>
+
+        {{-- Cursos pretendidos: um quadro por curso (os vazios são ignorados) --}}
+        <p class="mb-2"><strong>Cursos pretendidos:</strong></p>
+        @foreach ([$enrollment->course, $enrollment->course2, $enrollment->course3] as $course)
+        @if ($course)
+        <div class="border rounded p-3 mb-2">{{ $course->courseName }}</div>
+        @endif
+        @endforeach
+
+        {{-- Estado: verde se aceite, amarelo se ainda estiver pendente --}}
+        <p class="mt-4 mb-0">
+          <strong>Estado:</strong>
+          @if ($enrollment->status === \App\Models\Enrollment::ACCEPTED_STATUS)
+          <span class="badge bg-success">Aceite</span>
+          @else
+          <span class="badge bg-warning text-dark">Pendente</span>
+          @endif
+        </p>
+      </div>
     </div>
+  </div>
 </div>
 @endif
 

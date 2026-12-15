@@ -38,7 +38,7 @@ class SiteEnrollmentController extends Controller
             return redirect()
                 ->route('checkout')
                 ->withInput()
-                ->withErrors(['search' => 'Candidatura não encontrada']);
+                ->withErrors(['search' => 'O número de candidatura ou de bilhete está incorreto. Tente novamente.']);
         }
 
         return view('site.checkEnrollments.index', ['enrollment' => $enrollment]);
