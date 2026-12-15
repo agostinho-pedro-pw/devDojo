@@ -38,12 +38,15 @@
         <div class="col-md-12">
           <div class="row probootstrap-gutter0">
             <div class="col-md-7 offset-md-1  probootstrap-animate" id="probootstrap-content">
-              <h2>Insira o seu Código de inscrição</h2>
+              <h2>Insira o seu Código de inscrição ou BI</h2>
               <p>Se por algum acaso esqueceu o codigo de inscrição consulte a direição da instituição</p>
-              <form action="#" method="post" class="probootstrap-form">
+              <form action="{{ route('checkEnrollments.search') }}" method="get" class="probootstrap-form">
                 <div class="form-group">
-                  <label for="name">Codigo da Candidatura</label>
-                  <input type="number" class="form-control" id="name" name="name">
+                  <label for="search">Código da Candidatura ou BI</label>
+                  <input type="text" class="form-control" id="search" name="search" value="{{ old('search') }}">
+                  @error('search')
+                    <span class="text-danger">{{ $message }}</span>
+                  @enderror
                 </div>
                 <div class="form-group">
                   <input type="submit" class="btn btn-primary btn-lg" id="submit" name="submit"
@@ -60,6 +63,43 @@
   @include('layouts._site.footer')
 
 </div>
+
+{{-- Modal com o resultado da consulta da candidatura. --}}
+@if (isset($enrollment))
+<div class="modal fade show d-block" id="enrollmentModal" tabindex="-1" role="dialog" aria-modal="true"
+    aria-hidden="false" style="background-color: rgba(0, 0, 0, .5);">
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content bg-white">
+            <div class="modal-header">
+                <h5 class="modal-title">Consulta de candidatura</h5>
+                <a href="{{ route('checkout') }}"
+                    class="ms-auto ml-auto text-dark text-decoration-none border-0 bg-transparent"
+                    style="font-size: 1.75rem; line-height: 1;" aria-label="Fechar" title="Fechar">
+                    &times;
+                </a>
+            </div>
+            <div class="modal-body">
+                <p><strong>Candidato:</strong> {{ $enrollment->fullName }}</p>
+                <p><strong>Cursos pretendidos:</strong></p>
+                @foreach ([$enrollment->course, $enrollment->course2, $enrollment->course3] as $course)
+                    @if ($course)
+                    <p>{{ $course->courseName }}</p>
+                    @endif
+                @endforeach
+                <p>
+                    <strong>Estado:</strong>
+                    @if ($enrollment->status === \App\Models\Enrollment::ACCEPTED_STATUS)
+                    <span class="badge bg-success">Aceite</span>
+                    @else
+                    <span class="badge bg-warning text-dark">Pendente</span>
+                    @endif
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+@endif
+
 <!-- END wrapper -->
 
 

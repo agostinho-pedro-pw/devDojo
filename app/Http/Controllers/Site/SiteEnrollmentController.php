@@ -21,6 +21,29 @@ class SiteEnrollmentController extends Controller
         ]);
     }
 
+    public function search(Request $request): View|RedirectResponse
+    {
+        // Valida o código de inscrição ou o BI submetido no formulário.
+        $validated = $request->validate([
+            'search' => ['required', 'string'],
+        ]);
+
+        // Pesquisa a inscrição pelo código ou pelo BI e carrega os cursos escolhidos.
+        $enrollment = Enrollment::with(['course', 'course2', 'course3'])
+            ->where('enrollmentCode', $validated['search'])
+            ->orWhere('idCard', $validated['search'])
+            ->first();
+
+        if (! $enrollment) {
+            return redirect()
+                ->route('checkout')
+                ->withInput()
+                ->withErrors(['search' => 'Candidatura não encontrada']);
+        }
+
+        return view('site.checkEnrollments.index', ['enrollment' => $enrollment]);
+    }
+
     public function store(Request $request): RedirectResponse
     {
         $data = $request->only([
