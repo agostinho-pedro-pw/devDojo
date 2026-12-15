@@ -73,7 +73,8 @@
   {{-- Tamanho do modal: largura máxima de 650px (ocupa 95% do ecrã em telemóveis) --}}
   <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable" style="width: 510px;
   height: 510px;">
-    <div class="modal-content bg-white">
+    {{-- Cantos arredondados do modal e cabeçalho contido nos cantos --}}
+    <div class="modal-content bg-white" style="border-radius: 12px; overflow: hidden;">
 
       {{-- Cabeçalho: título e X (fecha e volta à página de consulta) --}}
       <div class="modal-header px-4 py-3">
@@ -86,30 +87,39 @@
 
       {{-- Corpo: mais espaço (padding) à volta do conteúdo --}}
       <div class="modal-body px-5 py-4">
+        {{-- Dados agrupados em colunas responsivas --}}
+        <div class="row g-3">
+          <div class="col-12 col-md-4">
+            <small class="text-muted d-block">Candidato</small>
+            <div>{{ $enrollment->fullName }}</div>
+          </div>
 
-        {{-- Nome do candidato --}}
-        <p class="mb-4">
-          <strong>Candidato:</strong>
-          {{ $enrollment->fullName }}
-        </p>
+          {{-- Data da candidatura --}}
+          <div class="col-12 col-md-4">
+            <small class="text-muted d-block">Data da candidatura</small>
+            <div>{{ $enrollment->created_at->format('d/m/Y') }}</div>
+          </div>
 
-        {{-- Cursos pretendidos: um quadro por curso (os vazios são ignorados) --}}
-        <p class="mb-2"><strong>Cursos pretendidos:</strong></p>
-        @foreach ([$enrollment->course, $enrollment->course2, $enrollment->course3] as $course)
-        @if ($course)
-        <div class="border rounded p-3 mb-2">{{ $course->courseName }}</div>
-        @endif
-        @endforeach
+          {{-- Estado: verde se aceite, amarelo se ainda estiver pendente --}}
+          <div class="col-12 col-md-4">
+            <small class="text-muted d-block">Estado</small>
+            @if ($enrollment->status === \App\Models\Enrollment::ACCEPTED_STATUS)
+            <span class="badge bg-success">Aceite</span>
+            @else
+            <span class="badge bg-warning text-dark">Pendente</span>
+            @endif
+          </div>
 
-        {{-- Estado: verde se aceite, amarelo se ainda estiver pendente --}}
-        <p class="mt-4 mb-0">
-          <strong>Estado:</strong>
-          @if ($enrollment->status === \App\Models\Enrollment::ACCEPTED_STATUS)
-          <span class="badge bg-success">Aceite</span>
-          @else
-          <span class="badge bg-warning text-dark">Pendente</span>
-          @endif
-        </p>
+          {{-- Cursos pretendidos: um quadro por curso (os vazios são ignorados) --}}
+          <div class="col-12">
+            <p class="mb-2"><strong>Cursos pretendidos:</strong></p>
+            @foreach ([$enrollment->course, $enrollment->course2, $enrollment->course3] as $course)
+            @if ($course)
+            <div class="border rounded p-3 mb-2">{{ $course->courseName }}</div>
+            @endif
+            @endforeach
+          </div>
+        </div>
       </div>
     </div>
   </div>

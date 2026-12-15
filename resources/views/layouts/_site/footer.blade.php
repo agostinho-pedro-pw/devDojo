@@ -66,8 +66,8 @@
                 </div>
                 <div class="col-md-4 probootstrap-back-to-top">
                     <p>
-                        <a href="#" class="js-backtotop">
-                            Voltar ao topo <i class="icon-arrow-long-up"></i>
+                        <a href="{{ route('dashboard')}}" class="js-backtotop">
+                            ## <i class="icon-arrow-long-up"></i>
                         </a>
                     </p>
                 </div>

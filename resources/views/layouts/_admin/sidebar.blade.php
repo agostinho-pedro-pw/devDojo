@@ -64,10 +64,11 @@
                         <span>Inscrição</span>
                     </a>
                     <ul id="enrollmentsSubmenu" class="submenu collapse list-unstyled">
-                        {{-- <li><a class="nav-link " href="{{ route('enrollmentsWeb.create') }}"> inscrição Online</a>
-                        </li> --}}
+
                         <li><a class="nav-link " href="{{ route('enrollments.create') }}">Fazer inscrição</a></li>
                         <li><a class="nav-link " href="{{ route('enrollments.index') }}">Listar inscrições</a></li>
+                        <li><a class="nav-link " href="{{ route('homePage') }}"> Online</a>
+                        </li>
                     </ul>
                 <li class="nav-item">
                     <a class="nav-link has-submenu " href="javascript:void(0)" data-bs-toggle="collapse"
