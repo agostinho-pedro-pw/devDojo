@@ -13,27 +13,33 @@
 <link rel="stylesheet" href="{{ asset('dashboard/assets/css/registration.css') }}">
 
 <style>
-    /* Filtros alinhados à direita, por baixo do título */
-    .registration-page .registration-list-controls {
-        display: flex !important;
-        flex-wrap: wrap;
-        align-items: center;
-        justify-content: flex-end !important;
-        gap: .5rem;
-        width: 100%;
-        margin: 0 !important;
+    /* Campos do contentor de filtros */
+    .registration-page .registration-filters .form-control,
+    .registration-page .registration-filters .form-select,
+    .registration-page .registration-filters .input-group-text {
+        height: 40px;
+        font-size: 14px;
+        border-radius: 8px;
     }
 
-    /* Largura da pesquisa e do filtro de cursos */
-    .registration-page .registration-search {
-        flex: 0 1 340px !important;
-        width: 340px !important;
-    }
-
-    .registration-page #courseFilter {
-        flex: 0 1 260px !important;
-        width: 260px !important;
+    .registration-page .registration-filters .form-select {
         text-overflow: ellipsis;
+    }
+
+    /* Une o ícone ao campo de pesquisa */
+    .registration-page .registration-filters .input-group-text {
+        border-radius: 8px 0 0 8px;
+    }
+
+    .registration-page .registration-filters .input-group .form-control {
+        border-radius: 0 8px 8px 0;
+    }
+
+    /* No telemóvel a pesquisa deixa de ocupar 2 colunas */
+    @media (max-width: 767.98px) {
+        .registration-page .registration-filters>div[style*="span 2"] {
+            grid-column: auto !important;
+        }
     }
 
     /* Esconde "A mostrar 1 até 3 de 3 linhas" */
@@ -48,16 +54,15 @@
 
     @media print {
 
-        /* Esconde menu, cabeçalho, rodapé, botões, paginação e a coluna "Ações" */
+        /* Esconde menu, cabeçalho, rodapé, botões, filtros, paginação e a coluna "Ações" */
         .sidebar,
         .sidebar-overlay,
         .search-backdrop,
         .top-navbar,
         .dashboard-footer,
         .alert,
-        /* Botões e filtros: precisa deste seletor para vencer o "display: flex !important" do ecrã */
+        /* Precisa deste seletor para vencer o "display: flex !important" do Bootstrap (d-flex) */
         .registration-page .no-print,
-        .registration-page .registration-list-controls,
         .registration-page .fixed-table-pagination,
         #registrationTable th:last-child,
         #registrationTable td:last-child {
@@ -122,57 +127,71 @@
                     $classNames = $registrations->pluck('schoolClass.className')->filter()->unique()->sort();
                     @endphp
 
-                    <div class="d-flex justify-content-end mb-3 no-print">
-                        <a href="{{ route('registrations.create') }}" class="btn btn-primary">
-                            <i class="bi bi-plus me-1" aria-hidden="true"></i>Adicionar Matrícula
-                        </a>
+                    {{-- 1) Título e total à esquerda, botões à direita (sem cartão) --}}
+                    <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+                        <div>
+                            <div class="d-flex align-items-center gap-2 mb-1">
+                                <h1 class="h3 fw-bold mb-0">Estudantes matriculados</h1>
+                                <span class="badge bg-primary-subtle text-primary">
+                                    {{ method_exists($registrations, 'total') ? $registrations->total() :
+                                    $registrations->count() }}
+                                </span>
+                            </div>
+                            <p class="text-muted mb-0">Gerir as matrículas da instituição</p>
+                        </div>
+
+                        <div class="d-flex flex-wrap gap-2 no-print">
+                            <a href="{{ route('registrations.create') }}" class="btn btn-primary">
+                                <i class="bi bi-plus-circle me-2" aria-hidden="true"></i>Adicionar Matrícula
+                            </a>
+                            <button type="button" id="printRegistrations" class="btn btn-outline-secondary"
+                                @disabled($registrations->isEmpty())>
+                                <i class="bi bi-printer me-2" aria-hidden="true"></i>Imprimir
+                            </button>
+                        </div>
                     </div>
 
-                    <div class="dashboard-card">
-                        {{-- Título, total e filtros --}}
-                        <div class="dashboard-card-header py-4 px-4">
-                            <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
-                                <div class="d-flex align-items-center gap-2">
-                                    <h5 class="mb-0">Estudantes matriculados</h5>
-                                    <span class="badge bg-primary-subtle text-primary">
-                                        {{ method_exists($registrations, 'total') ? $registrations->total() :
-                                        $registrations->count() }}
-                                    </span>
-                                </div>
+                    {{-- 2) Contentor dos filtros (separado): curso, turma e pesquisa --}}
+                    <div class="dashboard-card mb-3 no-print">
+                        <div class="dashboard-grid grid-cols-4 mb-3 registration-filters">
+                            <div>
+                                <label for="courseFilter" class="form-label small">Curso</label>
+                                <select id="courseFilter" class="form-select" aria-label="Filtrar por curso"
+                                    @disabled($registrations->isEmpty())>
+                                    <option value="">Todos os cursos</option>
+                                    @foreach ($courseNames as $courseName)
+                                    <option value="{{ $courseName }}">{{ $courseName }}</option>
+                                    @endforeach
+                                </select>
+                            </div>
 
-                                <div class="registration-list-controls no-print">
-                                    <div class="input-group registration-search">
-                                        <span class="input-group-text"><i class="bi bi-search"
-                                                aria-hidden="true"></i></span>
-                                        <input type="search" id="registrationSearch" class="form-control"
-                                            placeholder="Pesquisar..." aria-label="Pesquisar matrículas"
-                                            @disabled($registrations->isEmpty())>
-                                    </div>
+                            <div>
+                                <label for="classFilter" class="form-label small">Turma</label>
+                                <select id="classFilter" class="form-select" aria-label="Filtrar por turma"
+                                    @disabled($registrations->isEmpty())>
+                                    <option value="">Todas as turmas</option>
+                                    @foreach ($classNames as $className)
+                                    <option value="{{ $className }}">{{ $className }}</option>
+                                    @endforeach
+                                </select>
+                            </div>
 
-                                    <select id="courseFilter" class="form-select registration-course-filter"
-                                        aria-label="Filtrar por curso" @disabled($registrations->isEmpty())>
-                                        <option value="">Todos os cursos</option>
-                                        @foreach ($courseNames as $courseName)
-                                        <option value="{{ $courseName }}">{{ $courseName }}</option>
-                                        @endforeach
-                                    </select>
-
-                                    <select id="classFilter" class="form-select registration-course-filter"
-                                        aria-label="Filtrar por turma" @disabled($registrations->isEmpty())>
-                                        <option value="">Todas as turmas</option>
-                                        @foreach ($classNames as $className)
-                                        <option value="{{ $className }}">{{ $className }}</option>
-                                        @endforeach
-                                    </select>
-
-                                    <button type="button" id="printRegistrations" class="btn btn-outline-primary"
+                            {{-- A pesquisa ocupa 2 colunas para fechar a linha --}}
+                            <div style="grid-column: span 2;">
+                                <label for="registrationSearch" class="form-label small">Pesquisa</label>
+                                <div class="input-group">
+                                    <span class="input-group-text"><i class="bi bi-search"
+                                            aria-hidden="true"></i></span>
+                                    <input type="search" id="registrationSearch" class="form-control"
+                                        placeholder="Pesquisar..." aria-label="Pesquisar matrículas"
                                         @disabled($registrations->isEmpty())>
-                                        <i class="bi bi-printer me-1" aria-hidden="true"></i>Imprimir
-                                    </button>
                                 </div>
                             </div>
                         </div>
+                    </div>
 
+                    {{-- 3) Contentor da tabela (só a tabela) --}}
+                    <div class="dashboard-card">
                         {{-- Resumo que só aparece na impressão --}}
                         <p class="print-only px-4 pt-3 mb-0 fw-semibold" id="printSummary"></p>
 

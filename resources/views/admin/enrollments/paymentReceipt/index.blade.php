@@ -28,6 +28,13 @@
             color: #666;
             font-size: 12px;
         }
+
+        .codigo-inscricao {
+            margin: 20px 0;
+            text-align: center;
+            font-size: 24px;
+            font-weight: bold;
+        }
     </style>
 </head>
 
@@ -47,6 +54,15 @@
         RUPE {{ $course['number'] }}: {{ $course['reference'] }}
     </div>
     @endforeach
+
+    @if (request()->routeIs('enrollmentsWeb.receipt'))
+    @php
+        $enrollmentCode = \App\Models\Enrollment::findOrFail(session('enrollmentReceiptId'))->enrollmentCode;
+    @endphp
+    <p class="codigo-inscricao">
+        {{ str_starts_with($enrollmentCode, '#') ? $enrollmentCode : '#'.$enrollmentCode }}
+    </p>
+    @endif
 
     <p class="aviso">
         Referências provisórias para teste; ainda não permitem pagamento.

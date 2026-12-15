@@ -18,51 +18,25 @@
         padding: 24px;
     }
 
-    /* Filtros por baixo do título, encostados à direita */
-    .enrollment-page .enrollment-list-controls {
-        display: flex;
-        align-items: center;
-        flex-wrap: wrap;
-        justify-content: flex-end;
-        gap: 12px;
-        width: 100%;
-        padding-top: 16px;
-        border-top: 1px solid rgba(128, 128, 128, 0.2);
-    }
-
-    .enrollment-page .enrollment-search {
-        flex: 0 1 340px;
-        width: 340px;
-    }
-
-    .enrollment-page .enrollment-course-filter,
-    .enrollment-page .enrollment-list-controls form {
-        flex: 0 0 200px;
-        width: 200px;
-        margin: 0;
-    }
-
-    .enrollment-page .enrollment-course-filter {
-        flex: 0 1 260px;
-        width: 260px;
-        text-overflow: ellipsis;
-    }
-
-    .enrollment-page .enrollment-list-controls .form-control,
-    .enrollment-page .enrollment-list-controls .form-select,
-    .enrollment-page .enrollment-list-controls .input-group-text,
-    .enrollment-page .enrollment-list-controls .btn {
+    /* Campos do contentor de filtros */
+    .enrollment-page .enrollment-filters .form-control,
+    .enrollment-page .enrollment-filters .form-select,
+    .enrollment-page .enrollment-filters .input-group-text {
         height: 40px;
         font-size: 14px;
         border-radius: 8px;
     }
 
+    .enrollment-page .enrollment-filters .form-select {
+        text-overflow: ellipsis;
+    }
+
     /* Une o ícone ao campo de pesquisa */
-    .enrollment-page .enrollment-search .input-group-text {
+    .enrollment-page .enrollment-filters .input-group-text {
         border-radius: 8px 0 0 8px;
     }
 
-    .enrollment-page .enrollment-search .form-control {
+    .enrollment-page .enrollment-filters .input-group .form-control {
         border-radius: 0 8px 8px 0;
     }
 
@@ -151,12 +125,9 @@
             padding: 16px;
         }
 
-        .enrollment-page .enrollment-search,
-        .enrollment-page .enrollment-course-filter,
-        .enrollment-page .enrollment-list-controls form,
-        .enrollment-page .enrollment-list-controls .btn {
-            flex: 1 1 100%;
-            width: 100%;
+        /* No telemóvel a pesquisa deixa de ocupar 2 colunas */
+        .enrollment-page .enrollment-filters>div[style*="span 2"] {
+            grid-column: auto !important;
         }
     }
 
@@ -236,68 +207,81 @@
                 </div>
                 @endif
 
+                {{-- Garante que $enrollments existe, mesmo que o controller não o envie --}}
+                @php
+                $enrollments = $enrollments ?? collect();
+                @endphp
+
                 <div class="dashboard-row">
-                    {{-- Título da secção --}}
-                    <div class="mb-4">
-                        <h2 class="h5 fw-semibold text-gray-800 mb-0"></h2>
+                    {{-- 1) Título e total à esquerda, botões à direita (sem cartão) --}}
+                    <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+                        <div>
+                            <div class="d-flex align-items-center gap-2 mb-1">
+                                <h1 class="h3 fw-bold mb-0">Candidaturas submetidas</h1>
+
+                                <span class="badge bg-primary-subtle text-primary">
+                                    {{ $enrollments->isEmpty() ? 0 : $enrollments->total() }}
+                                </span>
+                            </div>
+                            <p class="text-muted mb-0">Gerir as candidaturas de matrícula</p>
+                        </div>
+
+                        <div class="d-flex flex-wrap gap-2 no-print">
+                            <a href="{{ route('enrollments.create') }}" class="btn btn-primary">
+                                <i class="bi bi-plus-circle me-2" aria-hidden="true"></i>Nova Candidatura
+                            </a>
+                            <button type="button" id="printEnrollments" class="btn btn-outline-secondary"
+                                @disabled($enrollments->isEmpty())>
+                                <i class="bi bi-printer me-2" aria-hidden="true"></i>Imprimir
+                            </button>
+                        </div>
                     </div>
 
-                    {{-- Garante que $enrollments existe, mesmo que o controller não o envie --}}
-                    @php
-                    $enrollments = $enrollments ?? collect();
-                    @endphp
+                    {{-- 2) Contentor dos filtros (separado): curso, estado e pesquisa --}}
+                    <div class="dashboard-card mb-3 no-print">
+                        <div class="dashboard-grid grid-cols-4 mb-3 enrollment-filters">
+                            <div>
+                                <label for="courseFilter" class="form-label small">Curso</label>
+                                <select id="courseFilter" class="form-select" aria-label="Filtrar por curso"
+                                    @disabled($enrollments->isEmpty())>
+                                    <option value="">Todos os cursos</option>
+                                    @foreach ($enrollments->pluck('course.courseName')->filter()->unique()->sort()
+                                    as $courseName)
+                                    <option value="{{ $courseName }}">{{ $courseName }}</option>
+                                    @endforeach
+                                </select>
+                            </div>
 
-                    <div class="dashboard-card">
-                        {{-- Cabeçalho do cartão: título, total, pesquisa, imprimir e nova candidatura --}}
-                        <div class="dashboard-card-header py-4 px-4">
-                            <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
-                                {{-- Título e total de candidaturas --}}
-                                <div class="d-flex align-items-center gap-2">
-                                    <h5 class="mb-0">Candidaturas submetidas</h5>
-
-                                    <span class="badge bg-primary-subtle text-primary">
-                                        {{ $enrollments->isEmpty() ? 0 : $enrollments->total() }}
-                                    </span>
-                                </div>
-
-                                {{-- Pesquisa, filtro e ações da lista --}}
-                                <div class="enrollment-list-controls no-print">
-                                    <div class="input-group enrollment-search">
-                                        <span class="input-group-text"><i class="bi bi-search"
-                                                aria-hidden="true"></i></span>
-                                        <input type="search" id="enrollmentSearch" class="form-control"
-                                            placeholder="Pesquisar candidaturas..." aria-label="Pesquisar candidaturas"
-                                            @disabled($enrollments->isEmpty())>
-                                    </div>
-                                    <select id="courseFilter" class="form-select enrollment-course-filter"
-                                        aria-label="Filtrar por curso" @disabled($enrollments->isEmpty())>
-                                        <option value="">Todos os cursos</option>
-                                        @foreach ($enrollments->pluck('course.courseName')->filter()->unique()->sort()
-                                        as $courseName)
-                                        <option value="{{ $courseName }}">{{ $courseName }}</option>
+                            <div>
+                                <label for="statusFilter" class="form-label small">Estado</label>
+                                <form method="GET" action="{{ url()->current() }}" class="m-0">
+                                    <select id="statusFilter" name="status" class="form-select"
+                                        aria-label="Filtrar por estado" onchange="this.form.submit()">
+                                        @foreach ($statusOptions as $value => $label)
+                                        <option value="{{ $value }}" @selected($status===$value)>
+                                            {{ $label }}
+                                        </option>
                                         @endforeach
                                     </select>
-                                    <form method="GET" action="{{ url()->current() }}">
-                                        <select name="status" class="form-select" aria-label="Filtrar por estado"
-                                            onchange="this.form.submit()">
-                                            @foreach ($statusOptions as $value => $label)
-                                            <option value="{{ $value }}" @selected($status===$value)>
-                                                {{ $label }}
-                                            </option>
-                                            @endforeach
-                                        </select>
-                                    </form>
-                                    <button type="button" id="printEnrollments" class="btn btn-outline-primary"
+                                </form>
+                            </div>
+
+                            {{-- A pesquisa ocupa 2 colunas para fechar a linha --}}
+                            <div style="grid-column: span 2;">
+                                <label for="enrollmentSearch" class="form-label small">Pesquisa</label>
+                                <div class="input-group">
+                                    <span class="input-group-text"><i class="bi bi-search"
+                                            aria-hidden="true"></i></span>
+                                    <input type="search" id="enrollmentSearch" class="form-control"
+                                        placeholder="Pesquisar candidaturas..." aria-label="Pesquisar candidaturas"
                                         @disabled($enrollments->isEmpty())>
-                                        <i class="bi bi-printer me-1" aria-hidden="true"></i>Imprimir
-                                    </button>
-                                    <a href="{{ route('enrollments.create') }}" class="btn btn-primary">
-                                        <i class="bi bi-plus me-1" aria-hidden="true"></i>Nova Candidatura
-                                    </a>
                                 </div>
                             </div>
                         </div>
+                    </div>
 
+                    {{-- 3) Contentor da tabela (só a tabela) --}}
+                    <div class="dashboard-card">
                         {{-- Resumo que só aparece na impressão: curso filtrado e total de candidatos --}}
                         <p class="print-only px-4 pt-3 mb-0 fw-semibold" id="printSummary"></p>
 
@@ -315,6 +299,7 @@
                             </div>
                             @else
                             {{-- Datatable de candidaturas (pesquisa e paginação) --}}
+                            <br>
                             <table id="enrollmentsTable" class="table table-custom table-hover align-middle mb-0"
                                 data-toggle="table" data-theme="bootstrap5" data-locale="pt-PT"
                                 data-classes="table table-custom table-hover align-middle mb-0" data-search="true"

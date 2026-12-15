@@ -79,6 +79,13 @@
         font-weight: 700;
         overflow-wrap: anywhere;
     }
+
+    #paymentModal .enrollment-code {
+        margin: 1.25rem 0;
+        text-align: center;
+        font-size: 1.5rem;
+        font-weight: 700;
+    }
 </style>
 @endsection
 
@@ -236,8 +243,11 @@
 <script src="{{ asset('site/js/custom.js')}}"></script>
 
 @if (!empty($paymentData))
-<div class="modal fade show d-block" id="paymentModal" tabindex="-1" role="dialog" aria-modal="true"
-    aria-hidden="false" style="background-color: rgba(0, 0, 0, .5);">
+@php
+$enrollmentCode = \App\Models\Enrollment::findOrFail(session('enrollmentReceiptId'))->enrollmentCode;
+@endphp
+<div class="modal fade show d-block" id="paymentModal" tabindex="-1" role="dialog" aria-modal="true" aria-hidden="false"
+    style="background-color: rgba(0, 0, 0, .5);">
     <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
         <div class="modal-content bg-white">
             <div class="modal-header">
@@ -263,6 +273,11 @@
                     <strong class="enrollment-reference-code">{{ $course['reference'] }}</strong>
                 </div>
                 @endforeach
+
+                <p class="enrollment-code">
+                    Cód. da inscrição: {{ str_starts_with($enrollmentCode, '#') ? $enrollmentCode : '#'.$enrollmentCode
+                    }}
+                </p>
 
                 <small class="text-muted">
                     Referências provisórias para teste.
