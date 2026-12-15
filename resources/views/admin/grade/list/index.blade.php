@@ -11,6 +11,30 @@
 <link rel="stylesheet" crossorigin href="{{ asset('dashboard/assets/dist/assets/main-DVYj-QCH.css') }}">
 
 <link rel="stylesheet" href="{{ asset('dashboard/assets/css/grade.css')}}">
+
+<style>
+    /* Campo de pesquisa: altura 40px e cantos arredondados */
+    .class-filters .form-control,
+    .class-filters .input-group-text {
+        height: 40px;
+        font-size: 14px;
+    }
+
+    .class-filters .input-group-text {
+        border-radius: 8px 0 0 8px;
+    }
+
+    .class-filters .input-group .form-control {
+        border-radius: 0 8px 8px 0;
+    }
+
+    /* No telemóvel a pesquisa deixa de ocupar 2 colunas */
+    @media (max-width: 767.98px) {
+        .class-filters>div[style*="span 2"] {
+            grid-column: auto !important;
+        }
+    }
+</style>
 @endsection
 
 @section('content')
@@ -30,42 +54,52 @@
             <div class="alert alert-success" role="alert">{{ session('success') }}</div>
             @endif
 
-            {{-- Título da página --}}
-            <div class="mb-4">
-                <h1 class="h3 fw-bold mb-1">Listar Classes</h1>
-                <p class="text-muted mb-0">Gerir as classes.</p>
+            {{-- 1) Título e total à esquerda, botões à direita (sem cartão) --}}
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+                <div>
+                    <div class="d-flex align-items-center gap-2 mb-1">
+                        <h1 class="h3 fw-bold mb-0">Listar Classes</h1>
+                        <span class="badge bg-primary-subtle text-primary">{{ $classLevels->count() }}</span>
+                    </div>
+                    <p class="text-muted mb-0">Gerir as classes</p>
+                </div>
+
+                <div class="d-flex flex-wrap gap-2 no-print">
+                    {{-- Criar nova classe --}}
+                    <a href="{{ route('classes.create') }}" class="btn btn-primary">
+                        <i class="bi bi-plus-circle me-2" aria-hidden="true"></i>Adicionar Classe
+                    </a>
+
+                    {{-- Imprime a lista de classes --}}
+                    <button type="button" class="btn btn-outline-secondary" onclick="window.print()"
+                        @disabled($classLevels->isEmpty())>
+                        <i class="bi bi-printer me-2" aria-hidden="true"></i>Imprimir
+                    </button>
+                </div>
             </div>
 
-            <div class="dashboard-card">
-                {{-- Cabeçalho do cartão: título, total, pesquisa, imprimir e adicionar classe --}}
-                <div class="dashboard-card-header py-4 px-4">
-                    <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
-                        <div class="d-flex align-items-center gap-2">
-                            <h5 class="mb-0">Classes registadas</h5>
+            {{-- 2) Contentor do filtro (separado): pesquisa --}}
+            <div class="dashboard-card mb-3 no-print">
+                <div class="dashboard-grid grid-cols-4 mb-3 class-filters">
+                    {{-- A pesquisa ocupa 2 colunas --}}
+                    <div style="grid-column: span 2;">
+                        <label for="classSearch" class="form-label small">Pesquisa</label>
 
-                            <span class="badge bg-primary-subtle text-primary">{{ $classLevels->count() }}</span>
-                        </div>
-
-                        <div class="d-flex flex-wrap gap-2 no-print">
-                            {{-- Pesquisa: filtra as linhas da tabela (script no fim da página) --}}
+                        {{-- Pesquisa: filtra as linhas da tabela (script no fim da página) --}}
+                        <div class="input-group">
+                            <span class="input-group-text">
+                                <i class="bi bi-search" aria-hidden="true"></i>
+                            </span>
                             <input type="search" id="classSearch" class="form-control"
-                                placeholder="Pesquisar classes..." aria-label="Pesquisar classes" style="width: 260px"
+                                placeholder="Pesquisar classes..." aria-label="Pesquisar classes"
                                 @disabled($classLevels->isEmpty())>
-
-                            {{-- Imprime a lista de classes --}}
-                            <button type="button" class="btn btn-outline-primary" onclick="window.print()"
-                                @disabled($classLevels->isEmpty())>
-                                <i class="bi bi-printer me-1" aria-hidden="true"></i>Imprimir
-                            </button>
-
-                            {{-- Criar nova classe --}}
-                            <a href="{{ route('classes.create') }}" class="btn btn-primary">
-                                <i class="bi bi-plus me-1" aria-hidden="true"></i>Adicionar Classe
-                            </a>
                         </div>
                     </div>
                 </div>
+            </div>
 
+            {{-- 3) Contentor da tabela (só a tabela) --}}
+            <div class="dashboard-card">
                 {{-- Estado vazio: quando não há classes --}}
                 @if ($classLevels->isEmpty())
                 <div class="py-4 text-center text-muted">Nenhuma classe encontrada.</div>

@@ -56,6 +56,32 @@
         box-shadow: 0 1px 3px #0000001a
     }
 
+    /* Campo de pesquisa: altura 40px e cantos arredondados */
+    .schoolclass-filters .form-control,
+    .schoolclass-filters .input-group-text {
+        height: 40px;
+        font-size: 14px
+    }
+
+    .schoolclass-filters .input-group-text {
+        border-radius: 8px 0 0 8px
+    }
+
+    .schoolclass-filters .input-group .form-control {
+        border-radius: 0 8px 8px 0
+    }
+
+    /* No telemóvel a pesquisa deixa de ocupar 2 colunas */
+    @media (max-width: 767.98px) {
+        .dashboard-content {
+            padding: 16px
+        }
+
+        .schoolclass-filters>div[style*="span 2"] {
+            grid-column: auto !important
+        }
+    }
+
     /* Hover das linhas da tabela */
     #schoolClassTable.table-hover tbody tr {
         transition: background-color .15s ease
@@ -164,42 +190,52 @@
             <div class="alert alert-success" role="alert">{{ session('success') }}</div>
             @endif
 
-            {{-- Título da página --}}
-            <div class="mb-4">
-                <h1 class="h3 fw-bold mb-1">Listar Turmas</h1>
-                <p class="text-muted mb-0">Gerir as turmas da instituição.</p>
+            {{-- 1) Título e total à esquerda, botões à direita (sem cartão) --}}
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+                <div>
+                    <div class="d-flex align-items-center gap-2 mb-1">
+                        <h1 class="h3 fw-bold mb-0">Listar Turmas</h1>
+                        <span class="badge bg-primary-subtle text-primary">{{ $schoolClasses->count() }}</span>
+                    </div>
+                    <p class="text-muted mb-0">Gerir as turmas da instituição</p>
+                </div>
+
+                <div class="d-flex flex-wrap gap-2 no-print">
+                    {{-- Criar nova turma --}}
+                    <a href="{{ route('schoolClasses.create') }}" class="btn btn-primary">
+                        <i class="bi bi-plus-circle me-2" aria-hidden="true"></i>Adicionar Turma
+                    </a>
+
+                    {{-- Imprime a lista de turmas --}}
+                    <button type="button" class="btn btn-outline-secondary" onclick="window.print()"
+                        @disabled($schoolClasses->isEmpty())>
+                        <i class="bi bi-printer me-2" aria-hidden="true"></i>Imprimir
+                    </button>
+                </div>
             </div>
 
-            <div class="dashboard-card">
-                {{-- Cabeçalho do cartão: título, total, pesquisa, imprimir e adicionar turma --}}
-                <div class="dashboard-card-header py-4 px-4">
-                    <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
-                        <div class="d-flex align-items-center gap-2">
-                            <h5 class="mb-0">Turmas registadas</h5>
+            {{-- 2) Contentor do filtro (separado): pesquisa --}}
+            <div class="dashboard-card mb-3 no-print">
+                <div class="dashboard-grid grid-cols-4 mb-3 schoolclass-filters">
+                    {{-- A pesquisa ocupa 2 colunas --}}
+                    <div style="grid-column: span 2;">
+                        <label for="schoolClassSearch" class="form-label small">Pesquisa</label>
 
-                            <span class="badge bg-primary-subtle text-primary">{{ $schoolClasses->count() }}</span>
-                        </div>
-
-                        <div class="d-flex flex-wrap gap-2 no-print">
-                            {{-- Pesquisa: filtra as linhas da tabela (script no fim da página) --}}
+                        {{-- Pesquisa: filtra as linhas da tabela (script no fim da página) --}}
+                        <div class="input-group">
+                            <span class="input-group-text">
+                                <i class="bi bi-search" aria-hidden="true"></i>
+                            </span>
                             <input type="search" id="schoolClassSearch" class="form-control"
-                                placeholder="Pesquisar turmas..." aria-label="Pesquisar turmas" style="width: 260px"
+                                placeholder="Pesquisar turmas..." aria-label="Pesquisar turmas"
                                 @disabled($schoolClasses->isEmpty())>
-
-                            {{-- Imprime a lista de turmas --}}
-                            <button type="button" class="btn btn-outline-primary" onclick="window.print()"
-                                @disabled($schoolClasses->isEmpty())>
-                                <i class="bi bi-printer me-1" aria-hidden="true"></i>Imprimir
-                            </button>
-
-                            {{-- Criar nova turma --}}
-                            <a href="{{ route('schoolClasses.create') }}" class="btn btn-primary">
-                                <i class="bi bi-plus me-1" aria-hidden="true"></i>Adicionar Turma
-                            </a>
                         </div>
                     </div>
                 </div>
+            </div>
 
+            {{-- 3) Contentor da tabela (só a tabela) --}}
+            <div class="dashboard-card">
                 {{-- Estado vazio: quando não há turmas --}}
                 @if ($schoolClasses->isEmpty())
                 <div class="py-4 text-center text-muted">Nenhuma turma encontrada.</div>

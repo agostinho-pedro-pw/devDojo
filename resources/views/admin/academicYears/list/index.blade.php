@@ -56,6 +56,32 @@
         box-shadow: 0 1px 3px #0000001a
     }
 
+    /* Campo de pesquisa: altura 40px e cantos arredondados */
+    .academicyear-filters .form-control,
+    .academicyear-filters .input-group-text {
+        height: 40px;
+        font-size: 14px
+    }
+
+    .academicyear-filters .input-group-text {
+        border-radius: 8px 0 0 8px
+    }
+
+    .academicyear-filters .input-group .form-control {
+        border-radius: 0 8px 8px 0
+    }
+
+    /* No telemóvel a pesquisa deixa de ocupar 2 colunas */
+    @media (max-width: 767.98px) {
+        .dashboard-content {
+            padding: 16px
+        }
+
+        .academicyear-filters>div[style*="span 2"] {
+            grid-column: auto !important
+        }
+    }
+
     /* Hover das linhas da tabela */
     #academicYearTable.table-hover tbody tr {
         transition: background-color .15s ease
@@ -164,42 +190,52 @@
             <div class="alert alert-success" role="alert">{{ session('success') }}</div>
             @endif
 
-            {{-- Título da página --}}
-            <div class="mb-4">
-                <h1 class="h3 fw-bold mb-1">Listar Anos Letivos</h1>
-                <p class="text-muted mb-0">Gerir os anos letivos da instituição.</p>
+            {{-- 1) Título e total à esquerda, botões à direita (sem cartão) --}}
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+                <div>
+                    <div class="d-flex align-items-center gap-2 mb-1">
+                        <h1 class="h3 fw-bold mb-0">Listar Anos Letivos</h1>
+                        <span class="badge bg-primary-subtle text-primary">{{ $academicYears->count() }}</span>
+                    </div>
+                    <p class="text-muted mb-0">Gerir os anos letivos da instituição</p>
+                </div>
+
+                <div class="d-flex flex-wrap gap-2 no-print">
+                    {{-- Criar novo ano letivo --}}
+                    <a href="{{ route('academicYears.create') }}" class="btn btn-primary">
+                        <i class="bi bi-plus-circle me-2" aria-hidden="true"></i>Adicionar Ano Letivo
+                    </a>
+
+                    {{-- Imprime a lista de anos letivos --}}
+                    <button type="button" class="btn btn-outline-secondary" onclick="window.print()"
+                        @disabled($academicYears->isEmpty())>
+                        <i class="bi bi-printer me-2" aria-hidden="true"></i>Imprimir
+                    </button>
+                </div>
             </div>
 
-            <div class="dashboard-card">
-                {{-- Cabeçalho do cartão: título, total, pesquisa, imprimir e adicionar ano letivo --}}
-                <div class="dashboard-card-header py-4 px-4">
-                    <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
-                        <div class="d-flex align-items-center gap-2">
-                            <h5 class="mb-0">Anos letivos registados</h5>
+            {{-- 2) Contentor do filtro (separado): pesquisa --}}
+            <div class="dashboard-card mb-3 no-print">
+                <div class="dashboard-grid grid-cols-4 mb-3 academicyear-filters">
+                    {{-- A pesquisa ocupa 2 colunas --}}
+                    <div style="grid-column: span 2;">
+                        <label for="academicYearSearch" class="form-label small">Pesquisa</label>
 
-                            <span class="badge bg-primary-subtle text-primary">{{ $academicYears->count() }}</span>
-                        </div>
-
-                        <div class="d-flex flex-wrap gap-2 no-print">
-                            {{-- Pesquisa: filtra as linhas da tabela (script no fim da página) --}}
+                        {{-- Pesquisa: filtra as linhas da tabela (script no fim da página) --}}
+                        <div class="input-group">
+                            <span class="input-group-text">
+                                <i class="bi bi-search" aria-hidden="true"></i>
+                            </span>
                             <input type="search" id="academicYearSearch" class="form-control"
                                 placeholder="Pesquisar anos letivos..." aria-label="Pesquisar anos letivos"
-                                style="width: 260px" @disabled($academicYears->isEmpty())>
-
-                            {{-- Imprime a lista de anos letivos --}}
-                            <button type="button" class="btn btn-outline-primary" onclick="window.print()"
                                 @disabled($academicYears->isEmpty())>
-                                <i class="bi bi-printer me-1" aria-hidden="true"></i>Imprimir
-                            </button>
-
-                            {{-- Criar novo ano letivo --}}
-                            <a href="{{ route('academicYears.create') }}" class="btn btn-primary">
-                                <i class="bi bi-plus me-1" aria-hidden="true"></i>Adicionar Ano Letivo
-                            </a>
                         </div>
                     </div>
                 </div>
+            </div>
 
+            {{-- 3) Contentor da tabela (só a tabela) --}}
+            <div class="dashboard-card">
                 {{-- Estado vazio: quando não há anos letivos --}}
                 @if ($academicYears->isEmpty())
                 <div class="py-4 text-center text-muted">Nenhum ano letivo encontrado.</div>

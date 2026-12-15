@@ -10,7 +10,7 @@
                         para o seu desenvolvimento e para a construção de um futuro melhor.
                     </p>
 
-                    <h3>Redes Sociais</h3>
+                    {{-- <h3>Redes Sociais</h3>
                     <ul class="probootstrap-footer-social">
                         <li><a href="#"><i class="icon-twitter"></i></a></li>
                         <li><a href="#"><i class="icon-facebook"></i></a></li>
@@ -18,7 +18,7 @@
                         <li><a href="#"><i class="icon-dribbble"></i></a></li>
                         <li><a href="#"><i class="icon-linkedin"></i></a></li>
                         <li><a href="#"><i class="icon-youtube"></i></a></li>
-                    </ul>
+                    </ul> --}}
                 </div>
             </div>
 
@@ -26,11 +26,9 @@
                 <div class="probootstrap-footer-widget">
                     <h3>Links Rápidos</h3>
                     <ul>
-                        <li><a href="#">Início</a></li>
-                        <li><a href="#">Cursos</a></li>
-                        <li><a href="#">Professores</a></li>
-                        <li><a href="#">Notícias</a></li>
-                        <li><a href="#">Contactos</a></li>
+                        <li><a href="{{ route('homePage')}}">Início</a></li>
+                        <li><a href="{{ route('enrollmentsWeb.create')}}">Inscrições</a></li>
+                        <li><a href="{{ route('checkout')}}">Consultar Inscrição</a></li>
                     </ul>
                 </div>
             </div>
@@ -66,7 +64,6 @@
                         &copy; 2026 Todos os direitos reservados.
                     </p>
                 </div>
-
                 <div class="col-md-4 probootstrap-back-to-top">
                     <p>
                         <a href="#" class="js-backtotop">

@@ -70,7 +70,8 @@
   aria-hidden="false" style="background-color: rgba(0, 0, 0, .5);">
 
   {{-- Tamanho do modal: largura máxima de 650px (ocupa 95% do ecrã em telemóveis) --}}
-  <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable" style="max-width: 650px; width: 95%;">
+  <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable" style="width: 510px;
+  height: 510px;">
     <div class="modal-content bg-white">
 
       {{-- Cabeçalho: título e X (fecha e volta à página de consulta) --}}
