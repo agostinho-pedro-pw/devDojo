@@ -43,7 +43,8 @@
               <form action="{{ route('checkEnrollments.search') }}" method="get" class="probootstrap-form">
                 <div class="form-group">
                   <label for="search">Código da Candidatura ou BI</label>
-                  <input type="text" class="form-control" id="search" name="search" value="{{ old('search') }}">
+                  <input type="text" class="form-control" id="search" name="search" value="{{ old('search') }}"><br>
+                  <!-- mensagem de erro na view pesquisa por inscrições online-->
                   @error('search')
                   <div class="alert alert-danger" role="alert">{{ $message }}</div>
                   @enderror

@@ -45,12 +45,12 @@ class Enrollment extends Model
     // filtra por estado
     public function scopeStatus($query, $status)
     {
-        return $query->when($status, fn ($q) => $q->whereIn(
+        return $query->when($status, fn($q) => $q->whereIn(
             'status',
             $status === 'pendente' ? self::PENDING_STATUSES : [$status]
         ));
     }
-
+    // Os relacionamentos entre os diferentes cursos
     public function course()
     {
         return $this->belongsTo(Course::class, 'course_id');
