@@ -1,23 +1,64 @@
-# 🏫 SGSchool
+# 🏫 SGSchool — Sistema de Gestão Escolar
 
-Bem-vindo ao **SGSchool**! Este projeto foi desenvolvido por mim durante os meus estudos de programação e desenvolvimento web. A aplicação tem como objetivo apoiar a gestão escolar, reunindo funcionalidades relacionadas com turmas, classes, cursos e salas.
+O **SGSchool** é uma aplicação web de gestão escolar desenvolvida com **Laravel**, com o objetivo de facilitar a organização e administração de informações de uma instituição de ensino.
 
-> Projeto desenvolvido para fins de aprendizagem e prática. As funcionalidades podem evoluir à medida que o projeto cresce.
+O projeto procura centralizar diferentes processos escolares numa única plataforma, proporcionando uma gestão mais organizada, prática e eficiente.
 
-## 📚 Sobre o projeto
+---
 
-O SGSchool é uma aplicação web desenvolvida com Laravel para organizar informações escolares. O projeto também serve para praticar conceitos como rotas, controllers, views, validação de formulários, migrations e operações CRUD — criar, listar, editar e apagar registos.
+## 📖 Sobre o projeto
 
-## 🧰 Tecnologias
+O SGSchool nasceu como um projeto de aprendizagem e desenvolvimento web, tendo evoluído para uma aplicação com funcionalidades direcionadas à gestão escolar.
 
-- PHP 8.2 ou superior
-- Laravel 12
-- Composer
-- Node.js 22 ou superior e npm
-- Git
-- Base de dados compatível com a configuração do Laravel, como MySQL ou SQLite
+A plataforma permite organizar informações relacionadas com cursos, classes, turmas, salas, alunos, inscrições e matrículas.
 
-Verifica se as ferramentas estão instaladas:
+Além do desenvolvimento de funcionalidades, o projeto também representa uma oportunidade para aplicar boas práticas de programação, arquitetura MVC e organização de aplicações web com Laravel.
+
+## ✨ Funcionalidades
+
+Entre as principais funcionalidades desenvolvidas e em desenvolvimento, destacam-se:
+
+- 📚 **Gestão de cursos:** criação, consulta, edição e remoção de cursos.
+- 🏫 **Gestão de classes:** organização dos níveis de ensino.
+- 👨‍🏫 **Gestão de turmas:** administração das turmas disponíveis.
+- 🚪 **Gestão de salas:** organização das salas de aula.
+- 👨‍🎓 **Gestão de alunos:** registo e consulta de informações dos estudantes.
+- 📝 **Gestão de inscrições:** acompanhamento dos pedidos de inscrição.
+- 📋 **Gestão de matrículas:** organização e acompanhamento das matrículas.
+- 📄 **Recibos:** geração e disponibilização de comprovativos em PDF.
+- 🔎 **Filtros e pesquisas:** facilitação da consulta de registos.
+
+_Nota: as funcionalidades continuam a evoluir durante o desenvolvimento do projeto._
+
+## 🛠️ Tecnologias utilizadas
+
+O projeto utiliza as seguintes tecnologias:
+
+| Tecnologia    | Finalidade                           |
+| ------------- | ------------------------------------ |
+| PHP 8.3+      | Linguagem de programação             |
+| Laravel 13    | Framework backend                    |
+| MySQL         | Gestão da base de dados              |
+| HTML5         | Estrutura das páginas                |
+| CSS3          | Estilização das interfaces           |
+| JavaScript    | Interatividade                       |
+| Bootstrap     | Construção de interfaces responsivas |
+| Composer      | Gestão de dependências PHP           |
+| Node.js e npm | Gestão dos recursos frontend         |
+| Git e GitHub  | Controlo de versões                  |
+
+## ⚙️ Requisitos
+
+Antes de instalar o projeto, certifica-te de que tens as seguintes ferramentas instaladas:
+
+- PHP 8.3 ou superior.
+- Composer.
+- Laravel 13.
+- Node.js e npm.
+- MySQL ou outra base de dados compatível.
+- Git.
+
+Para verificar as versões instaladas, executa:
 
 ```bash
 php -v
@@ -27,43 +68,61 @@ npm -v
 git --version
 ```
 
-## 🚀 Instalação e execução
+## 🚀 Instalação e configuração
+
+Segue os passos abaixo para executar o SGSchool no teu ambiente local.
 
 ### 1. Clonar o repositório
 
-Substitui o endereço abaixo pelo link do teu repositório no GitHub:
-
 ```bash
-git clone <URL_DO_TEU_REPOSITORIO>
-cd sgSchool
+git clone https://github.com/agostinho-pedro-pw/sgschool-laravel.git
 ```
 
-Se a pasta criada pelo `git clone` tiver outro nome, entra nessa pasta antes de continuar.
+Entra na pasta do projeto:
 
-### 2. Instalar as dependências do PHP
+```bash
+cd sgschool-laravel
+```
 
-Executa o comando na pasta principal do projeto, onde está o ficheiro `composer.json`:
+### 2. Instalar as dependências
+
+Instala as dependências PHP:
 
 ```bash
 composer install
 ```
 
-### 3. Preparar o ficheiro de ambiente
+Instala as dependências frontend:
 
-Cria uma cópia do ficheiro de exemplo e gera a chave da aplicação:
+```bash
+npm install
+```
+
+### 3. Configurar o ambiente
+
+Cria o ficheiro `.env` a partir do exemplo:
 
 ```bash
 cp .env.example .env
-php artisan key:generate
 ```
 
-No Windows PowerShell, também podes copiar o ficheiro assim:
+No Windows PowerShell, podes utilizar:
 
 ```powershell
 Copy-Item .env.example .env
 ```
 
-Abre o `.env` e configura a ligação à base de dados. Por exemplo, para MySQL, verifica estas opções:
+Gera a chave da aplicação:
+
+```bash
+php artisan key:generate
+```
+
+### 4. Configurar a base de dados
+
+Abre o ficheiro `.env` e configura os dados da tua base de dados.
+
+Exemplo utilizando MySQL:
 
 ```env
 DB_CONNECTION=mysql
@@ -74,87 +133,121 @@ DB_USERNAME=root
 DB_PASSWORD=
 ```
 
-Cria a base de dados `sgschool` no teu servidor MySQL antes de continuar. Usa as credenciais configuradas no teu computador.
+Cria uma base de dados com o nome `sgschool` no teu servidor MySQL.
 
-### 4. Criar as tabelas
+### 5. Executar as migrations
 
-Com a base de dados configurada e disponível, executa as migrations:
+Depois de configurar a ligação à base de dados, executa:
 
 ```bash
 php artisan migrate
 ```
 
-### 5. Instalar e iniciar os recursos do front-end
+### 6. Iniciar o projeto
+
+Num terminal, inicia os recursos frontend:
 
 ```bash
-npm install
 npm run dev
 ```
 
-Mantém este comando em execução enquanto estiveres a desenvolver. Abre outro terminal na pasta do projeto e inicia o Laravel:
+Noutro terminal, inicia o servidor Laravel:
 
 ```bash
 php artisan serve
 ```
 
-A aplicação ficará disponível em <http://127.0.0.1:8000>.
+A aplicação estará disponível em:
 
-## 🛠️ Comandos úteis do Laravel
+http://127.0.0.1:8000
 
-Criar um controller:
+---
+
+## 🧑‍💻 Comandos úteis
+
+Alguns comandos que podem facilitar o desenvolvimento:
+
+**Criar um controller:**
 
 ```bash
 php artisan make:controller NomeController
 ```
 
-Criar uma view:
+**Criar um model com migration:**
 
 ```bash
-php artisan make:view nome-da-view
+php artisan make:model NomeModel -m
 ```
 
-Ver as rotas disponíveis:
+**Criar uma migration:**
+
+```bash
+php artisan make:migration nome_da_migration
+```
+
+**Criar um middleware:**
+
+```bash
+php artisan make:middleware NomeMiddleware
+```
+
+**Visualizar as rotas:**
 
 ```bash
 php artisan route:list
 ```
 
-## 📦 Preparar os ficheiros para produção
+**Limpar as caches da aplicação:**
 
-Para compilar os recursos do front-end para produção, executa:
+```bash
+php artisan optimize:clear
+```
+
+**Compilar os recursos frontend para produção:**
 
 ```bash
 npm run build
 ```
 
-## ⬆️ Enviar alterações para o GitHub
+## 🌿 Controlo de versões
 
-Se ainda não inicializaste o Git neste projeto:
+O projeto utiliza Git para acompanhar as alterações e organizar o desenvolvimento através de branches.
 
-```bash
-git init
-git add .
-git commit -m "Início do projeto SGSchool"
-git branch -M main
-git remote add origin <URL_DO_TEU_REPOSITORIO>
-git push -u origin main
-```
-
-Nas próximas alterações, podes usar:
+Para registar novas alterações:
 
 ```bash
 git add .
-git commit -m "Descreve a alteração"
+git commit -m "feat: descrição da funcionalidade"
 git push
 ```
 
-## 👤 Autor
+Exemplos de mensagens de commit:
 
-Desenvolvido por **mim**, como parte dos meus estudos de programação e Laravel.
+```bash
+git commit -m "feat: adicionar gestão de matrículas"
+git commit -m "fix: corrigir validação de inscrições"
+git commit -m "style: melhorar interface do dashboard"
+git commit -m "refactor: organizar controllers"
+```
 
-- GitHub: https://github.com/agostinho-pedro-pw
-- Repositório: https://github.com/agostinho-pedro-pw/sgschool-laravel
+## 🎯 Objetivos do projeto
+
+O desenvolvimento do SGSchool tem como principais objetivos:
+
+- Desenvolver uma solução prática para gestão escolar.
+- Melhorar a organização dos processos administrativos.
+- Aplicar os conhecimentos de PHP e Laravel.
+- Consolidar conceitos de arquitetura MVC.
+- Desenvolver interfaces intuitivas e responsivas.
+- Evoluir continuamente a estrutura e as funcionalidades da aplicação.
+
+## 👨‍💻 Autor
+
+Projeto desenvolvido por **Agostinho Pedro**, no âmbito da aprendizagem e evolução na área de programação e desenvolvimento web.
+
+- **GitHub:** https://github.com/agostinho-pedro-pw
+- **Repositório:** https://github.com/agostinho-pedro-pw/sgschool-laravel
 
 ## 📄 Licença
 
-Este projeto está sob a licença indicada no ficheiro [`LICENSE`](LICENSE). Se o repositório ainda não tiver esse ficheiro, remove esta secção ou adiciona uma licença antes de publicar.
+Este projeto encontra-se sob a licença definida no ficheiro `LICENSE`, caso esteja disponível no repositório.
