@@ -15,28 +15,49 @@
     <nav class="sidebar-nav" aria-label="Navegação principal">
         <div class="menu-section">
             <div class="menu-section-title">Principal</div>
+
             <ul class="nav flex-column">
-                {{-- <li class="nav-item">
+                <li class="nav-item">
                     <a class="nav-link has-submenu active" href="javascript:void(0)" data-bs-toggle="collapse"
                         data-bs-target="#dashboardSubmenu" aria-expanded="true">
+
                         <i class="bi bi-speedometer2"></i>
                         <span>Painel</span>
-                        /a> --}}
-                <ul id="dashboardSubmenu" class="submenu collapse show list-unstyled">
-                    <li><a class="nav-link active" href="{{ route('dashboard') }}">Painel </a></li>{{--
-                            <li><a class="nav-link " href="{{ route('dashboard-1')  }}">Painel v.2</a></li>
-                            <li><a class="nav-link " href="{{ route('dashboard-2')}}">Painel v.3</a></li>
-                            <li><a class="nav-link " href="{{ route('analytics')}}">Análises</a></li>
-                            <li><a class="nav-link " href="{{ route('widgets') }}">Widgets</a></li>
-                        </ul> --}}
-                    </li>
-                    <li class="nav-item">{{--
-                    <a class="nav-link " href="{{ route('eventos') }}">
-                        <i class="bi bi-calendar-event"></i>
-                        <span>Eventos</span>
-                    </a> --}}
-                    </li>
-                </ul>
+                    </a>
+
+                    <ul id="dashboardSubmenu" class="submenu collapse show list-unstyled">
+                        <li>
+                            <a class="nav-link active" href="{{ route('dashboard') }}">
+                                Painel
+                            </a>
+                        </li>
+
+                        <li>
+                            <a class="nav-link" href="{{ route('homePage') }}">
+                                Site
+                            </a>
+                        </li>
+                        {{-- 
+                        <li>
+                            <a class="nav-link" href="#">
+                                Painel v.3
+                            </a>
+                        </li>
+
+                        <li>
+                            <a class="nav-link" href="#">
+                                Análises
+                            </a>
+                        </li>
+
+                        <li>
+                            <a class="nav-link" href="#">
+                                Widgets
+                            </a>
+                        </li>
+                    </ul> --}}
+                </li>
+            </ul>
         </div>
 
         <div class="menu-section">

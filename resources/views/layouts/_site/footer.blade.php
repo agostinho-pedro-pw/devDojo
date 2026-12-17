@@ -8,7 +8,7 @@
                 <div class="col-lg-5">
                     <div class="brand-section">
                         <a href="index.html" class="logo d-flex align-items-center mb-4">
-                            <span class="sitename">MySchool</span>
+                            <span class="sitename">SGSchool</span>
                         </a>
 
                         <div class="contact-info mt-5">
@@ -18,17 +18,17 @@
                             </div>
                             <div class="contact-item">
                                 <i class="bi bi-telephone"></i>
-                                <span>+1 (555) 987-6543</span>
+                                <span>+244 957 - 753 - 234</span>
                             </div>
                             <div class="contact-item">
                                 <i class="bi bi-envelope"></i>
-                                <span>hello@designstudio.com</span>
+                                <span>sgschool@gmail.com</span>
                             </div>
                         </div>
                     </div>
                 </div>
 
-                <div class="col-lg-7">
+                {{-- <div class="col-lg-7">
                     <div class="footer-nav-wrapper">
                         <div class="row">
 
@@ -86,7 +86,7 @@
 
                         </div>
                     </div>
-                </div>
+                </div> --}}
 
             </div>
         </div>
