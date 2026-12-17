@@ -14,7 +14,7 @@
                         <div class="contact-info mt-5">
                             <div class="contact-item">
                                 <i class="bi bi-geo-alt"></i>
-                                <span>123 Creative Boulevard, Design District, NY 10012</span>
+                                <span>Rua CTTA , 2004 R. Ochi Mi </span>
                             </div>
                             <div class="contact-item">
                                 <i class="bi bi-telephone"></i>
@@ -99,3 +99,19 @@
     </div>
 
 </footer>
+<!-- Scroll Top -->
+<a href="#" id="scroll-top" class="scroll-top d-flex align-items-center justify-content-center"><i
+        class="bi bi-arrow-up-short"></i></a>
+
+<!-- Preloader -->
+<div id="preloader"></div>
+
+<!-- Vendor JS Files -->
+<script src="{{ asset('site/assets/vendor/bootstrap/js/bootstrap.bundle.min.js') }}"></script>
+<script src="{{ asset('site/assets/vendor/php-email-form/validate.js') }}"></script>
+<script src="{{ asset('site/assets/vendor/swiper/swiper-bundle.min.js') }}"></script>
+<script src="{{ asset('site/assets/vendor/purecounter/purecounter_vanilla.js') }}"></script>
+<script src="{{ asset('site/assets/vendor/glightbox/js/glightbox.min.js') }}"></script>
+
+<!-- Main JS File -->
+<script src="{{ asset('site/assets/js/main.js') }}"></script>
