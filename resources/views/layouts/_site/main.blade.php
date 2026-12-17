@@ -1,136 +1,39 @@
 <!DOCTYPE html>
-{{-- Usado para obter a lingua --}}
-<html lang="@yield('language', 'pt-AO')">
+<html lang="@yield('language', 'pt-PT')">
 
 <head>
+    <meta charset="utf-8">
+    <meta content="width=device-width, initial-scale=1.0" name="viewport">
+    <title>Index - MySchool Bootstrap Template</title>
+    <meta name="description" content="">
+    <meta name="keywords" content="">
 
-    {{-- MetaTags do projecto --}}
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="sgSchool - Painel moderno de gestão escolar para universidades">
-    <meta name="keywords" content="educação, painel, universidade, gestão, administração">
-    <meta name="author" content="Agostinho Pedro">
-    <title>@yield('title', 'sgSchool')</title>
-    {{-- Estilo principal da HomePage --}}
+    <!-- Favicons -->
+    <link href="assets/img/favicon.png" rel="icon">
+    <link href="assets/img/apple-touch-icon.png" rel="apple-touch-icon">
 
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap"
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com" rel="preconnect">
+    <link href="https://fonts.gstatic.com" rel="preconnect" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Roboto:ital,wght@0,100;0,300;0,400;0,500;0,700;0,900;1,100;1,300;1,400;1,500;1,700;1,900&family=Poppins:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&family=Raleway:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&display=swap"
         rel="stylesheet">
-    <link rel="stylesheet" href="{{ asset('site/css/vendor/bootstrap.min.css')}}">
-    <link rel="stylesheet" href=" {{ asset('site/css/style.min.css')}}">
-    <link rel="stylesheet" href="{{ asset('site/css/icomoon.css')}}">
-    <link rel="stylesheet" href="{{ asset('site/css/template-bs5.css')}}">
-    <link rel="stylesheet" href="{{ asset('site/css/custom.css')}}">
-    <link href="{{ asset('site/css/enlight-modern.css')}}" rel="stylesheet">
+
+    <!-- Vendor CSS Files -->
+    <link href="{{ asset('site/assets/vendor/bootstrap/css/bootstrap.min.css') }}" rel="stylesheet">
+    <link href="{{ asset('site/assets/vendor/bootstrap-icons/bootstrap-icons.css') }}" rel="stylesheet">
+    <link href="{{ asset('site/assets/vendor/swiper/swiper-bundle.min.css') }}" rel="stylesheet">
+    <link href="{{ asset('site/assets/vendor/glightbox/css/glightbox.min.css') }}" rel="stylesheet">
+
+    <!-- Main CSS File -->
+    <link href="{{ asset('site/assets/css/main.css') }}" rel="stylesheet">
+
+    <title>@yield('title', 'sgSchool')</title>
     @yield('head')
-    <style>
-        * {
-            box-sizing: border-box;
-        }
-
-        @media (min-width: 1200px) {
-            .container {
-                width: 96% !important;
-                max-width: 1800px !important;
-            }
-        }
-
-        @media (min-width: 1600px) {
-            .container {
-                width: 94% !important;
-                max-width: 2000px !important;
-            }
-        }
-
-        @media (min-width: 2000px) {
-            .container {
-                width: 92% !important;
-                max-width: 2200px !important;
-            }
-        }
-
-        /* Botões da navBar da HomePage */
-        .probootstrap-navbar .btn-inscricao {
-            border-radius: 18px !important;
-            padding: 12px 24px !important;
-            font-size: 15px !important;
-            line-height: 1.4 !important;
-            height: auto !important;
-        }
-
-        /* Secção Sobre */
-        .about-section .container {
-            width: 90%;
-            max-width: 1250px;
-        }
-
-        .about-section .probootstrap-flex-block {
-            width: 100%;
-        }
-
-        .about-section .probootstrap-text {
-            width: 100%;
-            max-width: 100%;
-            padding: 45px 55px;
-        }
-
-        /* Logótipo SGSchool */
-        .probootstrap-navbar .sgschool-logo {
-            display: inline-flex !important;
-            align-items: center;
-            gap: 10px;
-            padding: 25px 15px;
-            margin: 0;
-            color: #222 !important;
-            font-size: 25px !important;
-            font-weight: 800 !important;
-            letter-spacing: 1px;
-            text-decoration: none !important;
-            line-height: 1;
-            white-space: nowrap;
-            visibility: visible !important;
-            opacity: 1 !important;
-        }
-
-        .probootstrap-navbar .sgschool-logo i {
-            font-size: 32px;
-            color: #5855E4 !important;
-        }
-
-        .probootstrap-navbar .sgschool-logo .school-text {
-            color: #5855E4 !important;
-        }
-
-        .probootstrap-navbar .sgschool-logo:hover {
-            text-decoration: none !important;
-        }
-
-        /* Responsividade */
-        @media (max-width: 768px) {
-            .probootstrap-navbar .sgschool-logo {
-                font-size: 21px !important;
-                padding: 15px 10px;
-            }
-
-            .probootstrap-navbar .sgschool-logo i {
-                font-size: 27px;
-            }
-        }
-
-        @media (max-width: 767px) {
-            .about-section .container {
-                width: 100%;
-            }
-
-            .about-section .probootstrap-text {
-                padding: 30px 20px;
-            }
-        }
-    </style>
-
 </head>
 
 <body>
-    {{-- Todo o corpo da pagina será colocado aqui! --}}
+
     @yield('content')
 
 </body>

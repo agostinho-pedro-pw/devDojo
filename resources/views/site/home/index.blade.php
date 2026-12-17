@@ -1,6 +1,6 @@
 @extends('layouts._site.main')
 
-@section('title', ' Home Page - sgSchool')
+@section('title', 'Pagina Web - sgSchool')
 @section('language', 'pt-PT')
 
 @section('head')
@@ -9,95 +9,113 @@
 
 @section('content')
 
-<div class="probootstrap-search" id="probootstrap-search">
-  <a href="#" class="probootstrap-close js-probootstrap-close"><i class="icon-cross"></i></a>
-  <form action="#">
-    <input type="search" name="s" id="search" placeholder="Search a keyword and hit enter...">
-  </form>
-</div>
+    @include('layouts._site.navBar')
+    <main class="main">
 
-<div class="probootstrap-page-wrapper">
-  <!-- Fixed navbar -->
-  {{-- NavBar do homePage --}}
-  @include('layouts._site.navBar')
+        <!-- Hero Section -->
+        <section id="hero" class="hero section">
 
-  <section class="flexslider">
-    <ul class="slides">
-      <li style="background-image: url('{{ asset('site/img/slider_1.jpg')}}')" class="overlay">
-        <div class="container">
-          <div class="row">
-            <div class="col-md-8 offset-md-2">
-              <div class="probootstrap-slider-text text-center">
-                <h1 class="probootstrap-heading probootstrap-animate">O seu futuro Brilhante é o nosso objectivo</h1>
-              </div>
+            <div class="hero-container">
+                <div class="hero-content">
+                    <h1>Formando Mentes para o Mundo de Amanhã</h1>
+
+                    <p>Na SGSchool, acreditamos que a educação é a chave para transformar vidas.
+                        Oferecemos um ensino de qualidade, promovendo o conhecimento, o desenvolvimento
+                        e a preparação dos nossos estudantes para os desafios do futuro.</p>
+
+                    <div class="cta-buttons">
+                        <a href="#" class="btn-apply">Inscreva-se Agora</a>
+                        <a href="#" class="btn-tour">Consultar Inscrições</a>
+                    </div>
+
+                    <div class="announcement">
+                        <div class="announcement-badge">Novo</div>
+                        <p>Inscrições Abertas – Garanta já a sua vaga na SGSchool!</p>
+                    </div>
+                </div>
             </div>
-          </div>
-        </div>
-      </li>
-      <li style="background-image: url('{{ asset('site/img/slider_2.jpg') }}')" class="overlay">
-        <div class="container">
-          <div class="row">
-            <div class="col-md-8 offset-md-2">
-              <div class="probootstrap-slider-text text-center">
-                <h1 class="probootstrap-heading probootstrap-animate">O FUTURO COMEÇA COM A EDUCAÇÃO.</h1>
-              </div>
+
+            <div class="highlights-container container">
+                <div class="row gy-4">
+                    <div class="col-md-4">
+                        <div class="highlight-item">
+                            <div class="icon">
+                                <i class="bi bi-mortarboard-fill"></i>
+                            </div>
+                            <h3>98% de Sucesso Académico</h3>
+                            <p>Promovemos uma educação de qualidade, incentivando o sucesso e a excelência dos nossos
+                                estudantes.</p>
+                        </div>
+                    </div>
+
+                    <div class="col-md-4">
+                        <div class="highlight-item">
+                            <div class="icon">
+                                <i class="bi bi-people-fill"></i>
+                            </div>
+                            <h3>Ensino Próximo e Personalizado</h3>
+                            <p>Valorizamos o acompanhamento individual e a proximidade entre professores e estudantes.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="col-md-4">
+                        <div class="highlight-item">
+                            <div class="icon">
+                                <i class="bi bi-globe-americas"></i>
+                            </div>
+                            <h3>Formação para o Futuro</h3>
+                            <p>Preparamos os nossos estudantes com conhecimentos e competências para os desafios do
+                                mundo atual.</p>
+                        </div>
+                    </div>
+                </div>
             </div>
-          </div>
-        </div>
 
-      </li>
-      <li style="background-image: url('{{ asset('site/img/slider_3.jpg')}}')" class="overlay">
-        <div class="container">
-          <div class="row">
-            <div class="col-md-8 offset-md-2">
-              <div class="probootstrap-slider-text text-center">
-                <h1 class="probootstrap-heading probootstrap-animate">Ajudando cada um dos Nossos Estudantes a Alcançar
-                  Todo o Seu Potencial.</h1>
-              </div>
+            <div class="event-banner">
+                <div class="container">
+                    <div class="row align-items-center">
+                        <div class="col-md-2">
+                            <div class="event-date">
+                                <span class="month">OUT</span>
+                                <span class="day">28</span>
+                            </div>
+                        </div>
+
+                        <div class="col-md-8">
+                            <h3>Dia de Portas Abertas</h3>
+                            <p>Conheça as nossas instalações, interaja com os nossos professores e descubra os cursos e
+                                oportunidades de formação disponíveis na SGSchool.</p>
+                        </div>
+
+                        <div class="col-md-2">
+                            <a href="#" class="btn-register">Inscreva-se</a>
+                        </div>
+                    </div>
+                </div>
             </div>
-          </div>
-        </div>
-      </li>
-    </ul>
-  </section>
 
-  <section class="probootstrap-section probootstrap-section-colored">
-    <div class="container">
-      <div class="row">
-        <div class="col-md-12 text-start section-heading probootstrap-animate">
-          <h2>Seja bem-vindo a escola de Excelência</h2>
-        </div>
-      </div>
-    </div>
-  </section>
+        </section><!-- /Hero Section -->
 
-  <section class="probootstrap-section about-section">
-    <div class="container">
-      <div class="row">
-        <div class="col-md-12">
-          <div class="probootstrap-flex-block">
-            <div class="probootstrap-text probootstrap-animate">
-              <h3>Sobre a SGSchool</h3>
-              <p>
-                A SGSchool é uma instituição dedicada à formação de qualidade, promovendo conhecimento, desenvolvimento
-                de competências e oportunidades para um futuro melhor. Através de um ensino comprometido com a
-                excelência, preparamos estudantes para os desafios do mercado de trabalho e da sociedade.
-              </p>
-              {{-- <p><a href="#" class="btn btn-primary">Saiba Mais</a></p> --}}
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
+    </main>
 
-  {{-- Footer da homePage --}}
-  @include('layouts._site.footer')
+    @include('layouts._site.footer')
 
-</div>
-<!-- END wrapper -->
+    <!-- Scroll Top -->
+    <a href="#" id="scroll-top" class="scroll-top d-flex align-items-center justify-content-center"><i
+            class="bi bi-arrow-up-short"></i></a>
 
-<script src="{{ asset('site/js/vendor/bootstrap.bundle.min.js')}}"></script>
-<script src="{{ asset('site/js/custom.js')}}"></script>
+    <!-- Preloader -->
+    <div id="preloader"></div>
+
+    <!-- Vendor JS Files -->
+    <script src="{{ asset('site/assets/vendor/bootstrap/js/bootstrap.bundle.min.js') }}"></script>
+    <script src="{{ asset('site/assets/vendor/php-email-form/validate.js') }}"></script>
+    <script src="{{ asset('site/assets/vendor/swiper/swiper-bundle.min.js') }}"></script>
+    <script src="{{ asset('site/assets/vendor/purecounter/purecounter_vanilla.js') }}"></script>
+    <script src="{{ asset('site/assets/vendor/glightbox/js/glightbox.min.js') }}"></script>
+
+    <!-- Main JS File -->
+    <script src="{{ asset('site/assets/js/main.js') }}"></script>
 
 @endsection

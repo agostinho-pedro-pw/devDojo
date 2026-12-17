@@ -1,136 +1,437 @@
-@extends('layouts._site.main')
-<!--O titulo e a língua-->
-@section('title', ' Consultar Inscrição - sgSchool')
-@section('language', 'pt-PT')
+<!DOCTYPE html>
+<html lang="en">
 
-<!--Herdaddo o header -->
-@section('head')
+<head>
+    <meta charset="utf-8">
+    <meta content="width=device-width, initial-scale=1.0" name="viewport">
+    <title>Contact - MySchool Bootstrap Template</title>
+    <meta name="description" content="">
+    <meta name="keywords" content="">
 
-@endsection
+    <!-- Favicons -->
+    <link href="assets/img/favicon.png" rel="icon">
+    <link href="assets/img/apple-touch-icon.png" rel="apple-touch-icon">
 
-<!--Herdando o body da view main.blade.php-->
-@section('content')
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com" rel="preconnect">
+    <link href="https://fonts.gstatic.com" rel="preconnect" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Roboto:ital,wght@0,100;0,300;0,400;0,500;0,700;0,900;1,100;1,300;1,400;1,500;1,700;1,900&family=Poppins:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&family=Raleway:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&display=swap"
+        rel="stylesheet">
 
-<div class="probootstrap-search" id="probootstrap-search">
-  <a href="#" class="probootstrap-close js-probootstrap-close"><i class="icon-cross"></i></a>
-  <form action="#">
-    <input type="search" name="s" id="search" placeholder="Search a keyword and hit enter...">
-  </form>
-</div>
+    <!-- Vendor CSS Files -->
+    <link href="assets/vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet">
+    <link href="assets/vendor/bootstrap-icons/bootstrap-icons.css" rel="stylesheet">
+    <link href="assets/vendor/swiper/swiper-bundle.min.css" rel="stylesheet">
+    <link href="assets/vendor/glightbox/css/glightbox.min.css" rel="stylesheet">
 
-<div class="probootstrap-page-wrapper">
-  <!-- Fixed navbar -->
-  @include('layouts._site.navBar')
+    <!-- Main CSS File -->
+    <link href="assets/css/main.css" rel="stylesheet">
 
-  <section class="probootstrap-section probootstrap-section-colored">
-    <div class="container">
-      <div class="row">
-        <div class="col-md-12 text-start section-heading probootstrap-animate">
-          <h1 class="mb0">Consulta de Candidaturas</h1>
+    <!-- =======================================================
+  * Template Name: MySchool
+  * Template URL: https://bootstrapmade.com/myschool-bootstrap-school-template/
+  * Updated: Dec 16 2026 with Bootstrap v5.3.9
+  * Author: BootstrapMade.com
+  * License: https://bootstrapmade.com/license/
+  ======================================================== -->
+</head>
+
+<body class="contact-page">
+
+    <header id="header" class="header d-flex align-items-center sticky-top">
+        <div class="container-fluid container-xl position-relative d-flex align-items-center justify-content-between">
+
+            <a href="index.html" class="logo d-flex align-items-center">
+                <!-- Uncomment the line below if you also wish to use an image logo -->
+                <!-- <img src="assets/img/logo.webp" alt=""> -->
+                <i class="bi bi-buildings"></i>
+                <h1 class="sitename">MySchool</h1>
+            </a>
+
+            <nav id="navmenu" class="navmenu">
+                <ul>
+                    <li><a href="index.html">Home</a></li>
+                    <li class="dropdown"><a href="about.html"><span>About</span> <i
+                                class="bi bi-chevron-down toggle-dropdown"></i></a>
+                        <ul>
+                            <li><a href="about.html">About Us</a></li>
+                            <li><a href="admissions.html">Admissions</a></li>
+                            <li><a href="academics.html">Academics</a></li>
+                            <li><a href="faculty-staff.html">Faculty &amp; Staff</a></li>
+                            <li><a href="campus-facilities.html">Campus &amp; Facilities</a></li>
+                        </ul>
+                    </li>
+
+                    <li><a href="students-life.html">Students Life</a></li>
+                    <li><a href="news.html">News</a></li>
+                    <li><a href="events.html">Events</a></li>
+                    <li><a href="alumni.html">Alumni</a></li>
+                    <li class="dropdown"><a href="#"><span>More Pages</span> <i
+                                class="bi bi-chevron-down toggle-dropdown"></i></a>
+                        <ul>
+                            <li><a href="news-details.html">News Details</a></li>
+                            <li><a href="event-details.html">Event Details</a></li>
+                            <li><a href="privacy.html">Privacy</a></li>
+                            <li><a href="terms-of-service.html">Terms of Service</a></li>
+                            <li><a href="404.html">Error 404</a></li>
+                            <li><a href="starter-page.html">Starter Page</a></li>
+                        </ul>
+                    </li>
+
+                    <li class="dropdown"><a href="#"><span>Dropdown</span> <i
+                                class="bi bi-chevron-down toggle-dropdown"></i></a>
+                        <ul>
+                            <li><a href="#">Dropdown 1</a></li>
+                            <li class="dropdown"><a href="#"><span>Deep Dropdown</span> <i
+                                        class="bi bi-chevron-down toggle-dropdown"></i></a>
+                                <ul>
+                                    <li><a href="#">Deep Dropdown 1</a></li>
+                                    <li><a href="#">Deep Dropdown 2</a></li>
+                                    <li><a href="#">Deep Dropdown 3</a></li>
+                                    <li><a href="#">Deep Dropdown 4</a></li>
+                                    <li><a href="#">Deep Dropdown 5</a></li>
+                                </ul>
+                            </li>
+                            <li><a href="#">Dropdown 2</a></li>
+                            <li><a href="#">Dropdown 3</a></li>
+                            <li><a href="#">Dropdown 4</a></li>
+                        </ul>
+                    </li>
+                    <li><a href="contact.html" class="active">Contact</a></li>
+                </ul>
+                <i class="mobile-nav-toggle d-xl-none bi bi-list"></i>
+            </nav>
+
         </div>
-      </div>
-    </div>
-  </section>
+    </header>
 
-  <section class="probootstrap-section probootstrap-section-sm">
-    <div class="container">
-      <div class="row">
-        <div class="col-md-12">
-          <div class="row probootstrap-gutter0">
-            <div class="col-md-7 offset-md-1  probootstrap-animate" id="probootstrap-content">
-              <h2>Insira o seu Código de inscrição ou BI</h2>
-              <p>Se por algum acaso esqueceu o codigo de inscrição consulte a direição da instituição</p>
-              <form action="{{ route('checkEnrollments.search') }}" method="get" class="probootstrap-form">
-                <div class="form-group">
-                  <label for="search">Código da Candidatura ou BI</label>
-                  <input type="text" class="form-control" id="search" name="search" value="{{ old('search') }}"><br>
-                  <!-- mensagem de erro na view pesquisa por inscrições online-->
-                  @error('search')
-                  <div class="alert alert-danger" role="alert">{{ $message }}</div>
-                  @enderror
+    <main class="main">
+
+        <!-- Page Title -->
+        <div class="page-title">
+            <div class="heading">
+                <div class="container">
+                    <div class="row d-flex justify-content-center text-center">
+                        <div class="col-lg-8">
+                            <h1 class="heading-title">Contact</h1>
+                            <p class="mb-0">
+                                Odio et unde deleniti. Deserunt numquam exercitationem. Officiis quo
+                                odio sint voluptas consequatur ut a odio voluptatem. Sit dolorum
+                                debitis veritatis natus dolores. Quasi ratione sint. Sit quaerat
+                                ipsum dolorem.
+                            </p>
+                        </div>
+                    </div>
                 </div>
-                <div class="form-group">
-                  <input type="submit" class="btn btn-primary btn-lg" id="submit" name="submit"
-                    value="Consultar candidatura">
-                </div>
-              </form>
             </div>
-          </div>
+            <nav class="breadcrumbs">
+                <div class="container">
+                    <ol>
+                        <li><a href="index.html">Home</a></li>
+                        <li class="current">Contact</li>
+                    </ol>
+                </div>
+            </nav>
+        </div><!-- End Page Title -->
+
+        <!-- Contact Section -->
+        <section id="contact" class="contact section">
+
+            <div class="container">
+
+                <div class="row gy-4 mb-5">
+                    <div class="col-lg-4">
+                        <div class="info-card">
+                            <div class="icon-box">
+                                <i class="bi bi-geo-alt"></i>
+                            </div>
+                            <h3>Our Address</h3>
+                            <p>2847 Rainbow Road, Springfield, IL 62701, USA</p>
+                        </div>
+                    </div>
+
+                    <div class="col-lg-4">
+                        <div class="info-card">
+                            <div class="icon-box">
+                                <i class="bi bi-telephone"></i>
+                            </div>
+                            <h3>Contact Number</h3>
+                            <p>Mobile: +1 (555) 123-4567<br>
+                                Email: info@example.com</p>
+                        </div>
+                    </div>
+
+                    <div class="col-lg-4">
+                        <div class="info-card">
+                            <div class="icon-box">
+                                <i class="bi bi-clock"></i>
+                            </div>
+                            <h3>Opening Hour</h3>
+                            <p>Monday - Saturday: 9:00 - 18:00<br>
+                                Sunday: Closed</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-lg-12">
+                        <div class="form-wrapper">
+                            <!--
+                This contact form needs PHP hosting and the PHP Email Form library (Pro version).
+                To get it working for free on any hosting, without PHP:
+                1. Create a free form at https://inboxforms.com
+                2. Replace "forms/contact.php" below with the endpoint you get
+                Messages from your visitors will then arrive in your email inbox.
+              -->
+                            <form action="forms/contact.php" method="post" role="form" class="php-email-form">
+                                <div class="row">
+                                    <div class="col-md-6 form-group">
+                                        <div class="input-group">
+                                            <span class="input-group-text"><i class="bi bi-person"></i></span>
+                                            <input type="text" name="name" class="form-control"
+                                                placeholder="Your name*" required="">
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6 form-group">
+                                        <div class="input-group">
+                                            <span class="input-group-text"><i class="bi bi-envelope"></i></span>
+                                            <input type="email" class="form-control" name="email"
+                                                placeholder="Email address*" required="">
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="row mt-3">
+                                    <div class="col-md-6 form-group">
+                                        <div class="input-group">
+                                            <span class="input-group-text"><i class="bi bi-phone"></i></span>
+                                            <input type="text" class="form-control" name="phone"
+                                                placeholder="Phone number*" required="">
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6 form-group">
+                                        <div class="input-group">
+                                            <span class="input-group-text"><i class="bi bi-list"></i></span>
+                                            <select name="subject" class="form-control" required="">
+                                                <option value="">Select service*</option>
+                                                <option value="Service 1">Consulting</option>
+                                                <option value="Service 2">Development</option>
+                                                <option value="Service 3">Marketing</option>
+                                                <option value="Service 4">Support</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                    <div class="form-group mt-3">
+                                        <div class="input-group">
+                                            <span class="input-group-text"><i class="bi bi-chat-dots"></i></span>
+                                            <textarea class="form-control" name="message" rows="6" placeholder="Write a message*" required=""></textarea>
+                                        </div>
+                                    </div>
+                                    <div class="my-3">
+                                        <div class="loading">Loading</div>
+                                        <div class="error-message"></div>
+                                        <div class="sent-message">Your message has been sent. Thank you!</div>
+                                    </div>
+                                    <div class="text-center">
+                                        <button type="submit">Submit Message</button>
+                                    </div>
+
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+
+                </div>
+
+            </div>
+        </section><!-- /Contact Section -->
+
+    </main>
+
+    <footer id="footer" class="footer-16 footer position-relative dark-background">
+
+        <div class="container">
+
+            <div class="footer-main">
+                <div class="row align-items-start">
+
+                    <div class="col-lg-5">
+                        <div class="brand-section">
+                            <a href="index.html" class="logo d-flex align-items-center mb-4">
+                                <span class="sitename">MySchool</span>
+                            </a>
+                            <p class="brand-description">Crafting exceptional digital experiences through thoughtful
+                                design and innovative solutions that elevate your brand presence.</p>
+
+                            <div class="contact-info mt-5">
+                                <div class="contact-item">
+                                    <i class="bi bi-geo-alt"></i>
+                                    <span>123 Creative Boulevard, Design District, NY 10012</span>
+                                </div>
+                                <div class="contact-item">
+                                    <i class="bi bi-telephone"></i>
+                                    <span>+1 (555) 987-6543</span>
+                                </div>
+                                <div class="contact-item">
+                                    <i class="bi bi-envelope"></i>
+                                    <span>hello@designstudio.com</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-lg-7">
+                        <div class="footer-nav-wrapper">
+                            <div class="row">
+
+                                <div class="col-6 col-lg-3">
+                                    <div class="nav-column">
+                                        <h6>Studio</h6>
+                                        <nav class="footer-nav">
+                                            <a href="#">Our Story</a>
+                                            <a href="#">Design Process</a>
+                                            <a href="#">Portfolio</a>
+                                            <a href="#">Case Studies</a>
+                                            <a href="#">Awards</a>
+                                        </nav>
+                                    </div>
+                                </div>
+
+                                <div class="col-6 col-lg-3">
+                                    <div class="nav-column">
+                                        <h6>Services</h6>
+                                        <nav class="footer-nav">
+                                            <a href="#">Brand Identity</a>
+                                            <a href="#">Web Design</a>
+                                            <a href="#">Mobile Apps</a>
+                                            <a href="#">Digital Strategy</a>
+                                            <a href="#">Consultation</a>
+                                        </nav>
+                                    </div>
+                                </div>
+
+                                <div class="col-6 col-lg-3">
+                                    <div class="nav-column">
+                                        <h6>Resources</h6>
+                                        <nav class="footer-nav">
+                                            <a href="#">Design Blog</a>
+                                            <a href="#">Style Guide</a>
+                                            <a href="#">Free Assets</a>
+                                            <a href="#">Tutorials</a>
+                                            <a href="#">Inspiration</a>
+                                        </nav>
+                                    </div>
+                                </div>
+
+                                <div class="col-6 col-lg-3">
+                                    <div class="nav-column">
+                                        <h6>Connect</h6>
+                                        <nav class="footer-nav">
+                                            <a href="#">Start Project</a>
+                                            <a href="#">Schedule Call</a>
+                                            <a href="#">Join Newsletter</a>
+                                            <a href="#">Follow Updates</a>
+                                            <a href="#">Partnership</a>
+                                        </nav>
+                                    </div>
+                                </div>
+
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+            <div class="footer-social">
+                <div class="row align-items-center">
+
+                    <div class="col-lg-6">
+                        <div class="newsletter-section">
+                            <h5>Stay Inspired</h5>
+                            <p>Subscribe to receive design insights and creative inspiration delivered monthly.</p>
+                        </div>
+                    </div>
+
+                    <div class="col-lg-6">
+                        <div class="social-section">
+                            <div class="social-links">
+                                <a href="#" aria-label="Dribbble" class="social-link">
+                                    <i class="bi bi-dribbble"></i>
+                                    <span>Dribbble</span>
+                                </a>
+                                <a href="#" aria-label="Behance" class="social-link">
+                                    <i class="bi bi-behance"></i>
+                                    <span>Behance</span>
+                                </a>
+                                <a href="#" aria-label="Instagram" class="social-link">
+                                    <i class="bi bi-instagram"></i>
+                                    <span>Instagram</span>
+                                </a>
+                                <a href="#" aria-label="LinkedIn" class="social-link">
+                                    <i class="bi bi-linkedin"></i>
+                                    <span>LinkedIn</span>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
         </div>
-      </div>
-    </div>
-  </section>
 
-  @include('layouts._site.footer')
+        <div class="footer-bottom">
+            <div class="container">
+                <div class="bottom-content">
+                    <div class="row align-items-center">
 
-</div>
+                        <div class="col-lg-6">
+                            <div class="copyright">
+                                <p>© <span class="sitename">MyWebsite</span>. All rights reserved.</p>
+                            </div>
+                        </div>
 
-{{-- Modal com o resultado da consulta: só aparece se a candidatura existir e não houver erro --}}
-@if (isset($enrollment) && ! $errors->has('search'))
-<div class="modal fade show d-block" id="enrollmentModal" tabindex="-1" role="dialog" aria-modal="true"
-  aria-hidden="false" style="background-color: rgba(0, 0, 0, .5);">
+                        <div class="col-lg-6">
+                            <div class="legal-links">
+                                <a href="#">Privacy Policy</a>
+                                <a href="#">Terms of Service</a>
+                                <a href="#">Cookie Policy</a>
+                                <div class="credits">
+                                    <!-- All the links in the footer should remain intact. -->
+                                    <!-- You can delete the links only if you've purchased the pro version. -->
+                                    <!-- Licensing information: https://bootstrapmade.com/license/ -->
+                                    <!-- Purchase the pro version with working PHP/AJAX contact form: [buy-url] -->
+                                    Designed by <a href="https://bootstrapmade.com/">BootstrapMade</a> & <a
+                                        href="https://inboxforms.com">Inbox Forms</a>
+                                </div>
+                            </div>
+                        </div>
 
-  {{-- Tamanho do modal: largura máxima de 650px (ocupa 95% do ecrã em telemóveis) --}}
-  <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable" style="width: 510px;
-  height: 510px;">
-    {{-- Cantos arredondados do modal e cabeçalho contido nos cantos --}}
-    <div class="modal-content bg-white" style="border-radius: 12px; overflow: hidden;">
-
-      {{-- Cabeçalho: título e X (fecha e volta à página de consulta) --}}
-      <div class="modal-header px-4 py-3">
-        <h5 class="modal-title">Consulta de candidatura</h5>
-        <a href="{{ route('checkout') }}" class="ms-auto ml-auto text-dark text-decoration-none"
-          style="font-size: 1.75rem; line-height: 1;" aria-label="Fechar" title="Fechar">
-          &times;
-        </a>
-      </div>
-
-      {{-- Corpo: mais espaço (padding) à volta do conteúdo --}}
-      <div class="modal-body px-5 py-4">
-        {{-- Dados agrupados em colunas responsivas --}}
-        <div class="row g-3">
-          <div class="col-12 col-md-4">
-            <small class="text-muted d-block">Candidato</small>
-            <div>{{ $enrollment->fullName }}</div>
-          </div>
-
-          {{-- Data da candidatura --}}
-          <div class="col-12 col-md-4">
-            <small class="text-muted d-block">Data da candidatura</small>
-            <div>{{ $enrollment->created_at->format('d/m/Y') }}</div>
-          </div>
-
-          {{-- Estado: verde se aceite, amarelo se ainda estiver pendente --}}
-          <div class="col-12 col-md-4">
-            <small class="text-muted d-block">Estado</small>
-            @if ($enrollment->status === \App\Models\Enrollment::ACCEPTED_STATUS)
-            <span class="badge bg-success">Aceite</span>
-            @else
-            <span class="badge bg-warning text-dark">Pendente</span>
-            @endif
-          </div>
-
-          {{-- Cursos pretendidos: um quadro por curso (os vazios são ignorados) --}}
-          <div class="col-12">
-            <p class="mb-2"><strong>Cursos pretendidos:</strong></p>
-            @foreach ([$enrollment->course, $enrollment->course2, $enrollment->course3] as $course)
-            @if ($course)
-            <div class="border rounded p-3 mb-2">{{ $course->courseName }}</div>
-            @endif
-            @endforeach
-          </div>
+                    </div>
+                </div>
+            </div>
         </div>
-      </div>
-    </div>
-  </div>
-</div>
-@endif
 
-<!-- END wrapper -->
+    </footer>
 
+    <!-- Scroll Top -->
+    <a href="#" id="scroll-top" class="scroll-top d-flex align-items-center justify-content-center"><i
+            class="bi bi-arrow-up-short"></i></a>
 
-<script src="{{ asset('site/js/vendor/bootstrap.bundle.min.js')}}"></script>
-<script src="{{ asset('site/js/custom.js')}}"></script>
+    <!-- Preloader -->
+    <div id="preloader"></div>
 
+    <!-- Vendor JS Files -->
+    <script src="assets/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
+    <script src="assets/vendor/php-email-form/validate.js"></script>
+    <script src="assets/vendor/swiper/swiper-bundle.min.js"></script>
+    <script src="assets/vendor/purecounter/purecounter_vanilla.js"></script>
+    <script src="assets/vendor/glightbox/js/glightbox.min.js"></script>
 
-@endsection
+    <!-- Main JS File -->
+    <script src="assets/js/main.js"></script>
+
+</body>
+
+</html>

@@ -1,77 +1,101 @@
-<footer class="probootstrap-footer probootstrap-bg">
+<footer id="footer" class="footer-16 footer position-relative dark-background">
+
     <div class="container">
-        <div class="row">
-            <div class="col-md-4">
-                <div class="probootstrap-footer-widget">
-                    <h3>Sobre a Escola</h3>
-                    <p>
-                        A nossa escola dedica-se à formação académica e profissional,
-                        proporcionando aos alunos conhecimentos e competências essenciais
-                        para o seu desenvolvimento e para a construção de um futuro melhor.
-                    </p>
 
-                    {{-- <h3>Redes Sociais</h3>
-                    <ul class="probootstrap-footer-social">
-                        <li><a href="#"><i class="icon-twitter"></i></a></li>
-                        <li><a href="#"><i class="icon-facebook"></i></a></li>
-                        <li><a href="#"><i class="icon-github"></i></a></li>
-                        <li><a href="#"><i class="icon-dribbble"></i></a></li>
-                        <li><a href="#"><i class="icon-linkedin"></i></a></li>
-                        <li><a href="#"><i class="icon-youtube"></i></a></li>
-                    </ul> --}}
-                </div>
-            </div>
+        <div class="footer-main">
+            <div class="row align-items-start">
 
-            <div class="col-md-3 offset-md-1">
-                <div class="probootstrap-footer-widget">
-                    <h3>Links Rápidos</h3>
-                    <ul>
-                        <li><a href="{{ route('homePage')}}">Início</a></li>
-                        <li><a href="{{ route('enrollmentsWeb.create')}}">Inscrições</a></li>
-                        <li><a href="{{ route('checkout')}}">Consultar Inscrição</a></li>
-                    </ul>
-                </div>
-            </div>
-
-            <div class="col-md-4">
-                <div class="probootstrap-footer-widget">
-                    <h3>Informações de Contacto</h3>
-                    <ul class="probootstrap-contact-info">
-                        <li>
-                            <i class="icon-location2"></i>
-                            <span>Endereço da instituição</span>
-                        </li>
-                        <li>
-                            <i class="icon-mail"></i>
-                            <span>info@sgschool.com</span>
-                        </li>
-                        <li>
-                            <i class="icon-phone2"></i>
-                            <span>+244 935 555 500</span>
-                        </li>
-                    </ul>
-                </div>
-            </div>
-        </div>
-        <!-- FIM row -->
-    </div>
-
-    <div class="probootstrap-copyright">
-        <div class="container">
-            <div class="row">
-                <div class="col-md-8 text-start">
-                    <p>
-                        &copy; 2026 Todos os direitos reservados.
-                    </p>
-                </div>
-                <div class="col-md-4 probootstrap-back-to-top">
-                    <p>
-                        <a href="{{ route('dashboard')}}" class="js-backtotop">
-                            ## <i class="icon-arrow-long-up"></i>
+                <div class="col-lg-5">
+                    <div class="brand-section">
+                        <a href="index.html" class="logo d-flex align-items-center mb-4">
+                            <span class="sitename">MySchool</span>
                         </a>
-                    </p>
+
+                        <div class="contact-info mt-5">
+                            <div class="contact-item">
+                                <i class="bi bi-geo-alt"></i>
+                                <span>123 Creative Boulevard, Design District, NY 10012</span>
+                            </div>
+                            <div class="contact-item">
+                                <i class="bi bi-telephone"></i>
+                                <span>+1 (555) 987-6543</span>
+                            </div>
+                            <div class="contact-item">
+                                <i class="bi bi-envelope"></i>
+                                <span>hello@designstudio.com</span>
+                            </div>
+                        </div>
+                    </div>
                 </div>
+
+                <div class="col-lg-7">
+                    <div class="footer-nav-wrapper">
+                        <div class="row">
+
+                            <div class="col-6 col-lg-3">
+                                <div class="nav-column">
+                                    <h6>Studio</h6>
+                                    <nav class="footer-nav">
+                                        <a href="#">Our Story</a>
+                                        <a href="#">Design Process</a>
+                                        <a href="#">Portfolio</a>
+                                        <a href="#">Case Studies</a>
+                                        <a href="#">Awards</a>
+                                    </nav>
+                                </div>
+                            </div>
+
+                            <div class="col-6 col-lg-3">
+                                <div class="nav-column">
+                                    <h6>Services</h6>
+                                    <nav class="footer-nav">
+                                        <a href="#">Brand Identity</a>
+                                        <a href="#">Web Design</a>
+                                        <a href="#">Mobile Apps</a>
+                                        <a href="#">Digital Strategy</a>
+                                        <a href="#">Consultation</a>
+                                    </nav>
+                                </div>
+                            </div>
+
+                            <div class="col-6 col-lg-3">
+                                <div class="nav-column">
+                                    <h6>Resources</h6>
+                                    <nav class="footer-nav">
+                                        <a href="#">Design Blog</a>
+                                        <a href="#">Style Guide</a>
+                                        <a href="#">Free Assets</a>
+                                        <a href="#">Tutorials</a>
+                                        <a href="#">Inspiration</a>
+                                    </nav>
+                                </div>
+                            </div>
+
+                            <div class="col-6 col-lg-3">
+                                <div class="nav-column">
+                                    <h6>Connect</h6>
+                                    <nav class="footer-nav">
+                                        <a href="#">Start Project</a>
+                                        <a href="#">Schedule Call</a>
+                                        <a href="#">Join Newsletter</a>
+                                        <a href="#">Follow Updates</a>
+                                        <a href="#">Partnership</a>
+                                    </nav>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+
             </div>
         </div>
+
+        <div class="footer-social">
+            <div class="row align-items-center">
+            </div>
+        </div>
+
     </div>
+
 </footer>

@@ -1,75 +1,63 @@
-<div class="probootstrap-header-top">
-    <div class="container">
-        <div class="row">
-            <div class="col-lg-9 col-md-9 col-sm-9 probootstrap-top-quick-contact-info">
-                <span><i class="icon-location2"></i>Maianga, Rua Rui Mingas</span>
-                <span><i class="icon-phone2"></i>+244 935 555 500</span>
-                <span><i class="icon-mail"></i>info@sgschool.com</span>
-            </div>
-            <div class="col-lg-3 col-md-3 col-sm-3 probootstrap-top-social">
-                <ul>
-                    <li><a href="#"><i class="icon-twitter"></i></a></li>
-                    <li><a href="#"><i class="icon-facebook2"></i></a></li>
-                    <li><a href="#"><i class="icon-instagram2"></i></a></li>
-                    <li><a href="#"><i class="icon-youtube"></i></a></li>
-                    <li><a href="#" class="probootstrap-search-icon js-probootstrap-search"><i
-                                class="icon-search"></i></a>
-                    </li>
-                </ul>
-            </div>
-        </div>
-    </div>
-</div>
+<header id="header" class="header d-flex align-items-center sticky-top">
+    <div class="container-fluid container-xl position-relative d-flex align-items-center justify-content-between">
 
-<nav class="navbar navbar-expand-md probootstrap-navbar">
-    <div class="container">
-
-        <a href="{{ route('homePage') }}" class="sgschool-logo">
-            <i class="icon-graduation-cap"></i>
-            <span>SG<span class="school-text">SCHOOL</span></span>
+        <a href="index.html" class="logo d-flex align-items-center">
+            <!-- Uncomment the line below if you also wish to use an image logo -->
+            <!-- <img src="assets/img/logo.webp" alt=""> -->
+            <i class="bi bi-buildings"></i>
+            <h1 class="sitename">SGSchool</h1>
         </a>
-
-        <button type="button" class="navbar-toggler navbar-toggle collapsed" data-bs-toggle="collapse"
-            data-bs-target="#navbar-collapse" aria-expanded="false" aria-controls="navbar-collapse"
-            aria-label="Toggle navigation">
-        </button>
-
-        <div id="navbar-collapse" class="navbar-collapse collapse">
-            <ul class="nav navbar-nav ms-auto align-items-center">
-
-                {{-- <li class="active"><a href="{{ route('homePage')}}">Home</a></li> --}}
-
-                <li>
-                    <a href="{{ route('enrollmentsWeb.create') }}" class="btn btn-primary btn-inscricao">Inscrição</a>
+        <nav id="navmenu" class="navmenu">
+            <ul>
+                {{-- <li><a href="index.html" class="active">Home</a></li>
+        <li class="dropdown"><a href="about.html"><span>About</span> <i class="bi bi-chevron-down toggle-dropdown"></i></a>
+            <ul>
+                <li><a href="about.html">About Us</a></li>
+                <li><a href="admissions.html">Admissions</a></li>
+                <li><a href="academics.html">Academics</a></li>
+                <li><a href="faculty-staff.html">Faculty &amp; Staff</a></li>
+                <li><a href="campus-facilities.html">Campus &amp; Facilities</a></li>
+            </ul> --}}
                 </li>
 
-                <li>
-                    <a href="{{ route('checkout') }}">Consultar Inscrição</a>
+                {{--  <li><a href="students-life.html">Students Life</a></li>
+        <li><a href="news.html">News</a></li>
+        <li><a href="events.html">Events</a></li>
+        <li><a href="alumni.html">Alumni</a></li>
+        <li class="dropdown"><a href="#"><span>More Pages</span> <i
+                    class="bi bi-chevron-down toggle-dropdown"></i></a>
+            <ul>
+                <li><a href="news-details.html">News Details</a></li>
+                <li><a href="event-details.html">Event Details</a></li>
+                <li><a href="privacy.html">Privacy</a></li>
+                <li><a href="terms-of-service.html">Terms of Service</a></li>
+                <li><a href="404.html">Error 404</a></li>
+                <li><a href="starter-page.html">Starter Page</a></li>
+            </ul> --}}
                 </li>
 
-                {{-- <li><a href="events.html">Events</a></li>
-                <li class="dropdown">
-                    <a href="#" data-bs-toggle="dropdown" class="dropdown-toggle">Pages</a>
-                    <ul class="dropdown-menu">
-                        <li><a href="about.html">About Us</a></li>
-                        <li><a href="courses.html">Courses</a></li>
-                        <li><a href="course-single.html">Course Single</a></li>
-                        <li><a href="gallery.html">Gallery</a></li>
-                        <li class="dropdown-submenu dropdown">
-                            <a href="#" data-bs-toggle="dropdown" class="dropdown-toggle"><span>Sub Menu</span></a>
-                            <ul class="dropdown-menu">
-                                <li><a href="#">Second Level Menu</a></li>
-                                <li><a href="#">Second Level Menu</a></li>
-                                <li><a href="#">Second Level Menu</a></li>
-                                <li><a href="#">Second Level Menu</a></li>
-                            </ul>
-                        </li>
-                        <li><a href="news.html">News</a></li>
+                {{-- <li class="dropdown"><a href="#"><span>Dropdown</span> <i
+                    class="bi bi-chevron-down toggle-dropdown"></i></a>
+            <ul>
+                <li><a href="#">Dropdown 1</a></li>
+                <li class="dropdown"><a href="#"><span>Deep Dropdown</span> <i
+                            class="bi bi-chevron-down toggle-dropdown"></i></a>
+                    <ul>
+                        <li><a href="#">Deep Dropdown 1</a></li>
+                        <li><a href="#">Deep Dropdown 2</a></li>
+                        <li><a href="#">Deep Dropdown 3</a></li>
+                        <li><a href="#">Deep Dropdown 4</a></li>
+                        <li><a href="#">Deep Dropdown 5</a></li>
                     </ul>
                 </li>
-                <li><a href="contact.html">Contact</a></li> --}}
-
+                <li><a href="#">Dropdown 2</a></li>
+                <li><a href="#">Dropdown 3</a></li>
+                <li><a href="#">Dropdown 4</a></li>
             </ul>
-        </div>
+        </li> --}}
+                <li><a href="#">Area Restrita</a></li>
+            </ul>
+            <i class="mobile-nav-toggle d-xl-none bi bi-list"></i>
+        </nav>
     </div>
-</nav>
+</header>

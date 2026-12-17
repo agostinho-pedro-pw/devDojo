@@ -7,13 +7,12 @@ use Illuminate\Http\Request;
 
 class IndexController extends Controller
 {
-    // chama a home page
-    public function home()
+    //
+    public function index()
     {
         return view('site.home.index');
     }
-    // Chama a view consultar inscrição
-    public function checkEnrollment()
+    public function check()
     {
         return view('site.checkEnrollments.index');
     }

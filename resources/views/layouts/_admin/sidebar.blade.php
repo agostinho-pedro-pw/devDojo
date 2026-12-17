@@ -2,9 +2,9 @@
     <div class="sidebar-header">
         <div class="sidebar-brand">
             <h5 class="d-flex align-items-center gap-2 mb-0">
-                {{--Icone do projecto, com um fav-icon
+                {{-- Icone do projecto, com um fav-icon
                 <i class="bi bi-mortarboard-fill"></i>
-                sgSchool--}}
+                sgSchool --}}
             </h5>
             <button type="button" class="sidebar-close" id="sidebarClose" aria-label="Fechar barra lateral">
                 <i class="bi bi-x-lg"></i>
@@ -16,27 +16,27 @@
         <div class="menu-section">
             <div class="menu-section-title">Principal</div>
             <ul class="nav flex-column">
-                {{--<li class="nav-item">
+                {{-- <li class="nav-item">
                     <a class="nav-link has-submenu active" href="javascript:void(0)" data-bs-toggle="collapse"
                         data-bs-target="#dashboardSubmenu" aria-expanded="true">
                         <i class="bi bi-speedometer2"></i>
                         <span>Painel</span>
-                        /a>--}}
-                        <ul id="dashboardSubmenu" class="submenu collapse show list-unstyled">
-                            <li><a class="nav-link active" href="{{ route('dashboard') }}">Painel </a></li>{{--
+                        /a> --}}
+                <ul id="dashboardSubmenu" class="submenu collapse show list-unstyled">
+                    <li><a class="nav-link active" href="{{ route('dashboard') }}">Painel </a></li>{{--
                             <li><a class="nav-link " href="{{ route('dashboard-1')  }}">Painel v.2</a></li>
                             <li><a class="nav-link " href="{{ route('dashboard-2')}}">Painel v.3</a></li>
                             <li><a class="nav-link " href="{{ route('analytics')}}">Análises</a></li>
                             <li><a class="nav-link " href="{{ route('widgets') }}">Widgets</a></li>
-                        </ul>--}}
-                </li>
-                <li class="nav-item">{{--
+                        </ul> --}}
+                    </li>
+                    <li class="nav-item">{{--
                     <a class="nav-link " href="{{ route('eventos') }}">
                         <i class="bi bi-calendar-event"></i>
                         <span>Eventos</span>
-                    </a>--}}
-                </li>
-            </ul>
+                    </a> --}}
+                    </li>
+                </ul>
         </div>
 
         <div class="menu-section">
@@ -47,7 +47,7 @@
                         data-bs-target="#professorsSubmenu" aria-expanded="false">
                         <i class="bi bi-person-badge"></i>
                         <span>Professores</span>
-                    </a>--}}
+                    </a> --}}
                     {{--
                     <ul id="professorsSubmenu" class="submenu collapse  list-unstyled">
                         <li><a class="nav-link " href="{{ route('all-professors') }}">Todos os Professores</a></li>
@@ -55,7 +55,7 @@
                         <li><a class="nav-link " href="{{ route('edit-professors') }}">Editar Professor</a></li>
                         <li><a class="nav-link " href="{{ route('profile-professors')}}">Perfil do Professor</a>
                         </li>
-                    </ul>--}}
+                    </ul> --}}
                 </li>
                 <li class="nav-item">
                     <a class="nav-link has-submenu " href="javascript:void(0)" data-bs-toggle="collapse"
@@ -67,8 +67,8 @@
 
                         <li><a class="nav-link " href="{{ route('enrollments.create') }}">Fazer inscrição</a></li>
                         <li><a class="nav-link " href="{{ route('enrollments.index') }}">Listar inscrições</a></li>
-                        <li><a class="nav-link " href="{{ route('homePage') }}"> Online</a>
-                        </li>
+                        {{-- <li><a class="nav-link " href="{{ route('homePage') }}"> Online</a>
+                        </li> --}}
                     </ul>
                 <li class="nav-item">
                     <a class="nav-link has-submenu " href="javascript:void(0)" data-bs-toggle="collapse"
@@ -106,7 +106,7 @@
                         <li><a class="nav-link " href="{{ route('rooms.index') }}">Listar Salas</a></li>
                     </ul>
                 </li>
-                {{--Oque eu acho que é opcional--}}
+                {{-- Oque eu acho que é opcional --}}
                 <li class="nav-item">
                     <a class="nav-link has-submenu " href="javascript:void(0)" data-bs-toggle="collapse"
                         data-bs-target="#librarySubmenu" aria-expanded="false">
@@ -114,8 +114,8 @@
                         <span>Classe</span>
                     </a>
                     <ul id="librarySubmenu" class="submenu collapse  list-unstyled">
-                        <li><a class="nav-link " href="{{ route('classes.create')}}">Adicionar Classe</a></li>
-                        <li><a class="nav-link " href="{{ route('classes.index')}}">Listar Classes</a></li>
+                        <li><a class="nav-link " href="{{ route('classes.create') }}">Adicionar Classe</a></li>
+                        <li><a class="nav-link " href="{{ route('classes.index') }}">Listar Classes</a></li>
                     </ul>
                 </li>
                 <li class="nav-item">
@@ -127,7 +127,8 @@
                     <ul id="academicYearsSubmenu" class="submenu collapse list-unstyled">
                         <li><a class="nav-link " href="{{ route('academicYears.create') }}">Adicionar Ano Letivo</a>
                         </li>
-                        <li><a class="nav-link " href="{{ route('academicYears.index') }}">Listar Anos Letivos</a></li>
+                        <li><a class="nav-link " href="{{ route('academicYears.index') }}">Listar Anos Letivos</a>
+                        </li>
                     </ul>
                 </li>
                 <li class="nav-item">
@@ -137,14 +138,15 @@
                         <span>Matrícula</span>
                     </a>
                     <ul id="studentsSubmenu" class="submenu collapse  list-unstyled">
-                        <li><a class="nav-link " href="{{ route('registrations.create') }}">Adicionar matrícula</a></li>
+                        <li><a class="nav-link " href="{{ route('registrations.create') }}">Adicionar matrícula</a>
+                        </li>
                         <li><a class="nav-link " href="{{ route('registrations.index') }}">Listar matrículas</a></li>
                     </ul>
                 </li>
             </ul>
         </div>
         <div class="menu-section">
-            {{--<ul class="nav flex-column">
+            {{-- <ul class="nav flex-column">
                 <li class="nav-item">
                     <a class="nav-link has-submenu " href="javascript:void(0)" data-bs-toggle="collapse"
                         data-bs-target="#mailboxSubmenu" aria-expanded="false">
@@ -158,6 +160,6 @@
                     </ul>
                 </li>
             </ul>
-        </div>--}}
+        </div> --}}
     </nav>
 </aside>
