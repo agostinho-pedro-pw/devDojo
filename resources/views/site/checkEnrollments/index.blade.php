@@ -43,7 +43,7 @@
 
                                                 <input type="text" name="name" class="form-control"
                                                     value="{{ $searchValue }}"
-                                                    placeholder="Insira o código da candidatura ou número do BI" required>
+                                                    placeholder="Nº da candidatura ou nº do Bilhete de Identidade" required>
                                             </div>
                                         </div>
 

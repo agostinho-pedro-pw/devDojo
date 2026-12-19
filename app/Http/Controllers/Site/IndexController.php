@@ -24,18 +24,21 @@ class IndexController extends Controller
     // acessa a view consultar inscrições
     public function check(Request $request): View
     {
-        $search = $request->input('enrollmentCode')
+        $valor = trim((string) ($request->input('enrollmentCode')
             ?: $request->input('idCard')
-            ?: $request->input('name');
+            ?: $request->input('name', '')));
+        $search = $valor;
+        $valorBi = strtoupper($valor);
+        $valor = '#'.ltrim($valor, '#');
         $enrollment = null;
 
-        if ($search) {
+        if ($search !== '') {
             $enrollment = Enrollment::query()
                 ->with(['course', 'course2', 'course3'])
                 // Mantém o OR agrupado para respeitar os filtros globais do model.
-                ->where(function (Builder $query) use ($search): void {
-                    $query->where('enrollmentCode', $search)
-                        ->orWhere('idCard', $search);
+                ->where(function (Builder $query) use ($valor, $valorBi): void {
+                    $query->where('enrollmentCode', $valor)
+                        ->orWhere('idCard', $valorBi);
                 })
                 ->first();
         }
@@ -44,7 +47,7 @@ class IndexController extends Controller
             'enrollment' => $enrollment,
             'searchValue' => $search,
             'searchError' => $search && ! $enrollment
-                ? 'Não foi encontrada nenhuma candidatura com os dados indicados.'
+                ? 'Nenhuma inscrição encontrada com esse número de candidatura ou de BI.'
                 : null,
         ]);
     }
