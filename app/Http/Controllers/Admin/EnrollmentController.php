@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\AcademicYear;
 use App\Models\Course;
 use App\Models\Enrollment;
 use Barryvdh\DomPDF\Facade\Pdf;
@@ -29,14 +30,25 @@ class EnrollmentController extends Controller
     public function create()
     {
         $courses = Course::orderBy('courseName')->get();
+        $academicYears = AcademicYear::orderBy('id')->get();
+        $activeAcademicYearId = $academicYears->last()?->id;
         $paymentData = session('paymentData');
 
-        return view('admin.enrollments.create.index', compact('courses', 'paymentData'));
+        return view('admin.enrollments.create.index', compact(
+            'courses',
+            'academicYears',
+            'activeAcademicYearId',
+            'paymentData'
+        ));
     }
 
     // Registar nova inscrição e guardar documentos.
     public function store(Request $request)
     {
+        $validated = $request->validate([
+            'academic_year_id' => 'required|exists:academic_years,id',
+        ]);
+
         $data = $request->only([
             'fullName',
             'dateOfBirth',
@@ -48,6 +60,7 @@ class EnrollmentController extends Controller
             'courseId2',
             'courseId3',
         ]);
+        $data['academic_year_id'] = $validated['academic_year_id'];
 
         // Guardar documentos enviados.
         if ($request->hasFile('bi')) {
@@ -81,7 +94,7 @@ class EnrollmentController extends Controller
                 $paymentData['courses'][] = [
                     'number' => count($paymentData['courses']) + 1,
                     'name' => $course->courseName,
-                    'reference' => '1' . random_int(1000000000, 9999999999) . random_int(100000000, 999999999),
+                    'reference' => '1'.random_int(1000000000, 9999999999).random_int(100000000, 999999999),
                 ];
             }
         }

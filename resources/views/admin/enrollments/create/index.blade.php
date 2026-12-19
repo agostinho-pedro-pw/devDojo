@@ -102,6 +102,29 @@
                         enctype="multipart/form-data">
                         @csrf
 
+                        <h2 class="section-title">
+                            <i class="bi bi-calendar-event" aria-hidden="true"></i>
+                            Ano lectivo
+                        </h2>
+
+                        <div class="row g-3 mb-4">
+                            <div class="col-md-6">
+                                <label for="academic_year_id" class="form-label">Ano lectivo</label>
+                                <select id="academic_year_id" name="academic_year_id" class="form-select" required>
+                                    <option value="">Selecione o ano lectivo</option>
+                                    @foreach ($academicYears as $academicYear)
+                                    <option value="{{ $academicYear->id }}"
+                                        @selected(old('academic_year_id', $activeAcademicYearId) == $academicYear->id)>
+                                        {{ $academicYear->designation }}
+                                    </option>
+                                    @endforeach
+                                </select>
+                                @error('academic_year_id')
+                                <div class="invalid-feedback d-block">{{ $message }}</div>
+                                @enderror
+                            </div>
+                        </div>
+
                         {{-- Secção 1: dados pessoais (old() mantém o valor se houver erro) --}}
                         <h2 class="section-title">
                             <i class="bi bi-person-circle" aria-hidden="true"></i>

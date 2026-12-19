@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Enrollment extends Model
@@ -29,6 +30,7 @@ class Enrollment extends Model
         'course_id',
         'courseId2',
         'courseId3',
+        'academic_year_id',
         'status',
         'idPath', // armazena o caminho do BI
         'certificatePath', // armazena o caminho do certificado
@@ -45,11 +47,12 @@ class Enrollment extends Model
     // filtra por estado
     public function scopeStatus($query, $status)
     {
-        return $query->when($status, fn($q) => $q->whereIn(
+        return $query->when($status, fn ($q) => $q->whereIn(
             'status',
             $status === 'pendente' ? self::PENDING_STATUSES : [$status]
         ));
     }
+
     // Os relacionamentos entre os diferentes cursos
     public function course()
     {
@@ -64,5 +67,10 @@ class Enrollment extends Model
     public function course3()
     {
         return $this->belongsTo(Course::class, 'courseId3');
+    }
+
+    public function academicYear(): BelongsTo
+    {
+        return $this->belongsTo(AcademicYear::class);
     }
 }
