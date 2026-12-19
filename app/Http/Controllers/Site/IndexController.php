@@ -50,6 +50,8 @@ class IndexController extends Controller
             'courseId2',
             'courseId3',
         ]);
+        $data['courseId2'] = $request->input('courseId2') ?: null;
+        $data['courseId3'] = $request->input('courseId3') ?: null;
         $data['academic_year_id'] = $validated['academic_year_id'];
 
         if ($request->hasFile('bi')) {

@@ -12,7 +12,10 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('enrollments', function (Blueprint $table) {
-            $table->foreignId('academic_year_id')->nullable()->constrained('academic_years');
+            $table->foreignId('academic_year_id')
+                ->nullable()
+                ->constrained('academic_years')
+                ->nullOnDelete();
         });
     }
 

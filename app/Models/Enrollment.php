@@ -2,12 +2,14 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Enrollment extends Model
 {
+    use HasFactory;
     use SoftDeletes; // usado para o backup dos dados na BD
 
     public const PENDING_STATUSES = ['pendente', 'pedente'];
