@@ -22,7 +22,7 @@
                     <h1></h1>
                     <p></p>
                     <div class="cta-buttons">
-                        <a href="#" class="btn-apply">Inscreva-se Agora</a>
+                        <a href="{{ route('enrollmentsWeb.create') }}" class="btn-apply">Inscreva-se Agora</a>
                         <a href="checkEnrollment" class="btn-tour">Consultar Inscrições</a>
                     </div>
                 </div>
