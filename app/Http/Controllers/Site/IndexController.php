@@ -6,9 +6,11 @@ use App\Http\Controllers\Controller;
 use App\Models\AcademicYear;
 use App\Models\Course;
 use App\Models\Enrollment;
+use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 
 class IndexController extends Controller
 {
@@ -68,10 +70,48 @@ class IndexController extends Controller
             random_int(0, 999),
             now()->format('y')
         );
+        $enrollment->load(['course', 'course2', 'course3']);
         $enrollment->save();
+
+        $paymentData = [
+            'candidate' => $enrollment->fullName,
+            'courses' => [],
+        ];
+
+        foreach ([$enrollment->course, $enrollment->course2, $enrollment->course3] as $course) {
+            if ($course) {
+                $paymentData['courses'][] = [
+                    'number' => count($paymentData['courses']) + 1,
+                    'name' => $course->courseName,
+                    'reference' => '1'.random_int(1000000000, 9999999999).random_int(100000000, 999999999),
+                ];
+            }
+        }
+
+        session()->put('enrollmentReceipts.'.$enrollment->enrollmentCode, $paymentData);
 
         return redirect()
             ->route('enrollmentsWeb.create')
-            ->with('success', 'Inscrição submetida com sucesso.');
+            ->with('success', 'Inscrição submetida com sucesso.')
+            ->with('enrollment_success', true)
+            ->with('enrollmentCode', $enrollment->enrollmentCode)
+            ->with('paymentData', $paymentData);
+    }
+
+    public function downloadEnrollmentReceipt(string $enrollmentCode): Response
+    {
+        $enrollment = Enrollment::query()
+            ->where('enrollmentCode', '#'.$enrollmentCode)
+            ->firstOrFail();
+        $paymentData = session()->get('enrollmentReceipts.'.$enrollment->enrollmentCode);
+
+        abort_unless(is_array($paymentData), 404);
+
+        return Pdf::loadView('site.paymentReceipt.index', [
+            'paymentData' => $paymentData,
+            'enrollmentCode' => $enrollment->enrollmentCode,
+        ])
+            ->setPaper('A4', 'portrait')
+            ->download('comprovativo-inscricao.pdf');
     }
 }

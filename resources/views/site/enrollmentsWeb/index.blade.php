@@ -258,4 +258,64 @@
     </main>
 
     @include('layouts._site.footer')
+
+    @if (session('enrollment_success') && session('paymentData'))
+        <div class="modal fade" id="paymentModal" tabindex="-1" aria-labelledby="paymentModalLabel"
+            aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content bg-white">
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="paymentModalLabel">Candidatura submetida</h5>
+                        <a href="{{ route('enrollmentsWeb.create') }}"
+                            class="ms-auto text-dark text-decoration-none"
+                            style="font-size: 1.75rem; line-height: 1;" aria-label="Fechar" title="Fechar">
+                            &times;
+                        </a>
+                    </div>
+
+                    <div class="modal-body">
+                        <p>
+                            <strong>Candidato:</strong>
+                            {{ session('paymentData')['candidate'] }}
+                        </p>
+                        <p>
+                            <strong>Código da inscrição:</strong>
+                            {{ session('enrollmentCode') }}
+                        </p>
+                        <p>Referências provisórias:</p>
+
+                        @foreach (session('paymentData')['courses'] as $course)
+                            <div class="border rounded p-3 mb-2">
+                                <strong>{{ $course['name'] }}</strong><br>
+                                RUPE {{ $course['number'] }}: {{ $course['reference'] }}
+                            </div>
+                        @endforeach
+
+                        <small class="text-muted">
+                            Referências provisórias para teste.
+                        </small>
+                    </div>
+
+                    <div class="modal-footer">
+                        <a href="{{ route('enrollmentsWeb.receipt', [
+                            'enrollmentCode' => ltrim(session('enrollmentCode'), '#'),
+                        ]) }}" class="btn btn-primary">
+                            <i class="bi bi-file-earmark-pdf me-2" aria-hidden="true"></i>
+                            Descarregar comprovativo
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <script>
+            document.addEventListener('DOMContentLoaded', function () {
+                const paymentModal = document.getElementById('paymentModal');
+
+                if (paymentModal) {
+                    bootstrap.Modal.getOrCreateInstance(paymentModal).show();
+                }
+            });
+        </script>
+    @endif
 @endsection
