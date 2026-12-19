@@ -5,7 +5,6 @@
 @section('language', 'pt-PT')
 
 @section('head')
-
 @endsection
 
 @section('content')
@@ -32,7 +31,8 @@
                     <div class="row justify-content-center">
                         <div class="col-lg-8">
                             <div class="form-wrapper">
-                                <form action="forms/contact.php" method="post" role="form" class="php-email-form">
+                                <form action="{{ route('checkEnrollment') }}" method="GET" role="form"
+                                    class="enrollment-search-form">
 
                                     <div class="row align-items-center g-2">
                                         <div class="col-md-9 form-group">
@@ -42,6 +42,7 @@
                                                 </span>
 
                                                 <input type="text" name="name" class="form-control"
+                                                    value="{{ $searchValue }}"
                                                     placeholder="Insira o código da candidatura ou número do BI" required>
                                             </div>
                                         </div>
@@ -55,11 +56,11 @@
                                     </div>
 
                                     <div class="my-3">
-                                        <div class="loading">A consultar...</div>
-                                        <div class="error-message"></div>
-                                        <div class="sent-message">
-                                            Consulta realizada com sucesso!
-                                        </div>
+                                        @if ($searchError)
+                                            <div class="alert alert-danger mb-0" role="alert">
+                                                {{ $searchError }}
+                                            </div>
+                                        @endif
                                     </div>
 
                                 </form>
@@ -73,5 +74,93 @@
         </main>
 
         @include('layouts._site.footer')
+
+        @if ($enrollment)
+            <div class="modal fade" id="enrollmentResultModal" tabindex="-1"
+                aria-labelledby="enrollmentResultModalLabel" aria-hidden="true">
+                <div class="modal-dialog modal-dialog-centered modal-lg">
+                    <div class="modal-content bg-white">
+                        <div class="modal-header">
+                            <h5 class="modal-title" id="enrollmentResultModalLabel">Resultado da candidatura</h5>
+                            <a href="{{ route('checkEnrollment') }}" class="ms-auto text-dark text-decoration-none"
+                                style="font-size: 1.75rem; line-height: 1;" aria-label="Fechar" title="Fechar">
+                                &times;
+                            </a>
+                        </div>
+
+                        <div class="modal-body">
+                            <div class="card border-0 shadow-sm">
+                                <div class="card-body">
+                                    <div class="row g-3">
+                                        <div class="col-md-4">
+                                            <div class="h-100 p-3 border rounded">
+                                                <h6 class="mb-2">
+                                                    <i class="bi bi-person me-2" aria-hidden="true"></i>
+                                                    Candidato
+                                                </h6>
+                                                <p class="mb-0">{{ $enrollment->fullName }}</p>
+                                            </div>
+                                        </div>
+
+                                        <div class="col-md-4">
+                                            <div class="h-100 p-3 border rounded">
+                                                <h6 class="mb-2">
+                                                    <i class="bi bi-info-circle me-2" aria-hidden="true"></i>
+                                                    Estado
+                                                </h6>
+                                                {{-- Pendentes ficam amarelos, aceite verde e os restantes estados vermelhos. --}}
+                                                @php
+                                                    $status = strtolower($enrollment->status);
+                                                    $statusClass = 'bg-danger';
+
+                                                    if (in_array($status, \App\Models\Enrollment::PENDING_STATUSES, true)) {
+                                                        $statusClass = 'bg-warning text-dark';
+                                                    } elseif ($status === \App\Models\Enrollment::ACCEPTED_STATUS) {
+                                                        $statusClass = 'bg-success';
+                                                    }
+                                                @endphp
+                                                <span class="badge {{ $statusClass }}">
+                                                    {{ ucfirst($enrollment->status) }}
+                                                </span>
+                                            </div>
+                                        </div>
+
+                                        <div class="col-md-4">
+                                            <div class="h-100 p-3 border rounded">
+                                                <h6 class="mb-2">
+                                                    <i class="bi bi-mortarboard me-2" aria-hidden="true"></i>
+                                                    Cursos pretendidos
+                                                </h6>
+                                                <ul class="mb-0 ps-3">
+                                                    @if ($enrollment->course)
+                                                        <li>1.º curso: {{ $enrollment->course->courseName }}</li>
+                                                    @endif
+                                                    @if ($enrollment->course2)
+                                                        <li>2.º curso: {{ $enrollment->course2->courseName }}</li>
+                                                    @endif
+                                                    @if ($enrollment->course3)
+                                                        <li>3.º curso: {{ $enrollment->course3->courseName }}</li>
+                                                    @endif
+                                                </ul>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <script>
+                document.addEventListener('DOMContentLoaded', function () {
+                    const enrollmentResultModal = document.getElementById('enrollmentResultModal');
+
+                    if (enrollmentResultModal) {
+                        bootstrap.Modal.getOrCreateInstance(enrollmentResultModal).show();
+                    }
+                });
+            </script>
+        @endif
 
     @endsection

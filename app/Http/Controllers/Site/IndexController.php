@@ -8,6 +8,7 @@ use App\Models\Course;
 use App\Models\Enrollment;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Contracts\View\View;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
@@ -21,9 +22,31 @@ class IndexController extends Controller
     }
 
     // acessa a view consultar inscrições
-    public function check()
+    public function check(Request $request): View
     {
-        return view('site.checkEnrollments.index');
+        $search = $request->input('enrollmentCode')
+            ?: $request->input('idCard')
+            ?: $request->input('name');
+        $enrollment = null;
+
+        if ($search) {
+            $enrollment = Enrollment::query()
+                ->with(['course', 'course2', 'course3'])
+                // Mantém o OR agrupado para respeitar os filtros globais do model.
+                ->where(function (Builder $query) use ($search): void {
+                    $query->where('enrollmentCode', $search)
+                        ->orWhere('idCard', $search);
+                })
+                ->first();
+        }
+
+        return view('site.checkEnrollments.index', [
+            'enrollment' => $enrollment,
+            'searchValue' => $search,
+            'searchError' => $search && ! $enrollment
+                ? 'Não foi encontrada nenhuma candidatura com os dados indicados.'
+                : null,
+        ]);
     }
 
     public function enrollmentsWeb(): View
