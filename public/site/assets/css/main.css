@@ -9154,17 +9154,77 @@ section,
     /* Add your styles here */
 }
 
-/* Botão "Área restrita" na navbar */
+/* Botão "Área restrita": contorno branco, igual ao "Consultar inscrições" */
 .navmenu a .btn-restrita {
-    background: #6366f1;
-    color: #fff;
-    padding: 8px 20px;
-    border-radius: 8px;
+    display: inline-block;
+    background: transparent;
+    color: #fff !important;
+    padding: 8px 24px;
+    border: 2px solid #fff;
+    border-radius: 50px;
+    font-size: 16px;
     font-weight: 500;
-    transition: background 0.3s;
+    transition: all 0.3s ease;
 }
 
+/* Hover: fundo branco, texto azul e o botão sobe de leve */
 .navmenu a:hover .btn-restrita {
-    background: #4f52d9;
-    color: #fff;
+    background: #fff;
+    color: #6366f1 !important;
+    transform: translateY(-3px);
+    box-shadow: 0 6px 14px rgba(0, 0, 0, 0.25);
+}
+
+/* Ao clicar, volta a descer um pouco */
+.navmenu a:active .btn-restrita {
+    transform: translateY(-1px);
+}
+/* Hover: fundo branco e texto azul */
+.navmenu a:hover .btn-restrita {
+    background: #fff;
+    color: #6366f1 !important;
+}
+
+/* Ícone do logo (chapéu) ao lado de SGSchool */
+.header .logo i {
+    display: inline-block;
+    font-size: 32px;
+    line-height: 1;
+    margin-right: 8px;
+    color: #fff !important;
+}
+
+/* Ícone do logo no footer */
+.footer .logo i {
+    display: inline-block;
+    font-size: 32px;
+    line-height: 1;
+    margin-right: 8px;
+    color: #fff !important;
+}
+
+/* Botão "Consultar" da pesquisa de inscrições */
+.enrollment-search-form .btn {
+    transition: all 0.3s ease;
+}
+
+/* Hover: sobe de leve e ganha sombra */
+.enrollment-search-form .btn:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 6px 14px rgba(99, 102, 241, 0.35);
+}
+
+/* Ao clicar, desce um pouco */
+.enrollment-search-form .btn:active {
+    transform: translateY(-1px);
+}
+
+/* O ícone da seta desliza para a direita no hover */
+.enrollment-search-form .btn i {
+    display: inline-block;
+    transition: transform 0.3s ease;
+}
+
+.enrollment-search-form .btn:hover i {
+    transform: translateX(5px);
 }

@@ -4,7 +4,7 @@
         <a href="home" class="logo d-flex align-items-center">
             <!-- Uncomment the line below if you also wish to use an image logo -->
             <!-- <img src="assets/img/logo.webp" alt=""> -->
-            <i class="bi bi-buildings"></i>
+            <i class="bi bi-mortarboard-fill"></i>
             <h1 class="sitename">SGSchool</h1>
         </a>
         <nav id="navmenu" class="navmenu">

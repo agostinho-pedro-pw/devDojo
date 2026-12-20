@@ -8,6 +8,7 @@
                 <div class="col-lg-5">
                     <div class="brand-section">
                         <a href="index.html" class="logo d-flex align-items-center mb-4">
+                            <i class="bi bi-mortarboard-fill"></i>
                             <span class="sitename">SGSchool</span>
                         </a>
 
