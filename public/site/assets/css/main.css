@@ -24,9 +24,11 @@
   --background-color: #ffffff; /* Background color for the entire website, including individual sections */
   --default-color: #212529; /* Default color used for the majority of the text content across the entire website */
   --heading-color: #2e0a13; /* Color for headings, subheadings and title throughout the website */
-  --accent-color: #7c3848; /* Accent color that represents your brand on the website. It's used for buttons, links, and other elements that need to stand out */
+  --accent-color: #6366F1; /* Accent color that represents your brand on the website. It's used for buttons, links, and other elements that need to stand out */
   --surface-color: #ffffff; /* The surface color is used as a background of boxed elements within sections, such as cards, icon boxes, or other elements that require a visual separation from the global background. */
   --contrast-color: #ffffff; /* Contrast color for text, ensuring readability against backgrounds of accent, heading, or default colors. */
+  --bs-primary: #6366F1;
+  --bs-primary-rgb: 99, 102, 241;
 }
 
 /* Nav Menu Colors - The following color variables are used specifically for the navigation menu. They are separate from the global colors to allow for more customization options */
@@ -36,7 +38,7 @@
   --nav-mobile-background-color: #ffffff; /* Used as the background color for mobile navigation menu */
   --nav-dropdown-background-color: #ffffff; /* Used as the background color for dropdown items that appear when hovering over primary navigation items */
   --nav-dropdown-color: #212529; /* Used for navigation links of the dropdown items in the navigation menu. */
-  --nav-dropdown-hover-color: #7c3848; /* Similar to --nav-hover-color, this color is applied to dropdown navigation links when they are hovered over. */
+  --nav-dropdown-hover-color: #6366F1; /* Similar to --nav-hover-color, this color is applied to dropdown navigation links when they are hovered over. */
 }
 
 /* Color Presets - These classes override global colors when applied to any section or element, providing reuse of the sam color scheme. */
@@ -77,6 +79,36 @@ a {
 a:hover {
   color: color-mix(in srgb, var(--accent-color), transparent 25%);
   text-decoration: none;
+}
+
+.btn-primary {
+  --bs-btn-bg: var(--accent-color);
+  --bs-btn-border-color: var(--accent-color);
+  --bs-btn-hover-bg: #4F52D9;
+  --bs-btn-hover-border-color: #4F52D9;
+  --bs-btn-active-bg: #4F52D9;
+  --bs-btn-active-border-color: #4F52D9;
+  --bs-btn-focus-shadow-rgb: 99, 102, 241;
+  --bs-btn-disabled-bg: var(--accent-color);
+  --bs-btn-disabled-border-color: var(--accent-color);
+}
+
+.btn-primary:focus,
+.btn-primary:focus-visible {
+  box-shadow: 0 0 0 0.25rem rgba(99, 102, 241, 0.15);
+}
+
+.online-enrollment .form-control:focus,
+.online-enrollment .form-select:focus,
+.online-enrollment .form-check-input:focus,
+.contact .form-wrapper .input-group .form-control:focus {
+  border-color: var(--accent-color);
+  box-shadow: 0 0 0 0.25rem rgba(99, 102, 241, 0.15);
+}
+
+.online-enrollment .form-check-input:checked {
+  background-color: var(--accent-color);
+  border-color: var(--accent-color);
 }
 
 h1,
@@ -145,7 +177,7 @@ h6 {
 # Global Header
 --------------------------------------------------------------*/
 .header {
-  --background-color: #7c3848;
+  --background-color: #6366F1;
   --default-color: #ffffff;
   --heading-color: #ffffff;
   color: var(--default-color);
@@ -775,7 +807,7 @@ h6 {
 }
 
 .scroll-top:hover {
-  background-color: color-mix(in srgb, var(--accent-color), transparent 20%);
+  background-color: #4F52D9;
   color: var(--contrast-color);
 }
 
@@ -975,7 +1007,7 @@ section,
 }
 
 .hero .hero-container .hero-content .cta-buttons .btn-apply:hover {
-  background-color: color-mix(in srgb, var(--accent-color), transparent 20%);
+  background-color: #4F52D9;
   transform: translateY(-3px);
   box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
 }
@@ -1115,7 +1147,7 @@ section,
 }
 
 .hero .event-banner .btn-register:hover {
-  background-color: color-mix(in srgb, var(--accent-color), transparent 20%);
+  background-color: #4F52D9;
   transform: translateY(-3px);
 }
 
@@ -1226,7 +1258,7 @@ section,
 }
 
 .about .btn-learn-more:hover {
-  background-color: color-mix(in srgb, var(--accent-color), black 10%);
+  background-color: #4F52D9;
   color: var(--contrast-color);
   transform: translateY(-2px);
   box-shadow: 0 5px 15px color-mix(in srgb, var(--accent-color), transparent 60%);
@@ -1518,7 +1550,7 @@ section,
 }
 
 .featured-programs .featured-program .card-content .card-footer .learn-more:hover {
-  color: color-mix(in srgb, var(--accent-color), #000 20%);
+  color: #4F52D9;
   transform: translateX(3px);
 }
 
@@ -2260,7 +2292,7 @@ section,
 }
 
 .call-to-action .action-buttons .btn-primary:hover {
-  background: color-mix(in srgb, var(--accent-color), black 10%);
+  background: #4F52D9;
   transform: translateY(-2px);
   box-shadow: 0 8px 25px color-mix(in srgb, var(--accent-color), transparent 70%);
   color: var(--contrast-color);
@@ -2277,7 +2309,7 @@ section,
 }
 
 .call-to-action .action-buttons .btn-secondary:hover {
-  color: color-mix(in srgb, var(--accent-color), black 10%);
+  color: #4F52D9;
 }
 
 .call-to-action .action-buttons .btn-secondary:hover i {
@@ -2650,7 +2682,7 @@ section,
 }
 
 .events .event-card .event-actions .btn-learn-more:hover {
-  background-color: color-mix(in srgb, var(--accent-color), transparent 20%);
+  background-color: #4F52D9;
 }
 
 .events .event-card .event-actions .btn-calendar {
@@ -2682,7 +2714,7 @@ section,
 }
 
 .events .btn-view-all:hover {
-  background-color: color-mix(in srgb, var(--accent-color), transparent 15%);
+  background-color: #4F52D9;
   transform: translateY(-3px);
 }
 
@@ -3993,7 +4025,7 @@ section,
 }
 
 .admissions .contact-section .inquiry-form .form-actions .submit-btn:hover {
-  background-color: color-mix(in srgb, var(--accent-color), var(--heading-color) 15%);
+  background-color: #4F52D9;
   transform: translateY(-2px);
 }
 
@@ -4397,7 +4429,7 @@ section,
 }
 
 .academics .academic-calendar .view-full-calendar:hover {
-  color: color-mix(in srgb, var(--accent-color), var(--heading-color) 20%);
+  color: #4F52D9;
 }
 
 .academics .curriculum-pathways .pathways-container {
@@ -4587,7 +4619,7 @@ section,
 }
 
 .academics .faculty-research .faculty-content .research-cta .btn-research:hover {
-  background-color: color-mix(in srgb, var(--accent-color), var(--heading-color) 20%);
+  background-color: #4F52D9;
   transform: translateY(-2px);
 }
 
@@ -4992,7 +5024,7 @@ section,
 }
 
 .faculty--staff .featured-faculty .featured-content .contact-actions .contact-btn:hover {
-  background-color: color-mix(in srgb, var(--accent-color), black 15%);
+  background-color: #4F52D9;
   transform: translateY(-2px);
 }
 
@@ -5469,7 +5501,7 @@ section,
 }
 
 .campus-facilities .virtual-tour-section .tour-content .tour-actions .btn-tour:hover {
-  background: color-mix(in srgb, var(--accent-color), transparent 10%);
+  background: #4F52D9;
   transform: translateY(-2px);
 }
 
@@ -6582,7 +6614,7 @@ section,
 }
 
 .events-2 .sidebar .sidebar-item.featured-event .featured-event-content .btn-register:hover {
-  background: color-mix(in srgb, var(--accent-color), transparent 15%);
+  background: #4F52D9;
 }
 
 .events-2 .sidebar .sidebar-item .categories ul {
@@ -6876,7 +6908,7 @@ section,
 }
 
 .event .event-sidebar .registration-form .btn-register:hover {
-  background-color: color-mix(in srgb, var(--accent-color), black 15%);
+  background-color: #4F52D9;
   transform: translateY(-2px);
 }
 
@@ -7361,7 +7393,7 @@ section,
 }
 
 .alumni .impact-section .impact-content .impact-actions .btn-primary:hover {
-  background-color: color-mix(in srgb, var(--accent-color), transparent 15%);
+  background-color: #4F52D9;
   transform: translateY(-2px);
 }
 
@@ -7679,7 +7711,7 @@ section,
 }
 
 .contact .form-wrapper button:hover {
-  background-color: color-mix(in srgb, var(--accent-color), transparent 20%);
+  background-color: #4F52D9;
 }
 
 /*--------------------------------------------------------------
@@ -8342,7 +8374,7 @@ section,
 }
 
 .error-404 .search-box .search-btn:hover {
-  background-color: color-mix(in srgb, var(--accent-color), transparent 15%);
+  background-color: #4F52D9;
 }
 
 .error-404 .error-action .btn-primary {
@@ -8356,7 +8388,7 @@ section,
 }
 
 .error-404 .error-action .btn-primary:hover {
-  background-color: color-mix(in srgb, var(--accent-color), transparent 15%);
+  background-color: #4F52D9;
   transform: translateY(-2px);
 }
 
