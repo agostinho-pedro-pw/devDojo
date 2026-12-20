@@ -4,6 +4,7 @@
 @section('language', 'pt-PT')
 
 @section('head')
+
     <style>
         .online-enrollment .section-title {
             display: flex;
@@ -20,14 +21,62 @@
             color: var(--bs-primary);
         }
 
-        .online-enrollment .form-label {
+        /* Todos os rótulos com o mesmo tamanho e peso */
+        .online-enrollment .form-label,
+        .online-enrollment legend.form-label {
+            font-size: 1rem;
             font-weight: 500;
+            line-height: 1.5;
+            margin-bottom: 0.5rem;
+        }
+
+        /* O legend do Bootstrap é grande e flutuante por defeito: igualamos aos outros rótulos */
+        .online-enrollment legend.form-label {
+            float: none;
+            width: auto;
+            padding: 0;
+        }
+
+        /* Opções do género alinhadas e com o mesmo tamanho de texto */
+        .online-enrollment .form-check-inline {
+            margin-right: 1.5rem;
+        }
+
+        .online-enrollment .form-check-label {
+            font-size: 1rem;
         }
 
         .online-enrollment .form-control,
         .online-enrollment .form-select {
             min-height: 44px;
             border-radius: 8px;
+        }
+
+        /* Botão "Submeter a inscrição" com animação */
+        .online-enrollment form .btn-primary {
+            border-radius: 8px;
+            transition: all 0.3s ease;
+        }
+
+        /* Hover: sobe de leve e ganha sombra */
+        .online-enrollment form .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 14px rgba(99, 102, 241, 0.35);
+        }
+
+        /* Ao clicar, desce um pouco */
+        .online-enrollment form .btn-primary:active {
+            transform: translateY(-1px);
+        }
+
+        /* O ícone cresce um pouco no hover */
+        .online-enrollment form .btn-primary i {
+            display: inline-block;
+            transition: transform 0.3s ease;
+        }
+
+        .online-enrollment form .btn-primary:hover i {
+            transform: scale(1.25);
         }
     </style>
 @endsection
@@ -78,8 +127,7 @@
                                                 required>
                                                 <option value="">Selecione o ano lectivo</option>
                                                 @foreach ($academicYears as $academicYear)
-                                                    <option value="{{ $academicYear->id }}"
-                                                        @selected(old('academic_year_id', $activeAcademicYearId) == $academicYear->id)>
+                                                    <option value="{{ $academicYear->id }}" @selected(old('academic_year_id', $activeAcademicYearId) == $academicYear->id)>
                                                         {{ $academicYear->designation }}
                                                     </option>
                                                 @endforeach
@@ -129,9 +177,9 @@
                                                 <legend class="form-label">Género</legend>
                                                 @foreach (array_keys(\App\Models\Registration::GENDERS) as $gender)
                                                     <div class="form-check form-check-inline">
-                                                        <input class="form-check-input" type="radio" id="{{ $gender }}"
-                                                            name="gender" value="{{ $gender }}"
-                                                            @checked(old('gender') == $gender)>
+                                                        <input class="form-check-input" type="radio"
+                                                            id="{{ $gender }}" name="gender"
+                                                            value="{{ $gender }}" @checked(old('gender') == $gender)>
                                                         <label class="form-check-label"
                                                             for="{{ $gender }}">{{ $gender }}</label>
                                                     </div>
@@ -172,8 +220,7 @@
                                             <select id="course_id" name="course_id" class="form-select" required>
                                                 <option value="">Selecione o curso</option>
                                                 @foreach ($courses as $course)
-                                                    <option value="{{ $course->id }}"
-                                                        @selected(old('course_id') == $course->id)>
+                                                    <option value="{{ $course->id }}" @selected(old('course_id') == $course->id)>
                                                         {{ $course->courseCode }} - {{ $course->courseName }}
                                                     </option>
                                                 @endforeach
@@ -188,8 +235,7 @@
                                             <select id="courseId2" name="courseId2" class="form-select">
                                                 <option value="">Selecione um segundo curso</option>
                                                 @foreach ($courses as $course)
-                                                    <option value="{{ $course->id }}"
-                                                        @selected(old('courseId2') == $course->id)>
+                                                    <option value="{{ $course->id }}" @selected(old('courseId2') == $course->id)>
                                                         {{ $course->courseCode }} - {{ $course->courseName }}
                                                     </option>
                                                 @endforeach
@@ -204,8 +250,7 @@
                                             <select id="courseId3" name="courseId3" class="form-select">
                                                 <option value="">Selecione um terceiro curso</option>
                                                 @foreach ($courses as $course)
-                                                    <option value="{{ $course->id }}"
-                                                        @selected(old('courseId3') == $course->id)>
+                                                    <option value="{{ $course->id }}" @selected(old('courseId3') == $course->id)>
                                                         {{ $course->courseCode }} - {{ $course->courseName }}
                                                     </option>
                                                 @endforeach
@@ -233,8 +278,8 @@
 
                                         <div class="col-md-6">
                                             <label for="certificado" class="form-label">Certificado de habilitação</label>
-                                            <input type="file" id="certificado" name="certificado" class="form-control"
-                                                accept=".pdf,.png,.jpg,.jpeg">
+                                            <input type="file" id="certificado" name="certificado"
+                                                class="form-control" accept=".pdf,.png,.jpg,.jpeg">
                                             <div class="form-text">Ficheiro até 2 MB.</div>
                                             @error('certificado')
                                                 <div class="invalid-feedback d-block">{{ $message }}</div>
@@ -266,8 +311,7 @@
                 <div class="modal-content bg-white">
                     <div class="modal-header">
                         <h5 class="modal-title" id="paymentModalLabel">Candidatura submetida</h5>
-                        <a href="{{ route('enrollmentsWeb.create') }}"
-                            class="ms-auto text-dark text-decoration-none"
+                        <a href="{{ route('enrollmentsWeb.create') }}" class="ms-auto text-dark text-decoration-none"
                             style="font-size: 1.75rem; line-height: 1;" aria-label="Fechar" title="Fechar">
                             &times;
                         </a>
@@ -299,7 +343,8 @@
                     <div class="modal-footer">
                         <a href="{{ route('enrollmentsWeb.receipt', [
                             'enrollmentCode' => ltrim(session('enrollmentCode'), '#'),
-                        ]) }}" class="btn btn-primary">
+                        ]) }}"
+                            class="btn btn-primary">
                             <i class="bi bi-file-earmark-pdf me-2" aria-hidden="true"></i>
                             Descarregar comprovativo
                         </a>
@@ -309,7 +354,7 @@
         </div>
 
         <script>
-            document.addEventListener('DOMContentLoaded', function () {
+            document.addEventListener('DOMContentLoaded', function() {
                 const paymentModal = document.getElementById('paymentModal');
 
                 if (paymentModal) {
