@@ -47,6 +47,14 @@
         display: none !important;
     }
 
+    .linha-clicavel {
+        cursor: pointer;
+    }
+
+    .linha-clicavel:hover {
+        background-color: #f4f5ff;
+    }
+
     /* Linha de resumo: escondida no ecrã */
     .registration-page .print-only {
         display: none;
@@ -225,7 +233,8 @@
 
                                 <tbody>
                                     @foreach ($registrations as $registration)
-                                    <tr>
+                                    <tr class="linha-clicavel"
+                                        data-href="{{ route('registrations.show', $registration->id) }}">
                                         <td class="text-nowrap py-2">
                                             <div class="d-flex align-items-center">
                                                 <img src="https://ui-avatars.com/api/?name={{ urlencode($registration->fullName ?? 'Estudante') }}&background=6366f1&color=fff"
@@ -289,8 +298,29 @@
 
 <script>
     const table = $('#registrationTable');
+    const registrationsTableBody = document.querySelector('#registrationTable tbody');
 
     if (table.length) {
+        if (registrationsTableBody) {
+            // Reaplica o destino quando a pesquisa ou paginação recria as linhas.
+            table.on('post-body.bs.table', function () {
+                registrationsTableBody.querySelectorAll('tr').forEach(function (linha) {
+                    const detailsLink = linha.querySelector('td:last-child a');
+                    if (detailsLink) {
+                        linha.classList.add('linha-clicavel');
+                        linha.dataset.href = detailsLink.href;
+                    }
+                });
+            });
+
+            registrationsTableBody.addEventListener('click', function (e) {
+                const linha = e.target.closest('tr.linha-clicavel');
+                if (!linha || !registrationsTableBody.contains(linha)) { return; }
+                if (e.target.closest('.btn-action, .dropdown, .dropdown-menu, a, button, form, td:last-child')) { return; }
+                window.location.href = linha.dataset.href;
+            });
+        }
+
         // Filtros por curso e turma
         $('#courseFilter, #classFilter').on('change', function () {
             const active = {};

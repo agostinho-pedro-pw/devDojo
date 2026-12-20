@@ -72,6 +72,14 @@
         color: #6c757d;
     }
 
+    .linha-clicavel {
+        cursor: pointer;
+    }
+
+    .linha-clicavel:hover {
+        background-color: #f4f5ff;
+    }
+
     /* Menu de ações */
     .enrollment-page .dropdown-menu {
         padding: 0;
@@ -324,7 +332,8 @@
                                 <tbody>
                                     {{-- Uma linha por candidatura --}}
                                     @foreach ($enrollments as $enrollment)
-                                    <tr>
+                                    <tr class="linha-clicavel"
+                                        data-href="{{ route('enrollments.show', $enrollment->id) }}">
                                         <td class="text-nowrap py-2">
                                             {{ $enrollment->enrollmentCode ?? '—' }}
                                         </td>
@@ -479,6 +488,27 @@
     const table = $('#enrollmentsTable');
     const courseFilter = document.getElementById('courseFilter');
     const printSummary = document.getElementById('printSummary');
+    const enrollmentsTableBody = document.querySelector('#enrollmentsTable tbody');
+
+    if (enrollmentsTableBody) {
+        // Reaplica o destino quando a pesquisa ou paginação recria as linhas.
+        table.on('post-body.bs.table', function () {
+            enrollmentsTableBody.querySelectorAll('tr').forEach(function (linha) {
+                const detailsLink = linha.querySelector('td:last-child a');
+                if (detailsLink) {
+                    linha.classList.add('linha-clicavel');
+                    linha.dataset.href = detailsLink.href;
+                }
+            });
+        });
+
+        enrollmentsTableBody.addEventListener('click', function (e) {
+            const linha = e.target.closest('tr.linha-clicavel');
+            if (!linha || !enrollmentsTableBody.contains(linha)) { return; }
+            if (e.target.closest('.btn-action, .dropdown, .dropdown-menu, a, button, form, td:last-child')) { return; }
+            window.location.href = linha.dataset.href;
+        });
+    }
 
     if (courseFilter) {
         courseFilter.addEventListener('change', function () {
