@@ -210,7 +210,7 @@ class RegistrationController extends Controller
         $enrollment->update(['status' => Enrollment::ACCEPTED_STATUS]);
 
         return redirect()
-            ->route('enrollments.index')
+            ->route('registrations.index')
             ->with('success', 'Estudante criado com sucesso. Candidatura aceite.');
     }
 
