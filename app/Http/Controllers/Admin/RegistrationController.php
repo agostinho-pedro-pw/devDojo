@@ -8,7 +8,9 @@ use App\Models\Course;
 use App\Models\Enrollment;
 use App\Models\Registration;
 use App\Models\SchoolClass;
+use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
@@ -118,6 +120,22 @@ class RegistrationController extends Controller
         $registration->load(['course', 'schoolClass.room']);
 
         return view('admin.students.show.index', compact('registration'));
+    }
+
+    // Carrega os dados académicos necessários e prepara a ficha do estudante em PDF.
+    public function report(Registration $registration): Response
+    {
+        // Carrega o curso, a turma e a sala, se estiverem associados.
+        $registration->load(['course', 'schoolClass.room']);
+
+        // Gera o PDF A4 a partir da view da ficha do estudante.
+        $pdf = Pdf::loadView('admin.students.report.index', [
+            'registration' => $registration,
+            'issuedAt' => now(),
+        ])->setPaper('A4', 'portrait');
+
+        // Devolve o PDF para transferência com o número do estudante no nome.
+        return $pdf->download('ficha-'.$registration->studentId.'.pdf');
     }
 
     // Abre o formulário de edição

@@ -106,9 +106,10 @@
                                             class="btn btn-outline-primary">
                                             <i class="bi bi-pencil me-2"></i>Editar perfil
                                         </a>
-                                        <button type="button" class="btn btn-outline-secondary">
+                                        <a href="{{ route('registrations.report', $registration) }}"
+                                            class="btn btn-outline-secondary">
                                             <i class="bi bi-download me-2"></i>Transferir relatório
-                                        </button>
+                                        </a>
                                     </div>
                                 </div>
                             </div>

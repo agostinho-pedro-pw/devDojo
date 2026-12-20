@@ -37,6 +37,11 @@ Route::post(
 )->name('enrollments.accept');
 
 // Matrículas
+Route::get(
+    '/registrations/{registration}/report',
+    [RegistrationController::class, 'report']
+)->name('registrations.report');
+
 Route::resource('registrations', RegistrationController::class);
 
 // Turmas
