@@ -38,14 +38,22 @@ class RegistrationController extends Controller
     {
         $enrollmentSearchMessage = null;
 
-        // Pesquisa uma candidatura pendente pelo código
+        // Pesquisa uma candidatura pendente pelo código ou pelo bilhete
         if ($request->has('enrollmentCode')) {
             $request->validate([
                 'enrollmentCode' => ['required', 'string', 'max:20'],
             ]);
 
-            $enrollment = Enrollment::where('enrollmentCode', $request->enrollmentCode)
+            $valor = trim($request->enrollmentCode);
+            $valor = ltrim($valor, '#');
+            $valor = strtoupper($valor);
+
+            $enrollment = Enrollment::where(function ($query) use ($valor) {
+                $query->where('enrollmentCode', 'like', '%'.$valor)
+                    ->orWhere('idCard', $valor);
+            })
                 ->whereIn('status', Enrollment::PENDING_STATUSES)
+                ->latest()
                 ->first();
 
             if (! $enrollment) {
@@ -74,7 +82,10 @@ class RegistrationController extends Controller
             'studentId' => $studentId,
             'studentIdToken' => $studentIdToken,
             'courses' => Course::orderBy('courseName')->get(),
-            'schoolClasses' => $this->schoolClasses(),
+            'schoolClasses' => SchoolClass::query()
+                ->select('id', 'className', 'course_id')
+                ->orderBy('className')
+                ->get(),
             'academicYears' => AcademicYear::orderBy('id')->get(),
             // Se houver só um curso, já vem selecionado
             'selectedCourseId' => $enrollmentCourses->count() === 1
@@ -86,6 +97,17 @@ class RegistrationController extends Controller
     // Guarda uma matrícula
     public function store(Request $request)
     {
+        $request->validate([
+            'courseId' => ['required', 'exists:courses,id'],
+            'schoolClassId' => [
+                'required',
+                Rule::exists('school_classes', 'id')
+                    ->where('course_id', $request->input('courseId')),
+            ],
+        ], [
+            'schoolClassId.exists' => 'A turma selecionada não pertence ao curso escolhido.',
+        ]);
+
         // Transação: se algo falhar, nada é gravado
         return DB::transaction(function () use ($request) {
             // Veio de uma candidatura? Usa os dados dela. Senão, usa o formulário.

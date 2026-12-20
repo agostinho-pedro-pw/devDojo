@@ -4,268 +4,316 @@
 @section('language', 'pt-PT')
 
 @section('head')
-<link rel="icon" type="image/x-icon" href="{{ asset('favicon.ico') }}">
-<script type="module" crossorigin src="{{ asset('dashboard/assets/dist/assets/main-ZZRh_wak.js') }}"></script>
-<link rel="stylesheet" crossorigin href="{{ asset('dashboard/assets/dist/assets/main-BV-wpnXD.css') }}">
-<link rel="stylesheet" crossorigin href="{{ asset('dashboard/assets/dist/assets/main-DVYj-QCH.css') }}">
+    <link rel="icon" type="image/x-icon" href="{{ asset('favicon.ico') }}">
+    <script type="module" crossorigin src="{{ asset('dashboard/assets/dist/assets/main-ZZRh_wak.js') }}"></script>
+    <link rel="stylesheet" crossorigin href="{{ asset('dashboard/assets/dist/assets/main-BV-wpnXD.css') }}">
+    <link rel="stylesheet" crossorigin href="{{ asset('dashboard/assets/dist/assets/main-DVYj-QCH.css') }}">
 
-<style>
-    .registration-create .dashboard-content {
-        padding: 24px;
-    }
-
-    /* Caixa azul da pesquisa */
-    .registration-create .search-box {
-        padding: 16px;
-        border: 1px solid rgba(13, 110, 253, 0.25);
-        border-radius: 10px;
-        background: rgba(13, 110, 253, 0.05);
-    }
-
-    /* Título de cada secção, com linha por baixo */
-    .registration-create .section-title {
-        display: flex;
-        align-items: center;
-        gap: 8px;
-        margin-bottom: 16px;
-        padding-bottom: 10px;
-        border-bottom: 1px solid rgba(128, 128, 128, 0.2);
-        font-size: 1.05rem;
-        font-weight: 600;
-    }
-
-    .registration-create .section-title i {
-        color: #0d6efd;
-    }
-
-    /* Campos e botões com a mesma altura */
-    .registration-create .form-label {
-        font-size: 0.95rem;
-        font-weight: 500;
-    }
-
-    .registration-create .form-control,
-    .registration-create .form-select,
-    .registration-create .btn {
-        min-height: 44px;
-        border-radius: 8px;
-    }
-
-    /* Campos só de leitura em cinzento */
-    .registration-create .form-control[readonly] {
-        background-color: rgba(128, 128, 128, 0.1);
-    }
-
-    /* Telemóvel */
-    @media (max-width: 575.98px) {
+    <style>
         .registration-create .dashboard-content {
-            padding: 16px;
+            padding: 24px;
         }
 
-        .registration-create .btn {
-            width: 100%;
+        /* Caixa azul da pesquisa: encostada à esquerda */
+        .registration-create .search-box {
+            max-width: 680px;
+            margin-left: 0;
+            margin-right: auto;
+            padding: 12px 16px;
+            border: 1px solid rgba(13, 110, 253, 0.25);
+            border-radius: 10px;
+            background: rgba(13, 110, 253, 0.05);
         }
-    }
-</style>
+
+        /* Campo e botão de pesquisa juntos, com cantos arredondados só nas pontas */
+        .registration-create .search-box .form-control {
+            border-radius: 8px 0 0 8px;
+        }
+
+        .registration-create .search-box .btn {
+            border-radius: 0 8px 8px 0;
+        }
+
+        /* Título de cada secção, com linha por baixo */
+        .registration-create .section-title {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 16px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid rgba(128, 128, 128, 0.2);
+            font-size: 1.05rem;
+            font-weight: 600;
+        }
+
+        .registration-create .section-title i {
+            color: #0d6efd;
+        }
+
+        /* Campos e botões com a mesma altura */
+        .registration-create .form-label {
+            font-size: 0.95rem;
+            font-weight: 500;
+        }
+
+        .registration-create .form-control,
+        .registration-create .form-select,
+        .registration-create .btn {
+            min-height: 44px;
+            border-radius: 8px;
+        }
+
+        /* Campos só de leitura em cinzento */
+        .registration-create .form-control[readonly] {
+            background-color: rgba(128, 128, 128, 0.1);
+        }
+
+        /* Telemóvel */
+        @media (max-width: 575.98px) {
+            .registration-create .dashboard-content {
+                padding: 16px;
+            }
+
+            .registration-create .btn {
+                width: 100%;
+            }
+
+            /* O botão de pesquisa não ocupa a linha toda */
+            .registration-create .search-box .btn {
+                width: auto;
+            }
+        }
+    </style>
 @endsection
 
 @section('content')
-<div class="registration-create">
-    <a href="#main-content" class="visually-hidden-focusable">Saltar para o conteúdo principal</a>
+    <div class="registration-create">
+        <a href="#main-content" class="visually-hidden-focusable">Saltar para o conteúdo principal</a>
 
-    {{-- Exigidos pelo script do painel --}}
-    <div class="search-backdrop" id="searchBackdrop"></div>
-    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+        {{-- Exigidos pelo script do painel --}}
+        <div class="search-backdrop" id="searchBackdrop"></div>
+        <div class="sidebar-overlay" id="sidebarOverlay"></div>
 
-    @include('layouts._admin.sidebar')
+        @include('layouts._admin.sidebar')
 
-    <div class="main-wrapper" id="mainWrapper">
-        @include('layouts._admin.header')
+        <div class="main-wrapper" id="mainWrapper">
+            @include('layouts._admin.header')
 
-        <main class="dashboard-content" id="main-content">
-            <div class="container-fluid">
+            <main class="dashboard-content" id="main-content">
+                <div class="container-fluid">
 
-                <div class="mb-4">
-                    <h1 class="h3 fw-bold mb-1">Adicionar estudante</h1>
-                    <p class="text-muted mb-0">Preencha os dados do estudante para a matrícula.</p>
-                </div>
+                    <div class="mb-4">
+                        <h1 class="h3 fw-bold mb-1">Adicionar estudante</h1>
+                        <p class="text-muted mb-0">Preencha os dados do estudante para a matrícula.</p>
+                    </div>
 
-                {{-- Mensagens do controller --}}
-                @if (session('success'))
-                <div class="alert alert-success" role="status">{{ session('success') }}</div>
-                @endif
+                    {{-- Mensagens do controller --}}
+                    @if (session('success'))
+                        <div class="alert alert-success" role="status">{{ session('success') }}</div>
+                    @endif
 
-                @if (session('error'))
-                <div class="alert alert-danger" role="alert">{{ session('error') }}</div>
-                @endif
+                    @if (session('error'))
+                        <div class="alert alert-danger" role="alert">{{ session('error') }}</div>
+                    @endif
 
-                {{-- Erros de validação --}}
-                @if ($errors->any())
-                <div class="alert alert-danger" role="alert">
-                    <p class="fw-semibold mb-1">Verifique os campos do formulário:</p>
-                    <ul class="mb-0">
-                        @foreach ($errors->all() as $error)
-                        <li>{{ $error }}</li>
-                        @endforeach
-                    </ul>
-                </div>
-                @endif
+                    {{-- Erros de validação --}}
+                    @if ($errors->any())
+                        <div class="alert alert-danger" role="alert">
+                            <p class="fw-semibold mb-1">Verifique os campos do formulário:</p>
+                            <ul class="mb-0">
+                                @foreach ($errors->all() as $error)
+                                    <li>{{ $error }}</li>
+                                @endforeach
+                            </ul>
+                        </div>
+                    @endif
 
-                <div class="dashboard-card">
-                    <div class="dashboard-card-body p-4">
+                    <div class="dashboard-card">
+                        <div class="dashboard-card-body p-4">
 
-                        {{-- 1. PESQUISA: procura a candidatura pelo código (GET, só consulta) --}}
-                        <form action="{{ route('registrations.create') }}" method="GET" class="search-box mb-4">
-                            <div class="row g-2 align-items-end">
-                                <div class="col-md-6">
-                                    <label for="enrollmentSearchCode" class="form-label">Código da candidatura</label>
+                            {{-- 1. PESQUISA: procura a candidatura pelo código (GET, só consulta) --}}
+                            <form action="{{ route('registrations.create') }}" method="GET" class="search-box mb-4">
+                                <label for="enrollmentSearchCode" class="form-label">Código da candidatura ou nº do bilhete</label>
+                                <div class="input-group">
                                     <input type="text" id="enrollmentSearchCode" name="enrollmentCode"
                                         class="form-control" maxlength="20" value="{{ request('enrollmentCode') }}"
-                                        placeholder="Digite o código e prima Enter" required>
-                                </div>
-                                <div class="col-sm-auto">
+                                        placeholder="Digite o código ou o nº do bilhete" required>
                                     <button type="submit" class="btn btn-primary px-4">
                                         <i class="bi bi-search me-1" aria-hidden="true"></i>Pesquisar
                                     </button>
                                 </div>
-                            </div>
-                        </form>
+                            </form>
 
-                        @if ($enrollmentSearchMessage)
-                        <div class="alert alert-info" role="status">{{ $enrollmentSearchMessage }}</div>
-                        @endif
-
-                        {{-- 2. FORMULÁRIO: grava a matrícula --}}
-                        <form action="{{ route('registrations.store') }}" method="POST">
-                            @csrf
-                            <input type="hidden" name="studentIdToken" value="{{ $studentIdToken }}">
-
-                            {{-- Dados do aluno: só aparecem depois de encontrar a candidatura --}}
-                            @if ($enrollment)
-                            <input type="hidden" name="enrollment" value="{{ $enrollment->id }}">
-
-                            <h2 class="section-title">
-                                <i class="bi bi-person-circle" aria-hidden="true"></i>Dados do aluno
-                            </h2>
-
-                            @php
-                            // Rótulo => valor de cada campo só de leitura
-                            $studentFields = [
-                            'Nome completo' => $enrollment->fullName,
-                            'Data de nascimento' => $enrollment->dateOfBirth
-                            ? \Illuminate\Support\Carbon::parse($enrollment->dateOfBirth)->format('d/m/Y')
-                            : '',
-                            'Número do bilhete' => $enrollment->idCard,
-                            'Género' => $enrollment->gender,
-                            'Telefone' => $enrollment->phone,
-                            'E-mail' => $enrollment->email,
-                            ];
-                            @endphp
-
-                            <div class="row g-3 mb-4">
-                                @foreach ($studentFields as $label => $value)
-                                <div class="col-md-6">
-                                    <label class="form-label">{{ $label }}</label>
-                                    <input type="text" class="form-control" value="{{ $value }}" readonly>
-                                </div>
-                                @endforeach
-                            </div>
+                            @if ($enrollmentSearchMessage)
+                                <div class="alert alert-info" role="status">{{ $enrollmentSearchMessage }}</div>
                             @endif
 
-                            <h2 class="section-title">
-                                <i class="bi bi-journal-text" aria-hidden="true"></i>Dados da matrícula
-                            </h2>
+                            {{-- 2. FORMULÁRIO: grava a matrícula --}}
+                            <form action="{{ route('registrations.store') }}" method="POST">
+                                @csrf
+                                <input type="hidden" name="studentIdToken" value="{{ $studentIdToken }}">
 
-                            <div class="row g-3">
-                                {{-- Número de estudante (gerado automaticamente) --}}
-                                <div class="col-md-6">
-                                    <label for="studentId" class="form-label">Número de estudante</label>
-                                    @if (! $enrollment)
-                                    {{-- Sem candidatura: campo desativado e vazio --}}
-                                    <input type="text" id="studentId" class="form-control" disabled>
-                                    @else
-                                    {{-- Com candidatura: número de estudante só de leitura --}}
-                                    <input type="text" id="studentId" class="form-control" value="{{ $studentId }}"
-                                        readonly>
-                                    @endif
-                                </div>
+                                {{-- Dados do aluno: só aparecem depois de encontrar a candidatura --}}
+                                @if ($enrollment)
+                                    <input type="hidden" name="enrollment" value="{{ $enrollment->id }}">
 
-                                {{-- Curso --}}
-                                <div class="col-md-6">
-                                    <label for="courseId" class="form-label">Curso</label>
+                                    <h2 class="section-title">
+                                        <i class="bi bi-person-circle" aria-hidden="true"></i>Dados do aluno
+                                    </h2>
 
-                                    @if (! $enrollment)
-                                    {{-- Sem candidatura: campo desativado --}}
-                                    <input type="text" id="courseId" class="form-control" disabled>
+                                    @php
+                                        // Rótulo => valor de cada campo só de leitura
+                                        $studentFields = [
+                                            'Nome completo' => $enrollment->fullName,
+                                            'Data de nascimento' => $enrollment->dateOfBirth
+                                                ? \Illuminate\Support\Carbon::parse($enrollment->dateOfBirth)->format(
+                                                    'd/m/Y',
+                                                )
+                                                : '',
+                                            'Número do bilhete' => $enrollment->idCard,
+                                            'Género' => $enrollment->gender,
+                                            'Telefone' => $enrollment->phone,
+                                            'E-mail' => $enrollment->email,
+                                        ];
+                                    @endphp
 
-                                    @elseif ($enrollmentCourses->isEmpty())
-                                    <div class="alert alert-info mb-0" role="status">
-                                        Esta candidatura não tem cursos associados.
+                                    <div class="row g-3 mb-4">
+                                        @foreach ($studentFields as $label => $value)
+                                            <div class="col-md-6">
+                                                <label class="form-label">{{ $label }}</label>
+                                                <input type="text" class="form-control" value="{{ $value }}"
+                                                    readonly>
+                                            </div>
+                                        @endforeach
+                                    </div>
+                                @endif
+
+                                <h2 class="section-title">
+                                    <i class="bi bi-journal-text" aria-hidden="true"></i>Dados da matrícula
+                                </h2>
+
+                                <div class="row g-3">
+                                    {{-- Número de estudante (gerado automaticamente) --}}
+                                    <div class="col-md-6">
+                                        <label for="studentId" class="form-label">Número de estudante</label>
+                                        @if (!$enrollment)
+                                            {{-- Sem candidatura: campo desativado e vazio --}}
+                                            <input type="text" id="studentId" class="form-control" disabled>
+                                        @else
+                                            {{-- Com candidatura: número de estudante só de leitura --}}
+                                            <input type="text" id="studentId" class="form-control"
+                                                value="{{ $studentId }}" readonly>
+                                        @endif
                                     </div>
 
-                                    @elseif ($enrollmentCourses->count() === 1)
-                                    {{-- Um curso: só leitura, o id vai escondido --}}
-                                    <input type="text" id="courseId" class="form-control"
-                                        value="{{ $enrollmentCourses->first()->courseName }}" readonly>
-                                    <input type="hidden" name="courseId" value="{{ $enrollmentCourses->first()->id }}">
+                                    {{-- Curso --}}
+                                    <div class="col-md-6">
+                                        <label for="courseId" class="form-label">Curso</label>
 
-                                    @else
-                                    {{-- Vários cursos: o utilizador escolhe --}}
-                                    <select id="courseId" name="courseId" class="form-select" required>
-                                        <option value="">Selecione um curso</option>
-                                        @foreach ($enrollmentCourses as $course)
-                                        <option value="{{ $course->id }}" @selected(old('courseId')==$course->id)>
-                                            {{ $course->courseName }}
-                                        </option>
-                                        @endforeach
-                                    </select>
-                                    @endif
-                                </div>
-
-                                {{-- Turma --}}
-                                <div class="col-md-6">
-                                    <label for="schoolClass" class="form-label">Turma</label>
-                                    <select id="schoolClass" name="schoolClassId" class="form-select" required>
-                                        <option value="">Selecione uma turma</option>
-                                        @foreach ($schoolClasses as $schoolClass)
-                                        <option value="{{ $schoolClass->id }}"
-                                            @selected(old('schoolClassId')==$schoolClass->id)>
-                                            {{ $schoolClass->className }}
-                                        </option>
-                                        @endforeach
-                                    </select>
-                                </div>
-
-                                {{-- Turno --}}
-                                <div class="col-md-6">
-                                    <label class="form-label d-block">Turno</label>
-                                    @foreach (\App\Models\Registration::SHIFTS as $value => $label)
-                                    <div class="form-check form-check-inline mt-2">
-                                        <input class="form-check-input" type="radio" id="period{{ $loop->index }}"
-                                            name="period" value="{{ $value }}" required
-                                            @checked(old('period')===$value)>
-                                        <label class="form-check-label" for="period{{ $loop->index }}">{{ $label
-                                            }}</label>
+                                        @if (!$enrollment)
+                                            {{-- Sem candidatura: campo desativado --}}
+                                            <input type="text" id="courseId" class="form-control" disabled>
+                                        @elseif ($enrollmentCourses->isEmpty())
+                                            <div class="alert alert-info mb-0" role="status">
+                                                Esta candidatura não tem cursos associados.
+                                            </div>
+                                        @elseif ($enrollmentCourses->count() === 1)
+                                            {{-- Um curso: só leitura, o id vai escondido --}}
+                                            <input type="text" id="courseId" class="form-control"
+                                                value="{{ $enrollmentCourses->first()->courseName }}" readonly>
+                                            <input type="hidden" name="courseId"
+                                                value="{{ $enrollmentCourses->first()->id }}">
+                                        @else
+                                            {{-- Vários cursos: o utilizador escolhe --}}
+                                            <select id="courseId" name="courseId" class="form-select" required>
+                                                <option value="">Selecione um curso</option>
+                                                @foreach ($enrollmentCourses as $course)
+                                                    <option value="{{ $course->id }}" @selected(old('courseId') == $course->id)>
+                                                        {{ $course->courseName }}
+                                                    </option>
+                                                @endforeach
+                                            </select>
+                                        @endif
                                     </div>
-                                    @endforeach
+
+                                    {{-- Turma --}}
+                                    <div class="col-md-6">
+                                        <label for="schoolClass" class="form-label">Turma</label>
+                                        <select id="schoolClass" name="schoolClassId" class="form-select" required>
+                                            <option value="">Selecione uma turma</option>
+                                            @foreach ($schoolClasses as $schoolClass)
+                                                <option value="{{ $schoolClass->id }}" data-course="{{ $schoolClass->course_id }}" @selected(old('schoolClassId') == $schoolClass->id)>
+                                                    {{ $schoolClass->className }}
+                                                </option>
+                                            @endforeach
+                                        </select>
+                                    </div>
+
+                                    {{-- Turno --}}
+                                    <div class="col-md-6">
+                                        <label class="form-label d-block">Turno</label>
+                                        @foreach (\App\Models\Registration::SHIFTS as $value => $label)
+                                            <div class="form-check form-check-inline mt-2">
+                                                <input class="form-check-input" type="radio"
+                                                    id="period{{ $loop->index }}" name="period"
+                                                    value="{{ $value }}" required @checked(old('period') === $value)>
+                                                <label class="form-check-label"
+                                                    for="period{{ $loop->index }}">{{ $label }}</label>
+                                            </div>
+                                        @endforeach
+                                    </div>
                                 </div>
-                            </div>
 
-                            {{-- Botão bloqueado sem candidatura ou sem curso --}}
-                            <div class="d-flex justify-content-end mt-4">
-                                <button type="submit" class="btn btn-primary px-4" @disabled(! $enrollment ||
-                                    $enrollmentCourses->isEmpty())>
-                                    <i class="bi bi-person-plus me-1" aria-hidden="true"></i>Criar matrícula
-                                </button>
-                            </div>
-                        </form>
+                                {{-- Botão bloqueado sem candidatura ou sem curso --}}
+                                <div class="d-flex justify-content-end mt-4">
+                                    <button type="submit" class="btn btn-primary px-4" @disabled(!$enrollment || $enrollmentCourses->isEmpty())>
+                                        <i class="bi bi-person-plus me-1" aria-hidden="true"></i>Criar matrícula
+                                    </button>
+                                </div>
+                            </form>
 
+                        </div>
                     </div>
                 </div>
-            </div>
-        </main>
+            </main>
 
-        @include('layouts._admin.footer')
+            @include('layouts._admin.footer')
+        </div>
     </div>
-</div>
+    <script>
+        // Filtra as turmas pelo curso da candidatura selecionada.
+        const courseField = document.getElementById('courseId');
+        const hiddenCourse = document.querySelector('input[type="hidden"][name="courseId"]');
+        const classSelect = document.getElementById('schoolClass');
+        const classOptions = Array.from(classSelect.querySelectorAll('option[data-course]'));
+
+        function updateSchoolClasses() {
+            const courseId = courseField instanceof HTMLSelectElement
+                ? courseField.value
+                : hiddenCourse?.value || '';
+            const selectedClass = classSelect.selectedOptions[0];
+
+            // Sem curso, ou ao mudar para um curso diferente, limpa a turma.
+            if (!courseId || (selectedClass?.dataset.course && selectedClass.dataset.course !== courseId)) {
+                classSelect.value = '';
+            }
+
+            classSelect.disabled = !courseId;
+            classOptions.forEach((option) => {
+                const matchesCourse = option.dataset.course === courseId;
+                option.hidden = !courseId || !matchesCourse;
+                option.disabled = !courseId || !matchesCourse;
+            });
+        }
+
+        if (courseField instanceof HTMLSelectElement) {
+            courseField.addEventListener('change', () => {
+                classSelect.value = '';
+                updateSchoolClasses();
+            });
+        }
+
+        // Aplica o filtro ao carregar, incluindo curso único ou valores antigos.
+        updateSchoolClasses();
+    </script>
 @endsection
