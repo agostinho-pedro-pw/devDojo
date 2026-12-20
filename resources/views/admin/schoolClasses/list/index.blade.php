@@ -91,6 +91,14 @@
         background-color: rgba(13, 110, 253, 0.05)
     }
 
+    .linha-clicavel {
+        cursor: pointer
+    }
+
+    #schoolClassTable.table-hover tbody tr.linha-clicavel:hover {
+        background-color: #f4f5ff
+    }
+
     /* Botões de ação (detalhes, editar, eliminar) */
     #schoolClassTable .btn-action {
         width: 34px;
@@ -257,7 +265,8 @@
                     <tbody>
                         {{-- Uma linha por turma --}}
                         @foreach ($schoolClasses as $schoolClass)
-                        <tr>
+                        <tr class="linha-clicavel"
+                            data-href="{{ route('schoolClasses.show', $schoolClass) }}">
                             <td class="fw-semibold py-2">{{ $schoolClass->className }}</td>
                             <td class="py-2">{{ $schoolClass->classLevel->classLevelName ?? '—' }}</td>
                             <td class="py-2">{{ $schoolClass->course->courseName ?? '—' }}</td>
@@ -325,5 +334,15 @@
         // Mostra a mensagem apenas quando nenhuma linha corresponde à pesquisa
         document.getElementById('noResultsRow').hidden = visibleRows > 0;
     });
+
+    var schoolClassTableBody = document.querySelector('#schoolClassTable tbody');
+    if (schoolClassTableBody) {
+        schoolClassTableBody.addEventListener('click', function (e) {
+            // Mantém os controlos da coluna de ações independentes da linha.
+            if (e.target.closest('.btn-action, .dropdown, .dropdown-menu, a, button, form')) return;
+            var linha = e.target.closest('tr.linha-clicavel');
+            if (linha) window.location.href = linha.dataset.href;
+        });
+    }
 </script>
 @endsection

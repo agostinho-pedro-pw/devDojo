@@ -91,6 +91,14 @@
         background-color: rgba(13, 110, 253, 0.05)
     }
 
+    .linha-clicavel {
+        cursor: pointer
+    }
+
+    #academicYearTable.table-hover tbody tr.linha-clicavel:hover {
+        background-color: #f4f5ff
+    }
+
     /* Botões de ação (detalhes, editar, eliminar) */
     #academicYearTable .btn-action {
         width: 34px;
@@ -253,7 +261,8 @@
                     <tbody>
                         {{-- Uma linha por ano letivo --}}
                         @foreach ($academicYears as $academicYear)
-                        <tr>
+                        <tr class="linha-clicavel"
+                            data-href="{{ route('academicYears.show', $academicYear) }}">
                             <td class="fw-semibold py-2">{{ $academicYear->designation }}</td>
 
                             {{-- Ações: Detalhes, Editar e Eliminar --}}
@@ -317,5 +326,15 @@
         // Mostra a mensagem apenas quando nenhuma linha corresponde à pesquisa
         document.getElementById('noResultsRow').hidden = visibleRows > 0;
     });
+
+    var academicYearTableBody = document.querySelector('#academicYearTable tbody');
+    if (academicYearTableBody) {
+        academicYearTableBody.addEventListener('click', function (e) {
+            // Mantém os controlos da coluna de ações independentes da linha.
+            if (e.target.closest('.btn-action, .dropdown, .dropdown-menu, a, button, form')) return;
+            var linha = e.target.closest('tr.linha-clicavel');
+            if (linha) window.location.href = linha.dataset.href;
+        });
+    }
 </script>
 @endsection

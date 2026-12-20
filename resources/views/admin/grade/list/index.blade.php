@@ -28,6 +28,14 @@
         border-radius: 0 8px 8px 0;
     }
 
+    .linha-clicavel {
+        cursor: pointer;
+    }
+
+    #classTable.table-hover tbody tr.linha-clicavel:hover {
+        background-color: #f4f5ff;
+    }
+
     /* No telemóvel a pesquisa deixa de ocupar 2 colunas */
     @media (max-width: 767.98px) {
         .class-filters>div[style*="span 2"] {
@@ -119,7 +127,7 @@
                     <tbody>
                         {{-- Uma linha por classe --}}
                         @foreach ($classLevels as $classLevel)
-                        <tr>
+                        <tr class="linha-clicavel" data-href="{{ route('classes.show', $classLevel) }}">
                             <td class="py-2">{{ $classLevel->classLevelId }}</td>
                             <td class="fw-semibold py-2">{{ $classLevel->classLevelName }}</td>
                             <td class="text-muted py-2">{{ $classLevel->description }}</td>
@@ -185,5 +193,15 @@
         // Mostra a mensagem apenas quando nenhuma linha corresponde à pesquisa
         document.getElementById('noResultsRow').hidden = visibleRows > 0;
     });
+
+    var classTableBody = document.querySelector('#classTable tbody');
+    if (classTableBody) {
+        classTableBody.addEventListener('click', function (e) {
+            // Mantém os controlos da coluna de ações independentes da linha.
+            if (e.target.closest('.btn-action, .dropdown, .dropdown-menu, a, button, form')) return;
+            var linha = e.target.closest('tr.linha-clicavel');
+            if (linha) window.location.href = linha.dataset.href;
+        });
+    }
 </script>
 @endsection

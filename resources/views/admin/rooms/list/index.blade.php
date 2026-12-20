@@ -91,6 +91,14 @@
         background-color: rgba(13, 110, 253, 0.05)
     }
 
+    .linha-clicavel {
+        cursor: pointer
+    }
+
+    #roomTable.table-hover tbody tr.linha-clicavel:hover {
+        background-color: #f4f5ff
+    }
+
     /* Botões de ação (detalhes, editar, eliminar) */
     #roomTable .btn-action {
         width: 34px;
@@ -254,7 +262,7 @@
                     <tbody>
                         {{-- Uma linha por sala --}}
                         @foreach ($rooms as $room)
-                        <tr>
+                        <tr class="linha-clicavel" data-href="{{ route('rooms.show', $room) }}">
 
                             <td class="fw-semibold py-2">{{ $room->designation }}</td>
                             <td class="py-2">{{ $room->capacity }}</td>
@@ -320,5 +328,15 @@
         // Mostra a mensagem apenas quando nenhuma linha corresponde à pesquisa
         document.getElementById('noResultsRow').hidden = visibleRows > 0;
     });
+
+    var roomTableBody = document.querySelector('#roomTable tbody');
+    if (roomTableBody) {
+        roomTableBody.addEventListener('click', function (e) {
+            // Mantém os controlos da coluna de ações independentes da linha.
+            if (e.target.closest('.btn-action, .dropdown, .dropdown-menu, a, button, form')) return;
+            var linha = e.target.closest('tr.linha-clicavel');
+            if (linha) window.location.href = linha.dataset.href;
+        });
+    }
 </script>
 @endsection
