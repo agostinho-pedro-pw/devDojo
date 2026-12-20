@@ -53,8 +53,8 @@
 
                 <div class="d-flex gap-2">
                     <a href="{{ route('enrollments.edit', $enrollment) }}" class="btn btn-primary">Editar</a>
-                    <a href="{{ route('enrollments.index') }}" class="btn btn-outline-secondary">
-                        <i class="bi bi-arrow-left me-1" aria-hidden="true"></i>Voltar às candidaturas
+                    <a href="{{ route('enrollments.report', $enrollment) }}" class="btn btn-outline-secondary">
+                        <i class="bi bi-download me-2" aria-hidden="true"></i>Transferir relatório
                     </a>
                 </div>
             </div>

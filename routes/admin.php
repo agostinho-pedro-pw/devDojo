@@ -27,6 +27,12 @@ Route::get(
     [EnrollmentController::class, 'downloadReceipt']
 )->name('enrollments.downloadReceipt');
 
+// Descarrega a ficha da candidatura em PDF.
+Route::get(
+    '/enrollments/{enrollment}/report',
+    [EnrollmentController::class, 'report']
+)->name('enrollments.report');
+
 // Rotas de inscrições
 Route::resource('enrollments', EnrollmentController::class);
 

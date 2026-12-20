@@ -8,6 +8,7 @@ use App\Models\Course;
 use App\Models\Enrollment;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 
 class EnrollmentController extends Controller
 {
@@ -137,6 +138,24 @@ class EnrollmentController extends Controller
         $enrollment->load(['course', 'course2', 'course3']);
 
         return view('admin.enrollments.show.index', compact('enrollment'));
+    }
+
+    // Carrega os dados da candidatura e prepara a ficha em PDF.
+    public function report(Enrollment $enrollment): Response
+    {
+        // Carrega os cursos pretendidos e o ano lectivo associado, se existirem.
+        $enrollment->load(['course', 'course2', 'course3', 'academicYear']);
+
+        // Gera o PDF A4 a partir da view da ficha da candidatura.
+        $pdf = Pdf::loadView('admin.enrollments.report.index', [
+            'enrollment' => $enrollment,
+            'issuedAt' => now(),
+        ])->setPaper('A4', 'portrait');
+
+        // Usa o código sem "#" no nome do ficheiro ou, se faltar, o ID.
+        $code = ltrim($enrollment->enrollmentCode ?? '', '#') ?: $enrollment->id;
+
+        return $pdf->download('ficha-candidatura-'.$code.'.pdf');
     }
 
     // Abre o formulário de edição
