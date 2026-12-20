@@ -55,7 +55,12 @@
                 <li><a href="#">Dropdown 4</a></li>
             </ul>
         </li> --}}
-                <li><a href="checkEnrollment">Consultar inscrições</a></li>
+                {{-- Botão "Área restrita" (substitui o link "Consultar inscrições") --}}
+                <li>
+                    <a href="#">
+                        <span class="btn-restrita"><i class="bi bi-lock"></i> Área restrita</span>
+                    </a>
+                </li>
             </ul>
             <i class="mobile-nav-toggle d-xl-none bi bi-list"></i>
         </nav>

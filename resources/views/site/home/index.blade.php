@@ -82,7 +82,7 @@
                         </div>
 
                         <div class="col-md-2">
-                            <a href="#" class="btn-register">Inscreva-se</a>
+                            <a href="{{ route('enrollmentsWeb.create') }}" class="btn-register">Inscreva-se</a>
                         </div>
                     </div>
                 </div>
