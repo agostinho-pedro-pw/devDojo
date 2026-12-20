@@ -4,7 +4,6 @@
 @section('language', 'pt-PT')
 
 @section('head')
-
     <style>
         .online-enrollment .section-title {
             display: flex;
@@ -44,6 +43,17 @@
 
         .online-enrollment .form-check-label {
             font-size: 1rem;
+        }
+
+        /* Fundo da página levemente cinzento-azulado, para o cartão branco se destacar */
+        main.main .contact.section {
+            background-color: #eef0f7;
+        }
+
+        /* Cartão do formulário: borda fina e sombra mais forte */
+        .online-enrollment .card {
+            border: 1px solid rgba(99, 102, 241, 0.18) !important;
+            box-shadow: 0 10px 30px rgba(31, 41, 55, 0.15) !important;
         }
 
         .online-enrollment .form-control,

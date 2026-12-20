@@ -5,6 +5,30 @@
 @section('language', 'pt-PT')
 
 @section('head')
+    <style>
+        /* Fundo da página levemente cinzento-azulado, para o contentor branco se destacar */
+        main.main .contact.section,
+        main.main .page-title,
+        main.main .page-title .heading {
+            background-color: #eef0f7 !important;
+        }
+
+        /* Contentor branco da pesquisa: mesma borda e sombra da inscrição online */
+        .check-enrollment .form-wrapper {
+            background-color: #fff;
+            border: 1px solid rgba(99, 102, 241, 0.18);
+            border-radius: 1rem;
+            box-shadow: 0 10px 30px rgba(31, 41, 55, 0.15);
+            padding: 2rem 2rem 1.25rem;
+        }
+
+        /* Telemóvel: menos espaço interno */
+        @media (max-width: 575.98px) {
+            .check-enrollment .form-wrapper {
+                padding: 1.25rem 1rem 0.75rem;
+            }
+        }
+    </style>
 @endsection
 
 @section('content')
@@ -27,7 +51,7 @@
                 </div>
             </div><!-- End Page Title -->
             <section id="contact" class="contact section">
-                <div class="container">
+                <div class="container check-enrollment">
                     <div class="row justify-content-center">
                         <div class="col-lg-8">
                             <div class="form-wrapper">
@@ -76,8 +100,8 @@
         @include('layouts._site.footer')
 
         @if ($enrollment)
-            <div class="modal fade" id="enrollmentResultModal" tabindex="-1"
-                aria-labelledby="enrollmentResultModalLabel" aria-hidden="true">
+            <div class="modal fade" id="enrollmentResultModal" tabindex="-1" aria-labelledby="enrollmentResultModalLabel"
+                aria-hidden="true">
                 <div class="modal-dialog modal-dialog-centered modal-lg">
                     <div class="modal-content bg-white">
                         <div class="modal-header">
@@ -113,7 +137,13 @@
                                                     $status = strtolower($enrollment->status);
                                                     $statusClass = 'bg-danger';
 
-                                                    if (in_array($status, \App\Models\Enrollment::PENDING_STATUSES, true)) {
+                                                    if (
+                                                        in_array(
+                                                            $status,
+                                                            \App\Models\Enrollment::PENDING_STATUSES,
+                                                            true,
+                                                        )
+                                                    ) {
                                                         $statusClass = 'bg-warning text-dark';
                                                     } elseif ($status === \App\Models\Enrollment::ACCEPTED_STATUS) {
                                                         $statusClass = 'bg-success';
@@ -153,7 +183,7 @@
             </div>
 
             <script>
-                document.addEventListener('DOMContentLoaded', function () {
+                document.addEventListener('DOMContentLoaded', function() {
                     const enrollmentResultModal = document.getElementById('enrollmentResultModal');
 
                     if (enrollmentResultModal) {
