@@ -47,12 +47,12 @@
 
         /* Fundo da página levemente cinzento-azulado, para o cartão branco se destacar */
         main.main .contact.section {
-            background-color: #eef0f7;
+            background-color: #e8eef7;
         }
 
         /* Cartão do formulário: borda fina e sombra mais forte */
         .online-enrollment .card {
-            border: 1px solid rgba(99, 102, 241, 0.18) !important;
+            border: 1px solid rgba(26, 58, 102, 0.18) !important;
             box-shadow: 0 10px 30px rgba(31, 41, 55, 0.15) !important;
         }
 
@@ -71,7 +71,7 @@
         /* Hover: sobe de leve e ganha sombra */
         .online-enrollment form .btn-primary:hover {
             transform: translateY(-3px);
-            box-shadow: 0 6px 14px rgba(99, 102, 241, 0.35);
+            box-shadow: 0 6px 14px rgba(26, 58, 102, 0.35);
         }
 
         /* Ao clicar, desce um pouco */

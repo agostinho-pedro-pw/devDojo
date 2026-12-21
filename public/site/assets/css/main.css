@@ -28,11 +28,11 @@
     --background-color: #ffffff; /* Background color for the entire website, including individual sections */
     --default-color: #212529; /* Default color used for the majority of the text content across the entire website */
     --heading-color: #2e0a13; /* Color for headings, subheadings and title throughout the website */
-    --accent-color: #6366f1; /* Accent color that represents your brand on the website. It's used for buttons, links, and other elements that need to stand out */
+    --accent-color: #1a3a66; /* Accent color that represents your brand on the website. It's used for buttons, links, and other elements that need to stand out */
     --surface-color: #ffffff; /* The surface color is used as a background of boxed elements within sections, such as cards, icon boxes, or other elements that require a visual separation from the global background. */
     --contrast-color: #ffffff; /* Contrast color for text, ensuring readability against backgrounds of accent, heading, or default colors. */
-    --bs-primary: #6366f1;
-    --bs-primary-rgb: 99, 102, 241;
+    --bs-primary: #1a3a66;
+    --bs-primary-rgb: 26, 58, 102;
 }
 
 /* Nav Menu Colors - The following color variables are used specifically for the navigation menu. They are separate from the global colors to allow for more customization options */
@@ -47,7 +47,7 @@
     --nav-mobile-background-color: #ffffff; /* Used as the background color for mobile navigation menu */
     --nav-dropdown-background-color: #ffffff; /* Used as the background color for dropdown items that appear when hovering over primary navigation items */
     --nav-dropdown-color: #212529; /* Used for navigation links of the dropdown items in the navigation menu. */
-    --nav-dropdown-hover-color: #6366f1; /* Similar to --nav-hover-color, this color is applied to dropdown navigation links when they are hovered over. */
+    --nav-dropdown-hover-color: #1a3a66; /* Similar to --nav-hover-color, this color is applied to dropdown navigation links when they are hovered over. */
 }
 
 /* Color Presets - These classes override global colors when applied to any section or element, providing reuse of the sam color scheme. */
@@ -93,18 +93,18 @@ a:hover {
 .btn-primary {
     --bs-btn-bg: var(--accent-color);
     --bs-btn-border-color: var(--accent-color);
-    --bs-btn-hover-bg: #4f52d9;
-    --bs-btn-hover-border-color: #4f52d9;
-    --bs-btn-active-bg: #4f52d9;
-    --bs-btn-active-border-color: #4f52d9;
-    --bs-btn-focus-shadow-rgb: 99, 102, 241;
+    --bs-btn-hover-bg: #12294a;
+    --bs-btn-hover-border-color: #12294a;
+    --bs-btn-active-bg: #12294a;
+    --bs-btn-active-border-color: #12294a;
+    --bs-btn-focus-shadow-rgb: 26, 58, 102;
     --bs-btn-disabled-bg: var(--accent-color);
     --bs-btn-disabled-border-color: var(--accent-color);
 }
 
 .btn-primary:focus,
 .btn-primary:focus-visible {
-    box-shadow: 0 0 0 0.25rem rgba(99, 102, 241, 0.15);
+    box-shadow: 0 0 0 0.25rem rgba(26, 58, 102, 0.15);
 }
 
 .online-enrollment .form-control:focus,
@@ -112,7 +112,7 @@ a:hover {
 .online-enrollment .form-check-input:focus,
 .contact .form-wrapper .input-group .form-control:focus {
     border-color: var(--accent-color);
-    box-shadow: 0 0 0 0.25rem rgba(99, 102, 241, 0.15);
+    box-shadow: 0 0 0 0.25rem rgba(26, 58, 102, 0.15);
 }
 
 .online-enrollment .form-check-input:checked {
@@ -186,7 +186,7 @@ h6 {
 # Global Header
 --------------------------------------------------------------*/
 .header {
-    --background-color: #6366f1;
+    --background-color: #1a3a66;
     --default-color: #ffffff;
     --heading-color: #ffffff;
     color: var(--default-color);
@@ -784,7 +784,7 @@ h6 {
     top: calc(50% - 30px);
     left: calc(50% - 30px);
     border: 6px solid var(--accent-color);
-    border-top-color: color-mix(in srgb, var(--accent-color), transparent 90%);
+    border-top-color: #e8eef7;
     border-radius: 50%;
     width: 60px;
     height: 60px;
@@ -825,7 +825,7 @@ h6 {
 }
 
 .scroll-top:hover {
-    background-color: #4f52d9;
+    background-color: #12294a;
     color: var(--contrast-color);
 }
 
@@ -1027,7 +1027,7 @@ section,
 }
 
 .hero .hero-container .hero-content .cta-buttons .btn-apply:hover {
-    background-color: #4f52d9;
+    background-color: #12294a;
     transform: translateY(-3px);
     box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
 }
@@ -1101,7 +1101,7 @@ section,
     align-items: center;
     justify-content: center;
     color: var(--accent-color);
-    background-color: color-mix(in srgb, var(--accent-color), transparent 90%);
+    background-color: #e8eef7;
 }
 
 .hero .highlights-container .highlight-item h3 {
@@ -1167,7 +1167,7 @@ section,
 }
 
 .hero .event-banner .btn-register:hover {
-    background-color: #4f52d9;
+    background-color: #12294a;
     transform: translateY(-3px);
 }
 
@@ -1278,7 +1278,7 @@ section,
 }
 
 .about .btn-learn-more:hover {
-    background-color: #4f52d9;
+    background-color: #12294a;
     color: var(--contrast-color);
     transform: translateY(-2px);
     box-shadow: 0 5px 15px
@@ -1600,7 +1600,7 @@ section,
     .card-content
     .card-footer
     .learn-more:hover {
-    color: #4f52d9;
+    color: #12294a;
     transform: translateX(3px);
 }
 
@@ -2269,7 +2269,7 @@ section,
     display: inline-flex;
     align-items: center;
     gap: 8px;
-    background: color-mix(in srgb, var(--accent-color), transparent 90%);
+    background: #e8eef7;
     color: var(--accent-color);
     padding: 8px 16px;
     border-radius: 20px;
@@ -2367,7 +2367,7 @@ section,
 }
 
 .call-to-action .action-buttons .btn-primary:hover {
-    background: #4f52d9;
+    background: #12294a;
     transform: translateY(-2px);
     box-shadow: 0 8px 25px
         color-mix(in srgb, var(--accent-color), transparent 70%);
@@ -2385,7 +2385,7 @@ section,
 }
 
 .call-to-action .action-buttons .btn-secondary:hover {
-    color: #4f52d9;
+    color: #12294a;
 }
 
 .call-to-action .action-buttons .btn-secondary:hover i {
@@ -2507,7 +2507,7 @@ section,
     width: 40px;
     height: 40px;
     border-radius: 8px;
-    background: color-mix(in srgb, var(--accent-color), transparent 90%);
+    background: #e8eef7;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -2764,7 +2764,7 @@ section,
 }
 
 .events .event-card .event-actions .btn-learn-more:hover {
-    background-color: #4f52d9;
+    background-color: #12294a;
 }
 
 .events .event-card .event-actions .btn-calendar {
@@ -2782,7 +2782,7 @@ section,
 }
 
 .events .event-card .event-actions .btn-calendar:hover {
-    background-color: color-mix(in srgb, var(--accent-color), transparent 90%);
+    background-color: #e8eef7;
 }
 
 .events .btn-view-all {
@@ -2796,7 +2796,7 @@ section,
 }
 
 .events .btn-view-all:hover {
-    background-color: #4f52d9;
+    background-color: #12294a;
     transform: translateY(-3px);
 }
 
@@ -4258,7 +4258,7 @@ section,
 }
 
 .admissions .contact-section .inquiry-form .form-actions .submit-btn:hover {
-    background-color: #4f52d9;
+    background-color: #12294a;
     transform: translateY(-2px);
 }
 
@@ -4699,7 +4699,7 @@ section,
 }
 
 .academics .academic-calendar .view-full-calendar:hover {
-    color: #4f52d9;
+    color: #12294a;
 }
 
 .academics .curriculum-pathways .pathways-container {
@@ -4893,7 +4893,7 @@ section,
     .faculty-content
     .research-cta
     .btn-research:hover {
-    background-color: #4f52d9;
+    background-color: #12294a;
     transform: translateY(-2px);
 }
 
@@ -5233,7 +5233,7 @@ section,
     outline: none;
     border-color: color-mix(in srgb, var(--accent-color), transparent 50%);
     box-shadow: 0 0 0 3px
-        color-mix(in srgb, var(--accent-color), transparent 90%);
+        #e8eef7;
 }
 
 .faculty--staff .featured-faculty {
@@ -5258,7 +5258,7 @@ section,
 .faculty--staff .featured-faculty .featured-content .faculty-badge {
     display: inline-block;
     padding: 0.4rem 1rem;
-    background-color: color-mix(in srgb, var(--accent-color), transparent 90%);
+    background-color: #e8eef7;
     color: var(--accent-color);
     border-radius: 20px;
     font-size: 0.85rem;
@@ -5328,7 +5328,7 @@ section,
     .featured-content
     .contact-actions
     .contact-btn:hover {
-    background-color: #4f52d9;
+    background-color: #12294a;
     transform: translateY(-2px);
 }
 
@@ -5678,7 +5678,7 @@ section,
     .category-icon {
     width: 60px;
     height: 60px;
-    background: color-mix(in srgb, var(--accent-color), transparent 90%);
+    background: #e8eef7;
     border-radius: 50%;
     display: flex;
     align-items: center;
@@ -5934,7 +5934,7 @@ section,
     .tour-content
     .tour-actions
     .btn-tour:hover {
-    background: #4f52d9;
+    background: #12294a;
     transform: translateY(-2px);
 }
 
@@ -6614,7 +6614,7 @@ section,
 }
 
 .pagination-2 li a:hover:not(.active) {
-    background-color: color-mix(in srgb, var(--accent-color), transparent 90%);
+    background-color: #e8eef7;
     transform: translateY(-1px);
     box-shadow: 0 3px 6px
         color-mix(in srgb, var(--default-color), transparent 85%);
@@ -6870,7 +6870,7 @@ section,
     display: inline-block;
     padding: 0.25rem 0.75rem;
     font-size: 0.9rem;
-    background: color-mix(in srgb, var(--accent-color), transparent 90%);
+    background: #e8eef7;
     color: var(--accent-color);
     border-radius: 20px;
     transition: all 0.3s ease;
@@ -6898,7 +6898,7 @@ section,
     width: 32px;
     height: 32px;
     border-radius: 50%;
-    background: color-mix(in srgb, var(--accent-color), transparent 90%);
+    background: #e8eef7;
     color: var(--accent-color);
     transition: all 0.3s ease;
 }
@@ -7133,7 +7133,7 @@ section,
     .sidebar-item.featured-event
     .featured-event-content
     .btn-register:hover {
-    background: #4f52d9;
+    background: #12294a;
 }
 
 .events-2 .sidebar .sidebar-item .categories ul {
@@ -7360,7 +7360,7 @@ section,
     width: 180px;
     padding: 15px;
     font-weight: 600;
-    background-color: color-mix(in srgb, var(--accent-color), transparent 90%);
+    background-color: #e8eef7;
     display: flex;
     align-items: center;
 }
@@ -7434,7 +7434,7 @@ section,
 }
 
 .event .event-sidebar .registration-form .btn-register:hover {
-    background-color: #4f52d9;
+    background-color: #12294a;
     transform: translateY(-2px);
 }
 
@@ -7863,7 +7863,7 @@ section,
     .opportunity-icon {
     width: 60px;
     height: 60px;
-    background-color: color-mix(in srgb, var(--accent-color), transparent 90%);
+    background-color: #e8eef7;
     color: var(--accent-color);
     display: flex;
     align-items: center;
@@ -8046,7 +8046,7 @@ section,
 }
 
 .alumni .impact-section .impact-content .impact-actions .btn-primary:hover {
-    background-color: #4f52d9;
+    background-color: #12294a;
     transform: translateY(-2px);
 }
 
@@ -8375,7 +8375,7 @@ section,
 }
 
 .contact .form-wrapper button:hover {
-    background-color: #4f52d9;
+    background-color: #12294a;
 }
 
 /*--------------------------------------------------------------
@@ -8603,7 +8603,7 @@ section,
     .table-responsive
     .table
     thead {
-    background: color-mix(in srgb, var(--accent-color), transparent 90%);
+    background: #e8eef7;
 }
 
 .privacy
@@ -8649,7 +8649,7 @@ section,
     background: color-mix(in srgb, var(--accent-color), transparent 96%);
     padding: 40px;
     border-radius: 15px;
-    border: 1px solid color-mix(in srgb, var(--accent-color), transparent 90%);
+    border: 1px solid #e8eef7;
 }
 
 .privacy .privacy-content .contact-section h3 {
@@ -8720,7 +8720,7 @@ section,
 .terms-of-service .tos-header .last-updated {
     display: inline-block;
     padding: 8px 20px;
-    background-color: color-mix(in srgb, var(--accent-color), transparent 90%);
+    background-color: #e8eef7;
     border-radius: 30px;
     color: var(--accent-color);
     font-size: 0.95rem;
@@ -9106,7 +9106,7 @@ section,
 }
 
 .error-404 .search-box .search-btn:hover {
-    background-color: #4f52d9;
+    background-color: #12294a;
 }
 
 .error-404 .error-action .btn-primary {
@@ -9120,7 +9120,7 @@ section,
 }
 
 .error-404 .error-action .btn-primary:hover {
-    background-color: #4f52d9;
+    background-color: #12294a;
     transform: translateY(-2px);
 }
 
@@ -9170,7 +9170,7 @@ section,
 /* Hover: fundo branco, texto azul e o botão sobe de leve */
 .navmenu a:hover .btn-restrita {
     background: #fff;
-    color: #6366f1 !important;
+    color: #1a3a66 !important;
     transform: translateY(-3px);
     box-shadow: 0 6px 14px rgba(0, 0, 0, 0.25);
 }
@@ -9182,7 +9182,7 @@ section,
 /* Hover: fundo branco e texto azul */
 .navmenu a:hover .btn-restrita {
     background: #fff;
-    color: #6366f1 !important;
+    color: #1a3a66 !important;
 }
 
 /* Ícone do logo (chapéu) ao lado de SGSchool */
@@ -9211,7 +9211,7 @@ section,
 /* Hover: sobe de leve e ganha sombra */
 .enrollment-search-form .btn:hover {
     transform: translateY(-3px);
-    box-shadow: 0 6px 14px rgba(99, 102, 241, 0.35);
+    box-shadow: 0 6px 14px rgba(26, 58, 102, 0.35);
 }
 
 /* Ao clicar, desce um pouco */

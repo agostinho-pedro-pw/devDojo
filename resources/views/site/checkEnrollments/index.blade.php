@@ -10,13 +10,13 @@
         main.main .contact.section,
         main.main .page-title,
         main.main .page-title .heading {
-            background-color: #eef0f7 !important;
+            background-color: #e8eef7 !important;
         }
 
         /* Contentor branco da pesquisa: mesma borda e sombra da inscrição online */
         .check-enrollment .form-wrapper {
             background-color: #fff;
-            border: 1px solid rgba(99, 102, 241, 0.18);
+            border: 1px solid rgba(26, 58, 102, 0.18);
             border-radius: 1rem;
             box-shadow: 0 10px 30px rgba(31, 41, 55, 0.15);
             padding: 2rem 2rem 1.25rem;

@@ -8,7 +8,7 @@
         main.main .contact.section,
         main.main .page-title,
         main.main .page-title .heading {
-            background-color: #eef0f7 !important;
+            background-color: #e8eef7 !important;
         }
 
         .enrollment-success .success-card {
@@ -59,11 +59,11 @@
             --bs-btn-color: #1a3a66;
             --bs-btn-border-color: #1a3a66;
             --bs-btn-hover-color: #fff;
-            --bs-btn-hover-bg: #1a3a66;
-            --bs-btn-hover-border-color: #1a3a66;
+            --bs-btn-hover-bg: #12294a;
+            --bs-btn-hover-border-color: #12294a;
             --bs-btn-active-color: #fff;
-            --bs-btn-active-bg: #1a3a66;
-            --bs-btn-active-border-color: #1a3a66;
+            --bs-btn-active-bg: #12294a;
+            --bs-btn-active-border-color: #12294a;
         }
 
         @media (max-width: 575.98px) {
