@@ -28,6 +28,44 @@
                 padding: 1.25rem 1rem 0.75rem;
             }
         }
+
+        /* Estilo simples do modal com o resultado da consulta. */
+        .enrollment-result-modal .modal-content {
+            border: 1px solid #d5d5d5;
+            border-radius: 1rem;
+        }
+
+        .enrollment-result-modal .modal-header {
+            border-bottom: 0;
+        }
+
+        .enrollment-result-modal .modal-title,
+        .enrollment-result-modal .enrollment-code {
+            color: #1a3a66;
+        }
+
+        .enrollment-result-modal .enrollment-code {
+            border: 2px dashed #1a3a66;
+            border-radius: 0.75rem;
+            overflow-wrap: anywhere;
+        }
+
+        .enrollment-result-modal .table th {
+            width: 35%;
+            color: #222;
+        }
+
+        .enrollment-result-modal .close-result {
+            color: #222;
+            font-size: 1.75rem;
+            line-height: 1;
+        }
+
+        @media (max-width: 575.98px) {
+            .enrollment-result-modal .table th {
+                width: 42%;
+            }
+        }
     </style>
 @endsection
 
@@ -100,83 +138,76 @@
         @include('layouts._site.footer')
 
         @if ($enrollment)
-            <div class="modal fade" id="enrollmentResultModal" tabindex="-1" aria-labelledby="enrollmentResultModalLabel"
+            <div class="modal fade enrollment-result-modal" id="enrollmentResultModal" tabindex="-1" aria-labelledby="enrollmentResultModalLabel"
                 aria-hidden="true">
                 <div class="modal-dialog modal-dialog-centered modal-lg">
                     <div class="modal-content bg-white">
                         <div class="modal-header">
-                            <h5 class="modal-title" id="enrollmentResultModalLabel">Resultado da candidatura</h5>
-                            <a href="{{ route('checkEnrollment') }}" class="ms-auto text-dark text-decoration-none"
-                                style="font-size: 1.75rem; line-height: 1;" aria-label="Fechar" title="Fechar">
+                            <h5 class="modal-title" id="enrollmentResultModalLabel">Estado da inscrição</h5>
+                            <a href="{{ route('checkEnrollment') }}" class="ms-auto close-result text-decoration-none"
+                                aria-label="Fechar" title="Fechar">
                                 &times;
                             </a>
                         </div>
 
                         <div class="modal-body">
-                            <div class="card border-0 shadow-sm">
-                                <div class="card-body">
-                                    <div class="row g-3">
-                                        <div class="col-md-4">
-                                            <div class="h-100 p-3 border rounded">
-                                                <h6 class="mb-2">
-                                                    <i class="bi bi-person me-2" aria-hidden="true"></i>
-                                                    Candidato
-                                                </h6>
-                                                <p class="mb-0">{{ $enrollment->fullName }}</p>
-                                            </div>
-                                        </div>
+                            @php
+                                $status = strtolower($enrollment->status);
+                                $paymentStatus = strtolower($enrollment->payment?->status ?? 'pendente');
+                                $isPendingStatus = in_array(
+                                    $status,
+                                    \App\Models\Enrollment::PENDING_STATUSES,
+                                    true,
+                                );
+                            @endphp
 
-                                        <div class="col-md-4">
-                                            <div class="h-100 p-3 border rounded">
-                                                <h6 class="mb-2">
-                                                    <i class="bi bi-info-circle me-2" aria-hidden="true"></i>
-                                                    Estado
-                                                </h6>
-                                                {{-- Pendentes ficam amarelos, aceite verde e os restantes estados vermelhos. --}}
-                                                @php
-                                                    $status = strtolower($enrollment->status);
-                                                    $statusClass = 'bg-danger';
-
-                                                    if (
-                                                        in_array(
-                                                            $status,
-                                                            \App\Models\Enrollment::PENDING_STATUSES,
-                                                            true,
-                                                        )
-                                                    ) {
-                                                        $statusClass = 'bg-warning text-dark';
-                                                    } elseif ($status === \App\Models\Enrollment::ACCEPTED_STATUS) {
-                                                        $statusClass = 'bg-success';
-                                                    }
-                                                @endphp
-                                                <span class="badge {{ $statusClass }}">
-                                                    {{ ucfirst($enrollment->status) }}
-                                                </span>
-                                            </div>
-                                        </div>
-
-                                        <div class="col-md-4">
-                                            <div class="h-100 p-3 border rounded">
-                                                <h6 class="mb-2">
-                                                    <i class="bi bi-mortarboard me-2" aria-hidden="true"></i>
-                                                    Cursos pretendidos
-                                                </h6>
-                                                <ul class="mb-0 ps-3">
-                                                    @if ($enrollment->course)
-                                                        <li>1.º curso: {{ $enrollment->course->courseName }}</li>
-                                                    @endif
-                                                    @if ($enrollment->course2)
-                                                        <li>2.º curso: {{ $enrollment->course2->courseName }}</li>
-                                                    @endif
-                                                    @if ($enrollment->course3)
-                                                        <li>3.º curso: {{ $enrollment->course3->courseName }}</li>
-                                                    @endif
-                                                </ul>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
+                            <div class="enrollment-code text-center p-3 p-sm-4 mb-4">
+                                <div class="fw-semibold">Código oficial da inscrição</div>
+                                <div class="fs-2 fw-bold">{{ $enrollment->enrollmentCode }}</div>
                             </div>
+
+                            <div class="table-responsive">
+                                <table class="table table-bordered align-middle mb-4">
+                                    <tbody>
+                                        <tr>
+                                            <th scope="row">Candidato</th>
+                                            <td>{{ $enrollment->fullName }}</td>
+                                        </tr>
+                                        <tr>
+                                            <th scope="row">Curso(s) pretendido(s)</th>
+                                            <td>
+                                                @foreach ([$enrollment->course, $enrollment->course2, $enrollment->course3] as $course)
+                                                    @if ($course)
+                                                        <div>{{ $course->courseName }}</div>
+                                                    @endif
+                                                @endforeach
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <th scope="row">Estado da inscrição</th>
+                                            <td>{{ ucfirst($enrollment->status) }}</td>
+                                        </tr>
+                                        <tr>
+                                            <th scope="row">Pagamento</th>
+                                            <td>{{ $paymentStatus === 'pago' ? 'Pago' : 'Pendente' }}</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+
+                            @if ($paymentStatus !== 'pago')
+                                <div class="border rounded p-3" role="note">
+                                    Efetue o pagamento com a referência RUPE do comprovativo para a sua candidatura avançar.
+                                </div>
+                            @elseif ($status === \App\Models\Enrollment::ACCEPTED_STATUS)
+                                <div class="border rounded p-3" role="note">
+                                    Candidatura aceite. Dirija-se à secretaria para concluir a matrícula.
+                                </div>
+                            @elseif ($isPendingStatus)
+                                <div class="border rounded p-3" role="note">
+                                    Pagamento confirmado. A sua candidatura está em análise.
+                                </div>
+                            @endif
                         </div>
                     </div>
                 </div>
@@ -188,6 +219,39 @@
 
                     if (enrollmentResultModal) {
                         bootstrap.Modal.getOrCreateInstance(enrollmentResultModal).show();
+                    }
+                });
+            </script>
+        @endif
+
+        @if ($searchValue && $searchError)
+            <div class="modal fade enrollment-result-modal" id="enrollmentNotFoundModal" tabindex="-1"
+                aria-labelledby="enrollmentNotFoundModalLabel" aria-hidden="true">
+                <div class="modal-dialog modal-dialog-centered">
+                    <div class="modal-content bg-white">
+                        <div class="modal-header">
+                            <h5 class="modal-title" id="enrollmentNotFoundModalLabel">Estado da inscrição</h5>
+                            <a href="{{ route('checkEnrollment') }}" class="ms-auto close-result text-decoration-none"
+                                aria-label="Fechar" title="Fechar">
+                                &times;
+                            </a>
+                        </div>
+
+                        <div class="modal-body">
+                            <div class="border rounded p-3" role="note">
+                                Inscrição não encontrada. Verifique o código ou o número do BI.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <script>
+                document.addEventListener('DOMContentLoaded', function() {
+                    const enrollmentNotFoundModal = document.getElementById('enrollmentNotFoundModal');
+
+                    if (enrollmentNotFoundModal) {
+                        bootstrap.Modal.getOrCreateInstance(enrollmentNotFoundModal).show();
                     }
                 });
             </script>
