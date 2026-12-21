@@ -7,7 +7,9 @@ use App\Models\AcademicYear;
 use App\Models\Course;
 use App\Models\Enrollment;
 use Barryvdh\DomPDF\Facade\Pdf;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\View\View;
 
 class IndexController extends Controller
 {
@@ -62,7 +64,7 @@ class IndexController extends Controller
     }
 
     // Regista uma nova inscrição
-    public function storeEnrollment(Request $request)
+    public function storeEnrollment(Request $request): RedirectResponse
     {
         $request->validate([
             'academic_year_id' => 'required|exists:academic_years,id',
@@ -116,13 +118,37 @@ class IndexController extends Controller
         }
 
         session()->put('enrollmentReceipts.' . $enrollment->enrollmentCode, $paymentData);
+        $request->session()->put('enrollment_success_id', $enrollment->id);
 
-        return redirect()
-            ->route('enrollmentsWeb.create')
-            ->with('success', 'Inscrição submetida com sucesso.')
-            ->with('enrollment_success', true)
-            ->with('enrollmentCode', $enrollment->enrollmentCode)
-            ->with('paymentData', $paymentData);
+        return redirect()->route('enrollmentsWeb.success');
+    }
+
+    // Mostra a confirmação da inscrição e as respetivas referências.
+    public function success(Request $request): View|RedirectResponse
+    {
+        $enrollmentId = $request->session()->get('enrollment_success_id');
+
+        if (! $enrollmentId) {
+            return redirect()->route('enrollmentsWeb.create');
+        }
+
+        $enrollment = Enrollment::with(['course', 'course2', 'course3', 'payment'])
+            ->find($enrollmentId);
+
+        if (! $enrollment) {
+            $request->session()->forget('enrollment_success_id');
+
+            return redirect()->route('enrollmentsWeb.create');
+        }
+
+        $paymentData = $request->session()->get('enrollmentReceipts.' . $enrollment->enrollmentCode);
+
+        abort_unless($paymentData, 404);
+
+        return view('site.enrollmentFront.success.index', compact(
+            'enrollment',
+            'paymentData'
+        ));
     }
 
     // Descarrega o comprovativo da inscrição
