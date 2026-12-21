@@ -17,20 +17,46 @@ class EnrollmentController extends Controller
     public function index()
     {
         $statusOptions = Enrollment::STATUS_OPTIONS;
-        $status = strtolower(request('status', ''));
 
-        $enrollments = Enrollment::with(['course', 'course2', 'course3', 'payment'])
+        $status = strtolower(request('status', ''));
+        $paymentStatus = strtolower(request('payment_status', ''));
+        $courseId = request('course_id');
+
+        $enrollments = Enrollment::with([
+            'course',
+            'course2',
+            'course3',
+            'payment'
+        ])
             ->status($status)
+            ->when($paymentStatus, function ($query) use ($paymentStatus) {
+                $query->whereHas('payment', function ($payment) use ($paymentStatus) {
+                    $payment->where('status', $paymentStatus);
+                });
+            })
+            ->when($courseId, function ($query) use ($courseId) {
+                $query->where(function ($q) use ($courseId) {
+                    $q->where('course_id', $courseId)
+                        ->orWhere('courseId2', $courseId)
+                        ->orWhere('courseId3', $courseId);
+                });
+            })
             ->latest('id')
             ->paginate(7)
             ->withQueryString();
 
+        $courses = Course::orderBy('courseName')->get();
+
         return view('admin.enrollments.list.index', compact(
             'enrollments',
             'statusOptions',
-            'status'
+            'status',
+            'paymentStatus',
+            'courseId',
+            'courses'
         ));
     }
+
 
     // Abre o formulário de inscrição
     public function create()
@@ -163,7 +189,7 @@ class EnrollmentController extends Controller
         // Usa o código sem "#" no nome do ficheiro ou, se faltar, o ID.
         $code = ltrim($enrollment->enrollmentCode ?? '', '#') ?: $enrollment->id;
 
-        return $pdf->download('ficha-candidatura-'.$code.'.pdf');
+        return $pdf->download('ficha-candidatura-' . $code . '.pdf');
     }
 
     // Abre o formulário de edição

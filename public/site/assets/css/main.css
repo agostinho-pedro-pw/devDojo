@@ -958,7 +958,7 @@ section,
 .hero .hero-container {
     background:
         linear-gradient(rgba(0, 0, 0, 0.6), rgba(0, 0, 0, 0.6)),
-        url("../img/education/showcase-1.webp") center/cover no-repeat;
+        url("../img/school.png") center/cover no-repeat;
     min-height: 80vh;
     display: flex;
     align-items: center;
@@ -5232,8 +5232,7 @@ section,
 .faculty--staff .faculty-search-bar .search-input-wrapper .search-input:focus {
     outline: none;
     border-color: color-mix(in srgb, var(--accent-color), transparent 50%);
-    box-shadow: 0 0 0 3px
-        #e8eef7;
+    box-shadow: 0 0 0 3px #e8eef7;
 }
 
 .faculty--staff .featured-faculty {
