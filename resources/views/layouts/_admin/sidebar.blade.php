@@ -23,7 +23,7 @@
                         aria-expanded="{{ request()->routeIs('dashboard') ? 'true' : 'false' }}">
 
                         <i class="bi bi-speedometer2"></i>
-                        <span>Painel</span>
+                        <span>Dashboard</span>
                     </a>
 
                     <ul id="dashboardSubmenu"
@@ -31,13 +31,13 @@
                         <li>
                             <a class="nav-link {{ request()->routeIs('dashboard') ? 'active' : '' }}"
                                 href="{{ route('dashboard') }}">
-                                Painel
+                                Painel Principal
                             </a>
                         </li>
 
                         <li>
                             <a class="nav-link" href="{{ route('homePage') }}">
-                                Site
+                                Site Público
                             </a>
                         </li>
                         {{-- 
@@ -64,7 +64,7 @@
         </div>
 
         <div class="menu-section">
-            <div class="menu-section-title">Académico</div>
+            <div class="menu-section-title">Gestão Académica</div>
             {{-- Nas páginas de detalhes e edição, o item de listagem representa a secção atual. --}}
             <ul class="nav flex-column">
                 <li class="nav-item">{{--
@@ -198,6 +198,22 @@
                 </li>
             </ul>
         </div>
+
+        {{-- Secção financeira --}}
+        <div class="menu-section">
+            <div class="menu-section-title">Secção financeira</div>
+
+            <ul class="nav flex-column">
+                <li class="nav-item">
+                    <a class="nav-link {{ request()->routeIs('payments.*') ? 'active' : '' }}"
+                        href="{{ route('payments.index') }}">
+                        <i class="bi bi-cash-coin"></i>
+                        <span>Pagamentos</span>
+                    </a>
+                </li>
+            </ul>
+        </div>
+
         <div class="menu-section">
             {{-- <ul class="nav flex-column">
                 <li class="nav-item">

@@ -5,6 +5,7 @@ use App\Http\Controllers\Admin\ClassLevelController;
 use App\Http\Controllers\Admin\CourseController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\EnrollmentController;
+use App\Http\Controllers\Admin\PaymentController;
 use App\Http\Controllers\Admin\RegistrationController;
 use App\Http\Controllers\Admin\RoomController;
 use App\Http\Controllers\Admin\SchoolClassController;
@@ -35,6 +36,11 @@ Route::get(
 
 // Rotas de inscrições
 Route::resource('enrollments', EnrollmentController::class);
+
+// Pagamentos
+Route::get('/payments', [PaymentController::class, 'index'])->name('payments.index');
+Route::get('/payments/{enrollment}', [PaymentController::class, 'show'])->name('payments.show');
+Route::patch('/payments/{enrollment}/pay', [PaymentController::class, 'pay'])->name('payments.pay');
 
 // Aceitar candidatura
 Route::post(

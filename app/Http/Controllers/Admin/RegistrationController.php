@@ -9,6 +9,7 @@ use App\Models\Enrollment;
 use App\Models\Registration;
 use App\Models\SchoolClass;
 use Barryvdh\DomPDF\Facade\Pdf;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\DB;
@@ -90,7 +91,7 @@ class RegistrationController extends Controller
     }
 
     // Guarda uma nova matrícula
-    public function store(Request $request)
+    public function store(Request $request): RedirectResponse
     {
         $request->validate([
             'courseId' => 'required|exists:courses,id',
@@ -107,7 +108,18 @@ class RegistrationController extends Controller
 
             // Verifica se a matrícula veio de uma candidatura
             if ($request->filled('enrollment')) {
-                return $this->storeFromEnrollment($request);
+                $enrollment = Enrollment::whereKey($request->enrollment)
+                    ->lockForUpdate()
+                    ->firstOrFail();
+
+                // Impede a matrícula enquanto o pagamento da inscrição estiver pendente.
+                if ($enrollment->payment?->status !== 'pago') {
+                    throw ValidationException::withMessages([
+                        'enrollment' => 'O pagamento deve estar pago antes de aceitar a inscrição.',
+                    ]);
+                }
+
+                return $this->storeFromEnrollment($request, $enrollment);
             }
 
             return $this->storeDirect($request);
@@ -187,12 +199,8 @@ class RegistrationController extends Controller
     }
 
     // Cria uma matrícula a partir de uma candidatura
-    private function storeFromEnrollment(Request $request)
+    private function storeFromEnrollment(Request $request, Enrollment $enrollment): RedirectResponse
     {
-        $enrollment = Enrollment::whereKey($request->enrollment)
-            ->lockForUpdate()
-            ->firstOrFail();
-
         // Verifica se a candidatura ainda está pendente
         if (!in_array($enrollment->status, Enrollment::PENDING_STATUSES, true)) {
             throw ValidationException::withMessages([

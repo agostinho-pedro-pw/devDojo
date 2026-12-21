@@ -69,20 +69,20 @@
                 <div class="container">
                     <div class="row align-items-center">
                         <div class="col-md-2">
-                            <div class="event-date">
-                                <span class="month">SET</span>
+                            {{-- <div class="event-date">
+                                {{-- <span class="month">SET</span>
                                 <span class="day">04</span>
-                            </div>
+                            </div> --}}
                         </div>
 
                         <div class="col-md-8">
-                            <h3>Dia de Portas Abertas</h3>
+                            {{-- <h3>Dia de Portas Abertas</h3>
                             <p>Conheça as nossas instalações, interaja com os nossos professores e descubra os cursos e
-                                oportunidades de formação disponíveis na SGSchool.</p>
+                                oportunidades de formação disponíveis na SGSchool.</p> --}}
                         </div>
 
                         <div class="col-md-2">
-                            <a href="{{ route('enrollmentsWeb.create') }}" class="btn-register">Inscreva-se</a>
+                            {{-- <a href="{{ route('enrollmentsWeb.create') }}" class="btn-register">Inscreva-se</a> --}}
                         </div>
                     </div>
                 </div>

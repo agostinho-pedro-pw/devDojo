@@ -105,7 +105,6 @@
                                     <h1 class="h2 fw-bold mb-2">Inscrição para Candidatos</h1>
                                     <p class="text-muted mb-0">Preencha os dados do candidato abaixo.</p>
                                 </header>
-
                                 @if (session('success'))
                                     <div class="alert alert-success" role="status">
                                         {{ session('success') }}
@@ -226,7 +225,7 @@
                                     </h2>
                                     <div class="row g-3 mb-4">
                                         <div class="col-md-4">
-                                            <label for="course_id" class="form-label">Primeiro curso</label>
+                                            <label for="course_id" class="form-label"> 1ª opcção </label>
                                             <select id="course_id" name="course_id" class="form-select" required>
                                                 <option value="">Selecione o curso</option>
                                                 @foreach ($courses as $course)
@@ -241,7 +240,7 @@
                                         </div>
 
                                         <div class="col-md-4">
-                                            <label for="courseId2" class="form-label">Segundo curso (opcional)</label>
+                                            <label for="courseId2" class="form-label">2ª opcção (opcional)</label>
                                             <select id="courseId2" name="courseId2" class="form-select">
                                                 <option value="">Selecione um segundo curso</option>
                                                 @foreach ($courses as $course)
@@ -256,7 +255,7 @@
                                         </div>
 
                                         <div class="col-md-4">
-                                            <label for="courseId3" class="form-label">Terceiro curso (opcional)</label>
+                                            <label for="courseId3" class="form-label">3ª opcção (opcional) </label>
                                             <select id="courseId3" name="courseId3" class="form-select">
                                                 <option value="">Selecione um terceiro curso</option>
                                                 @foreach ($courses as $course)

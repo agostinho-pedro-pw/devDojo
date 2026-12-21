@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Enrollment extends Model
@@ -46,6 +47,15 @@ class Enrollment extends Model
         ];
     }
 
+    protected static function booted(): void
+    {
+        static::created(function (Enrollment $enrollment): void {
+            $enrollment->payment()->create([
+                'status' => 'pendente',
+            ]);
+        });
+    }
+
     // filtra por estado
     public function scopeStatus($query, $status)
     {
@@ -74,5 +84,10 @@ class Enrollment extends Model
     public function academicYear(): BelongsTo
     {
         return $this->belongsTo(AcademicYear::class);
+    }
+
+    public function payment(): HasOne
+    {
+        return $this->hasOne(Payment::class);
     }
 }

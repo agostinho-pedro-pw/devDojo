@@ -68,6 +68,11 @@
         color: #fff;
     }
 
+    .enrollment-page .status-badge.pago {
+        background: #28b779;
+        color: #fff;
+    }
+
     .enrollment-page .status-badge.neutro {
         color: #6c757d;
     }
@@ -214,6 +219,11 @@
                     {{ session('success') }}
                 </div>
                 @endif
+                @if (session('error'))
+                <div class="alert alert-danger" role="alert">
+                    {{ session('error') }}
+                </div>
+                @endif
 
                 {{-- Garante que $enrollments existe, mesmo que o controller não o envie --}}
                 @php
@@ -321,6 +331,7 @@
                                         <th scope="col" data-field="idCard">Numéro do Bilhete</th>
                                         <th scope="col" data-field="applicationDate">Data da candidatura</th>
                                         <th scope="col" data-field="status">Estado</th>
+                                        <th scope="col" data-field="payment">Pagamento</th>
                                         {{-- Coluna oculta: serve só para filtrar (e imprimir) por curso --}}
                                         <th scope="col" data-field="courseName" data-visible="false"
                                             data-switchable="false">Curso</th>
@@ -387,6 +398,16 @@
                                             </span>
                                         </td>
 
+                                        {{-- Estado do pagamento --}}
+                                        <td class="text-nowrap py-2">
+                                            @php
+                                            $paymentStatus = $enrollment->payment?->status ?? 'pendente';
+                                            @endphp
+                                            <span class="status-badge {{ $paymentStatus === 'pago' ? 'pago' : 'pendente' }}">
+                                                {{ $paymentStatus === 'pago' ? 'Pago' : 'Pendente' }}
+                                            </span>
+                                        </td>
+
                                         {{-- Curso (coluna oculta usada pelo filtro) --}}
                                         <td>{{ $enrollment->course->courseName ?? '' }}</td>
 
@@ -414,7 +435,8 @@
                                                         </a>
                                                     </li>
                                                     @if (in_array($enrollment->status,
-                                                    \App\Models\Enrollment::PENDING_STATUSES, true))
+                                                    \App\Models\Enrollment::PENDING_STATUSES, true)
+                                                    && $enrollment->payment?->status === 'pago')
                                                     <li>
                                                         <form action="{{ route('enrollments.accept', $enrollment) }}"
                                                             method="POST">

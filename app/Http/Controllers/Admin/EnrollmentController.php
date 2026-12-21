@@ -7,6 +7,7 @@ use App\Models\AcademicYear;
 use App\Models\Course;
 use App\Models\Enrollment;
 use Barryvdh\DomPDF\Facade\Pdf;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 
@@ -18,7 +19,7 @@ class EnrollmentController extends Controller
         $statusOptions = Enrollment::STATUS_OPTIONS;
         $status = strtolower(request('status', ''));
 
-        $enrollments = Enrollment::with(['course', 'course2', 'course3'])
+        $enrollments = Enrollment::with(['course', 'course2', 'course3', 'payment'])
             ->status($status)
             ->latest('id')
             ->paginate(7)
@@ -198,12 +199,16 @@ class EnrollmentController extends Controller
     }
 
     // Encaminha a candidatura para matrícula
-    public function accept(Enrollment $enrollment)
+    public function accept(Enrollment $enrollment): RedirectResponse
     {
         abort_unless(
             in_array($enrollment->status, Enrollment::PENDING_STATUSES, true),
             404
         );
+
+        if ($enrollment->payment?->status !== 'pago') {
+            return back()->with('error', 'O pagamento deve estar pago antes de aceitar a inscrição.');
+        }
 
         return redirect()->route('registrations.create', [
             'enrollmentCode' => $enrollment->enrollmentCode,
