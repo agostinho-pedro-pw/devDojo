@@ -42,7 +42,7 @@ class IndexController extends Controller
         return view('site.checkEnrollments.index', [
             'enrollment' => $enrollment,
             'searchValue' => $search,
-            'searchError' => $search && !$enrollment
+            'searchError' => $search && ! $enrollment
                 ? 'Nenhuma inscrição encontrada com esse número de candidatura ou de BI.'
                 : null,
         ]);
@@ -98,12 +98,19 @@ class IndexController extends Controller
 
         $enrollment->enrollmentCode = '#' . random_int(100, 999) . now()->format('y');
 
-        $enrollment->load(['course', 'course2', 'course3']);
+        $enrollment->load(['course', 'course2', 'course3', 'payment']);
         $enrollment->save();
 
         // Prepara os dados do comprovativo
         $paymentData = [
             'candidate' => $enrollment->fullName,
+            'id_card' => $enrollment->idCard,
+            'email' => $enrollment->email,
+            'phone' => $enrollment->phone,
+            'status' => $enrollment->status,
+            'payment_status' => $enrollment->payment?->status ?? 'pendente',
+            'enrollment_date' => $enrollment->created_at->format('d/m/Y H:i'),
+            'enrollment_code' => $enrollment->enrollmentCode,
             'courses' => [],
         ];
 
@@ -154,7 +161,11 @@ class IndexController extends Controller
     // Descarrega o comprovativo da inscrição
     public function downloadEnrollmentReceipt(string $enrollmentCode)
     {
-        $enrollment = Enrollment::where('enrollmentCode', '#' . $enrollmentCode)->firstOrFail();
+        $enrollmentId = session('enrollment_success_id');
+        abort_unless($enrollmentId, 403);
+
+        $enrollment = Enrollment::find($enrollmentId);
+        abort_unless($enrollment && $enrollment->enrollmentCode === '#' . $enrollmentCode, 403);
 
         $paymentData = session('enrollmentReceipts.' . $enrollment->enrollmentCode);
 
@@ -162,7 +173,6 @@ class IndexController extends Controller
 
         return Pdf::loadView('site.paymentReceipt.index', [
             'paymentData' => $paymentData,
-            'enrollmentCode' => $enrollment->enrollmentCode,
         ])
             ->setPaper('A4', 'portrait')
             ->download('comprovativo-inscricao.pdf');

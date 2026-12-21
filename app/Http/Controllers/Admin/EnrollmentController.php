@@ -84,12 +84,19 @@ class EnrollmentController extends Controller
 
         $enrollment->enrollmentCode = '#' . random_int(0, 999) . now()->format('y');
 
-        $enrollment->load(['course', 'course2', 'course3']);
+        $enrollment->load(['course', 'course2', 'course3', 'payment']);
         $enrollment->save();
 
         // Prepara os dados do comprovativo
         $paymentData = [
             'candidate' => $enrollment->fullName,
+            'id_card' => $enrollment->idCard,
+            'email' => $enrollment->email,
+            'phone' => $enrollment->phone,
+            'status' => $enrollment->status,
+            'payment_status' => $enrollment->payment?->status ?? 'pendente',
+            'enrollment_date' => $enrollment->created_at->format('d/m/Y H:i'),
+            'enrollment_code' => $enrollment->enrollmentCode,
             'courses' => [],
         ];
 

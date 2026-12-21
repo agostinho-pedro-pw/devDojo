@@ -3,65 +3,177 @@
 
 <head>
     <meta charset="UTF-8">
-    <title>Comprovativo de inscrição</title>
+    <title>Comprovativo de Inscrição</title>
 
     <style>
+        @page {
+            size: A4 portrait;
+            margin: 16mm;
+        }
+
         body {
-            font-family: DejaVu Sans, sans-serif;
+            margin: 0;
             color: #222;
-            font-size: 14px;
+            font-family: DejaVu Sans, sans-serif;
+            font-size: 10px;
+            line-height: 1.4;
         }
 
-        h1 {
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            table-layout: fixed;
+        }
+
+        .cabecalho {
+            margin-bottom: 18px;
+            width: 100%;
+        }
+
+        .titulo {
+            color: #1a3a66;
+            font-size: 20px;
+            font-weight: bold;
             text-align: center;
-            color: #183b66;
+            padding: 10px 0;
+            border-bottom: 2px solid #1a3a66;
         }
 
-        .curso {
-            border: 1px solid #ccc;
-            padding: 12px;
-            margin-bottom: 10px;
+        .codigo {
+            margin: 0 0 14px;
+            padding: 10px;
+            border: 1px dashed #1a3a66;
+            color: #222;
+            text-align: center;
         }
 
-        .aviso {
-            margin-top: 20px;
-            color: #666;
+        .codigo-label {
+            font-size: 10px;
+        }
+
+        .codigo-valor {
+            margin-top: 3px;
+            font-size: 22px;
+            font-weight: bold;
+        }
+
+        .dados th,
+        .dados td,
+        .referencias th,
+        .referencias td {
+            padding: 5px 7px;
+            border: 1px solid #d5d5d5;
+            text-align: left;
+            vertical-align: top;
+        }
+
+        .dados th {
+            width: 34%;
+        }
+
+        .secao-titulo {
+            margin: 13px 0 6px;
+            color: #222;
             font-size: 12px;
         }
 
-        .codigo-inscricao {
-            margin: 20px 0;
-            text-align: center;
-            font-size: 24px;
-            font-weight: bold;
+        .avisos {
+            margin-top: 12px;
+            padding: 8px 10px;
+            border: 1px solid #d5d5d5;
+            color: #222;
+        }
+
+        .aviso-teste {
+            margin: 0 0 6px;
+        }
+
+        .aviso-codigo {
+            margin: 0;
         }
     </style>
 </head>
 
 <body>
-    <h1>Comprovativo de inscrição</h1>
+    <table class="cabecalho">
+        <tr>
+            <td class="titulo">Comprovativo de Inscrição</td>
+        </tr>
+    </table>
 
-    <p>
-        <strong>Candidato:</strong>
-        {{ $paymentData['candidate'] }}
-    </p>
+    <div class="codigo">
+        <div class="codigo-label">Código oficial da inscrição</div>
+        <div class="codigo-valor">{{ $paymentData['enrollment_code'] }}</div>
+    </div>
 
-    <h3>Cursos e referências provisórias</h3>
+    <table class="dados">
+        <tbody>
+            <tr>
+                <th>Candidato</th>
+                <td>{{ $paymentData['candidate'] }}</td>
+            </tr>
+            <tr>
+                <th>Número do BI</th>
+                <td>{{ $paymentData['id_card'] }}</td>
+            </tr>
+            <tr>
+                <th>Email</th>
+                <td>{{ $paymentData['email'] }}</td>
+            </tr>
+            <tr>
+                <th>Telefone</th>
+                <td>{{ $paymentData['phone'] }}</td>
+            </tr>
+            <tr>
+                <th>Curso(s) pretendido(s)</th>
+                <td>
+                    @foreach ($paymentData['courses'] as $course)
+                        {{ $course['name'] }}@if (!$loop->last)
+                            ,
+                        @endif
+                    @endforeach
+                </td>
+            </tr>
+            <tr>
+                <th>Estado da inscrição</th>
+                <td>{{ ucfirst($paymentData['status']) }}</td>
+            </tr>
+            <tr>
+                <th>Pagamento</th>
+                <td>{{ ucfirst($paymentData['payment_status']) }}</td>
+            </tr>
+            <tr>
+                <th>Data da inscrição</th>
+                <td>{{ $paymentData['enrollment_date'] }}</td>
+            </tr>
+        </tbody>
+    </table>
 
-    @foreach ($paymentData['courses'] as $course)
-        <div class="curso">
-            <strong>{{ $course['name'] }}</strong><br>
-            RUPE {{ $course['number'] }}: {{ $course['reference'] }}
-        </div>
-    @endforeach
+    <h2 class="secao-titulo">Referências de pagamento</h2>
 
-    <p class="codigo-inscricao">
-        {{ str_starts_with($enrollmentCode, '#') ? $enrollmentCode : '#'.$enrollmentCode }}
-    </p>
+    <table class="referencias">
+        <thead>
+            <tr>
+                <th>Curso</th>
+                <th>Referência RUPE</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach ($paymentData['courses'] as $course)
+                <tr>
+                    <td>{{ $course['name'] }}</td>
+                    <td>RUPE {{ $course['number'] }}: {{ $course['reference'] }}</td>
+                </tr>
+            @endforeach
+        </tbody>
+    </table>
 
-    <p class="aviso">
-        Referências provisórias para teste; ainda não permitem pagamento.
-    </p>
+    <div class="avisos">
+        <p class="aviso-teste">Referências provisórias para teste; ainda não permitem pagamento.</p>
+        <p class="aviso-codigo">
+            Guarde o código para consultar o estado da sua candidatura ou apresentar na secretaria.
+        </p>
+    </div>
 </body>
 
 </html>
