@@ -69,6 +69,31 @@
             background-color: rgba(128, 128, 128, 0.1);
         }
 
+        /* Animação do botão "Criar matrícula" (só quando está ativo) */
+        .registration-create .btn-matricula {
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .registration-create .btn-matricula i {
+            display: inline-block;
+            transition: transform 0.3s ease;
+        }
+
+        .registration-create .btn-matricula:not(:disabled):hover,
+        .registration-create .btn-matricula:not(:disabled):focus-visible {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 14px rgba(13, 110, 253, 0.35);
+        }
+
+        .registration-create .btn-matricula:not(:disabled):hover i,
+        .registration-create .btn-matricula:not(:disabled):focus-visible i {
+            transform: scale(1.25) rotate(360deg);
+        }
+
+        .registration-create .btn-matricula:not(:disabled):active {
+            transform: scale(0.97);
+        }
+
         /* Telemóvel */
         @media (max-width: 575.98px) {
             .registration-create .dashboard-content {
@@ -151,8 +176,7 @@
                             @endif
 
                             {{-- 2. FORMULÁRIO: grava a matrícula --}}
-                            <form action="{{ route('registrations.store') }}" method="POST"
-                                enctype="multipart/form-data">
+                            <form action="{{ route('registrations.store') }}" method="POST" enctype="multipart/form-data">
                                 @csrf
                                 <input type="hidden" name="studentIdToken" value="{{ $studentIdToken }}">
 
@@ -301,19 +325,19 @@
                                 </h2>
 
                                 <div class="row g-3">
-                                    <div class="col-md-6">
+                                    <div class="col-md-4">
                                         <label for="fatherName" class="form-label">Nome do pai</label>
                                         <input type="text" id="fatherName" name="fatherName" class="form-control"
-                                            value="{{ old('fatherName') }}">
+                                            value="{{ old('fatherName') }}" placeholder="Digite o nome do pai">
                                     </div>
 
-                                    <div class="col-md-6">
+                                    <div class="col-md-4">
                                         <label for="motherName" class="form-label">Nome da mãe</label>
                                         <input type="text" id="motherName" name="motherName" class="form-control"
-                                            value="{{ old('motherName') }}">
+                                            value="{{ old('motherName') }}" placeholder="Digite o nome da mãe">
                                     </div>
 
-                                    <div class="col-md-6">
+                                    <div class="col-md-4">
                                         <label for="guardianPhone" class="form-label">Número de telefone</label>
                                         <input type="tel" id="guardianPhone" name="guardianPhone"
                                             class="form-control" value="{{ old('guardianPhone') }}"
@@ -323,7 +347,8 @@
 
                                 {{-- Botão bloqueado sem candidatura ou sem curso --}}
                                 <div class="d-flex justify-content-end mt-4">
-                                    <button type="submit" class="btn btn-primary px-4" @disabled(!$enrollment || $enrollmentCourses->isEmpty())>
+                                    <button type="submit" class="btn btn-primary px-4 btn-matricula"
+                                        @disabled(!$enrollment || $enrollmentCourses->isEmpty())>
                                         <i class="bi bi-person-plus me-1" aria-hidden="true"></i>Criar matrícula
                                     </button>
                                 </div>
