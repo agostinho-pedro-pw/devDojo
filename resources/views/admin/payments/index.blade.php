@@ -114,7 +114,7 @@
                 padding: 16px;
             }
 
-            .enrollment-page .enrollment-filters>div[style*="span 2"] {
+            .enrollment-page .enrollment-filters>div[style*="span 3"] {
                 grid-column: auto !important;
             }
         }
@@ -216,17 +216,7 @@
                                     </select>
                                 </div>
 
-                                <div>
-                                    <label for="statusFilter" class="form-label small">Pagamento</label>
-                                    <form method="GET" action="{{ url()->current() }}" class="m-0">
-                                        <select id="statusFilter" name="status" class="form-select"
-                                            aria-label="Filtrar por pagamento" onchange="this.form.submit()">
-                                            <option value="pago" selected>Pagos</option>
-                                        </select>
-                                    </form>
-                                </div>
-
-                                <div style="grid-column: span 2;">
+                                <div style="grid-column: span 3;">
                                     <label for="enrollmentSearch" class="form-label small">Pesquisa</label>
                                     <div class="input-group">
                                         <span class="input-group-text"><i class="bi bi-search"
@@ -365,7 +355,6 @@
         const printButton = document.getElementById('printEnrollments');
         const table = $('#enrollmentsTable');
         const courseFilter = document.getElementById('courseFilter');
-        const statusFilter = document.getElementById('statusFilter');
         const printSummary = document.getElementById('printSummary');
         const enrollmentsTableBody = document.querySelector('#enrollmentsTable tbody');
 
@@ -406,12 +395,9 @@
             }
 
             const course = courseFilter && courseFilter.value ? courseFilter.value : 'Todos os cursos';
-            const status = statusFilter && statusFilter.value ?
-                statusFilter.options[statusFilter.selectedIndex].text :
-                'Todos os pagamentos';
             const total = table.bootstrapTable('getData').length;
 
-            printSummary.textContent = 'Curso: ' + course + ' — Pagamento: ' + status + ' — ' + total + ' inscrição(ões)';
+            printSummary.textContent = 'Curso: ' + course + ' — Pagamento: Pagos — ' + total + ' inscrição(ões)';
         }
 
         if (printButton) {

@@ -22,7 +22,7 @@
             gap: 8px;
             margin-bottom: 16px;
             padding-bottom: 10px;
-            border-bottom: 1px solid rgba(128, 128, 128, 0.2);
+            border-bottom: 1px solid #adb5bd;
             font-size: 1.05rem;
             font-weight: 600;
         }
@@ -41,6 +41,42 @@
         #registerForm .form-select {
             min-height: 44px;
             border-radius: 8px;
+        }
+
+        /* Tipo de documento um pouco mais curto (ecrãs largos) */
+        @media (min-width: 992px) {
+            #registerForm .campo-tipo {
+                width: 21%;
+            }
+
+            #registerForm .campo-numero {
+                width: 37.333%;
+            }
+        }
+
+        /* Animação do botão de submeter */
+        #registerForm .btn-submeter {
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        #registerForm .btn-submeter i {
+            display: inline-block;
+            transition: transform 0.3s ease;
+        }
+
+        #registerForm .btn-submeter:hover,
+        #registerForm .btn-submeter:focus-visible {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 14px rgba(13, 110, 253, 0.35);
+        }
+
+        #registerForm .btn-submeter:hover i,
+        #registerForm .btn-submeter:focus-visible i {
+            transform: scale(1.25) rotate(360deg);
+        }
+
+        #registerForm .btn-submeter:active {
+            transform: scale(0.97);
         }
 
         @media (max-width: 575.98px) {
@@ -108,9 +144,9 @@
                             </h2>
 
                             <div class="row g-3 mb-4">
-                                <div class="col-md-6">
+                                <div class="col-md-3">
                                     <label for="academic_year_id" class="form-label">Ano lectivo</label>
-                                    <select id="academic_year_id" name="academic_year_id" class="form-select" required>
+                                    <select id="academic_year_id" class="form-select" disabled>
                                         <option value="">Selecione o ano lectivo</option>
                                         @foreach ($academicYears as $academicYear)
                                             <option value="{{ $academicYear->id }}" @selected(old('academic_year_id', $activeAcademicYearId) == $academicYear->id)>
@@ -118,6 +154,9 @@
                                             </option>
                                         @endforeach
                                     </select>
+
+                                    {{-- Campo desativado não é enviado: este envia o ano lectivo --}}
+                                    <input type="hidden" name="academic_year_id" value="{{ $activeAcademicYearId }}">
                                     @error('academic_year_id')
                                         <div class="invalid-feedback d-block">{{ $message }}</div>
                                     @enderror
@@ -131,26 +170,19 @@
                             </h2>
 
                             <div class="row g-3 mb-4">
-                                <div class="col-md-6">
+                                <div class="col-md-4">
                                     <label for="fullName" class="form-label">Nome completo</label>
                                     <input type="text" id="fullName" name="fullName" class="form-control"
                                         value="{{ old('fullName') }}" placeholder="Digite o nome completo">
                                 </div>
 
-                                <div class="col-md-6">
+                                <div class="col-md-4">
                                     <label for="dateOfBirth" class="form-label">Data de nascimento</label>
                                     <input type="date" id="dateOfBirth" name="dateOfBirth" class="form-control"
                                         value="{{ old('dateOfBirth') }}">
                                 </div>
 
-                                <div class="col-md-6">
-                                    <label for="idCard" class="form-label">Número do Bilhete de Identidade</label>
-                                    <input type="text" id="idCard" name="idCard" class="form-control"
-                                        value="{{ old('idCard') }}" placeholder="Digite o número do Bilhete de Identidade"
-                                        maxlength="30" autocomplete="off">
-                                </div>
-
-                                <div class="col-md-6">
+                                <div class="col-md-4">
                                     <fieldset>
                                         <legend class="form-label">Género</legend>
 
@@ -167,14 +199,35 @@
                                     </fieldset>
                                 </div>
 
-                                <div class="col-md-6">
+                                <div class="col-md-6 col-lg-3 campo-tipo">
+                                    <label for="documentType" class="form-label">Tipo de documento</label>
+                                    <select id="documentType" name="documentType" class="form-select">
+                                        <option value="">Selecione o tipo de documento</option>
+
+                                        @foreach (['Bilhete de Identidade', 'Carta de Condução', 'Passaporte', 'Cartão de Contribuinte'] as $documentType)
+                                            <option value="{{ $documentType }}" @selected(old('documentType') == $documentType)>
+                                                {{ $documentType }}
+                                            </option>
+                                        @endforeach
+                                    </select>
+                                </div>
+
+                                <div class="col-md-6 col-lg-4 campo-numero">
+                                    <label for="idCard" class="form-label">Número do documento de identificação</label>
+                                    <input type="text" id="idCard" name="idCard" class="form-control"
+                                        value="{{ old('idCard') }}"
+                                        placeholder="Digite o número do documento de identificação" maxlength="30"
+                                        autocomplete="off">
+                                </div>
+
+                                <div class="col-md-6 col-lg-2">
                                     <label for="phone" class="form-label">Número de telefone</label>
                                     <input type="tel" id="phone" name="phone" class="form-control"
                                         value="{{ old('phone') }}" placeholder="Digite o número de telefone"
                                         inputmode="numeric">
                                 </div>
 
-                                <div class="col-md-6">
+                                <div class="col-md-6 col-lg-3">
                                     <label for="email" class="form-label">Endereço de email</label>
                                     <input type="email" id="email" name="email" class="form-control"
                                         value="{{ old('email') }}" placeholder="exemplo@sgschool.com">
@@ -252,7 +305,7 @@
 
                             {{-- Botão de envio --}}
                             <div class="d-flex justify-content-end mt-4">
-                                <button type="submit" class="btn btn-primary px-4 py-2">
+                                <button type="submit" class="btn btn-primary px-4 py-2 btn-submeter">
                                     <i class="bi bi-check-circle me-2" aria-hidden="true"></i>
                                     Submeter a inscrição
                                 </button>

@@ -11,7 +11,7 @@
             gap: 0.6rem;
             margin-bottom: 1rem;
             padding-bottom: 0.65rem;
-            border-bottom: 1px solid rgba(128, 128, 128, 0.2);
+            border-bottom: 1px solid #adb5bd;
             font-size: 1.1rem;
             font-weight: 600;
         }
@@ -65,28 +65,42 @@
         /* Botão "Submeter a inscrição" com animação */
         .online-enrollment form .btn-primary {
             border-radius: 8px;
-            transition: all 0.3s ease;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
         }
 
-        /* Hover: sobe de leve e ganha sombra */
-        .online-enrollment form .btn-primary:hover {
-            transform: translateY(-3px);
-            box-shadow: 0 6px 14px rgba(26, 58, 102, 0.35);
-        }
-
-        /* Ao clicar, desce um pouco */
-        .online-enrollment form .btn-primary:active {
-            transform: translateY(-1px);
-        }
-
-        /* O ícone cresce um pouco no hover */
         .online-enrollment form .btn-primary i {
             display: inline-block;
             transition: transform 0.3s ease;
         }
 
-        .online-enrollment form .btn-primary:hover i {
-            transform: scale(1.25);
+        .online-enrollment form .btn-primary:hover,
+        .online-enrollment form .btn-primary:focus-visible {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 14px rgba(13, 110, 253, 0.35);
+        }
+
+        .online-enrollment form .btn-primary:hover i,
+        .online-enrollment form .btn-primary:focus-visible i {
+            transform: scale(1.25) rotate(360deg);
+        }
+
+        .online-enrollment form .btn-primary:active {
+            transform: scale(0.97);
+        }
+
+        /* Larguras da linha do documento (ecrãs grandes) */
+        @media (min-width: 1200px) {
+            .online-enrollment .campo-tipo {
+                width: 21%;
+            }
+
+            .online-enrollment .campo-numero {
+                width: 33.333%;
+            }
+
+            .online-enrollment .campo-telefone {
+                width: 20.667%;
+            }
         }
     </style>
 @endsection
@@ -98,7 +112,7 @@
         <section class="contact section">
             <div class="container online-enrollment">
                 <div class="row justify-content-center">
-                    <div class="col-lg-10">
+                    <div class="col-lg-12">
                         <div class="card border-0 rounded-4 shadow-sm">
                             <div class="card-body p-4 p-md-5">
                                 <header class="mb-4">
@@ -130,7 +144,7 @@
                                         Ano lectivo
                                     </h2>
                                     <div class="row g-3 mb-4">
-                                        <div class="col-md-6">
+                                        <div class="col-md-3">
                                             <label for="academic_year_id" class="form-label">Ano lectivo</label>
                                             <select id="academic_year_id" name="academic_year_id" class="form-select"
                                                 required disabled>
@@ -152,7 +166,7 @@
                                         Dados pessoais
                                     </h2>
                                     <div class="row g-3 mb-4">
-                                        <div class="col-md-6">
+                                        <div class="col-md-4">
                                             <label for="fullName" class="form-label">Nome completo</label>
                                             <input type="text" id="fullName" name="fullName" class="form-control"
                                                 value="{{ old('fullName') }}" placeholder="Digite o nome completo">
@@ -161,18 +175,7 @@
                                             @enderror
                                         </div>
 
-                                        <div class="col-md-6">
-                                            <label for="idCard" class="form-label">Número do Bilhete de Identidade</label>
-                                            <input type="text" id="idCard" name="idCard" class="form-control"
-                                                value="{{ old('idCard') }}"
-                                                placeholder="Digite o número do Bilhete de Identidade" maxlength="30"
-                                                autocomplete="off">
-                                            @error('idCard')
-                                                <div class="invalid-feedback d-block">{{ $message }}</div>
-                                            @enderror
-                                        </div>
-
-                                        <div class="col-md-6">
+                                        <div class="col-md-4">
                                             <label for="dateOfBirth" class="form-label">Data de nascimento</label>
                                             <input type="date" id="dateOfBirth" name="dateOfBirth" class="form-control"
                                                 value="{{ old('dateOfBirth') }}">
@@ -181,7 +184,7 @@
                                             @enderror
                                         </div>
 
-                                        <div class="col-md-6">
+                                        <div class="col-md-4">
                                             <fieldset>
                                                 <legend class="form-label">Género</legend>
                                                 @foreach (array_keys(\App\Models\Registration::GENDERS) as $gender)
@@ -199,7 +202,34 @@
                                             @enderror
                                         </div>
 
-                                        <div class="col-md-6">
+                                        <div class="col-md-6 col-xl-3 campo-tipo">
+                                            <label for="documentType" class="form-label">Tipo de documento</label>
+                                            <select id="documentType" name="documentType" class="form-select">
+                                                <option value="">Selecione o tipo de documento</option>
+                                                @foreach (['Bilhete de Identidade', 'Carta de Condução', 'Passaporte', 'Cartão de Contribuinte'] as $documentType)
+                                                    <option value="{{ $documentType }}" @selected(old('documentType') == $documentType)>
+                                                        {{ $documentType }}
+                                                    </option>
+                                                @endforeach
+                                            </select>
+                                            @error('documentType')
+                                                <div class="invalid-feedback d-block">{{ $message }}</div>
+                                            @enderror
+                                        </div>
+
+                                        <div class="col-md-6 col-xl-4 campo-numero">
+                                            <label for="idCard" class="form-label">Número do documento de
+                                                identificação</label>
+                                            <input type="text" id="idCard" name="idCard" class="form-control"
+                                                value="{{ old('idCard') }}"
+                                                placeholder="Digite o número do documento de identificação" maxlength="30"
+                                                autocomplete="off">
+                                            @error('idCard')
+                                                <div class="invalid-feedback d-block">{{ $message }}</div>
+                                            @enderror
+                                        </div>
+
+                                        <div class="col-md-6 col-xl-2 campo-telefone">
                                             <label for="phone" class="form-label">Número de telefone</label>
                                             <input type="tel" id="phone" name="phone" class="form-control"
                                                 value="{{ old('phone') }}" placeholder="Digite o número de telefone"
@@ -209,7 +239,7 @@
                                             @enderror
                                         </div>
 
-                                        <div class="col-md-6">
+                                        <div class="col-md-6 col-xl-3">
                                             <label for="email" class="form-label">Endereço de email</label>
                                             <input type="email" id="email" name="email" class="form-control"
                                                 value="{{ old('email') }}" placeholder="exemplo@sgschool.com">
