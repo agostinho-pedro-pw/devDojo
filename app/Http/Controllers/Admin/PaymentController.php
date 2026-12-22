@@ -5,31 +5,22 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Enrollment;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Http\Request;
-use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 class PaymentController extends Controller
 {
-    // Lista inscrições e filtra pelo estado do pagamento.
-    public function index(Request $request): View
+    // Lista inscrições com pagamento confirmado.
+    public function index(): View
     {
-        $validated = $request->validate([
-            'status' => ['nullable', Rule::in(['naoPago', 'pago'])],
-        ]);
-        $status = $validated['status'] ?? '';
-
         $enrollments = Enrollment::with(['course', 'payment'])
-            ->when($status, function ($query) use ($status) {
-                $query->whereHas('payment', function ($paymentQuery) use ($status) {
-                    $paymentQuery->where('status', $status);
-                });
+            ->whereHas('payment', function ($paymentQuery) {
+                $paymentQuery->where('status', 'pago');
             })
             ->latest('id')
             ->paginate(7)
             ->withQueryString();
 
-        return view('admin.payments.index', compact('enrollments', 'status'));
+        return view('admin.payments.index', compact('enrollments'));
     }
 
     // Mostra a inscrição e o respetivo pagamento.

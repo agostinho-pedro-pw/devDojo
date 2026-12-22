@@ -37,6 +37,12 @@ Route::get(
 // Rotas de inscrições
 Route::resource('enrollments', EnrollmentController::class);
 
+// Verifica o pagamento de uma candidatura.
+Route::post(
+    '/enrollments/{enrollment}/verify-payment',
+    [EnrollmentController::class, 'verifyPayment']
+)->name('enrollments.verifyPayment');
+
 // Pagamentos
 Route::get('/payments', [PaymentController::class, 'index'])->name('payments.index');
 Route::get('/payments/{enrollment}', [PaymentController::class, 'show'])->name('payments.show');

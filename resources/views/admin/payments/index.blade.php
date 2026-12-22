@@ -221,9 +221,7 @@
                                     <form method="GET" action="{{ url()->current() }}" class="m-0">
                                         <select id="statusFilter" name="status" class="form-select"
                                             aria-label="Filtrar por pagamento" onchange="this.form.submit()">
-                                            <option value="" @selected($status === '')>Todos</option>
-                                            <option value="naoPago" @selected($status === 'naoPago')>Não pagos</option>
-                                            <option value="pago" @selected($status === 'pago')>Pagos</option>
+                                            <option value="pago" selected>Pagos</option>
                                         </select>
                                     </form>
                                 </div>
@@ -296,10 +294,17 @@
                                                         {{ $enrollment->created_at ? \Carbon\Carbon::parse($enrollment->created_at)->format('d/m/Y H:i') : '—' }}
                                                     </td>
                                                     <td class="text-nowrap py-2">
-                                                        <span
-                                                            class="status-badge {{ $enrollment->payment->status === 'pago' ? 'pago' : 'nao-pago' }}">
-                                                            {{ $enrollment->payment->status === 'pago' ? 'Pago' : 'Não pago' }}
-                                                        </span>
+                                                        @php
+                                                            $payment = $enrollment->payment;
+                                                            $paymentDate = $payment->paidAt ?? $payment->created_at;
+                                                            $receiptNumber = sprintf(
+                                                                'REC-%03d-%s',
+                                                                $payment->id,
+                                                                $paymentDate->format('y'),
+                                                            );
+                                                        @endphp
+                                                        <span class="status-badge pago">Pago</span>
+                                                        <small class="d-block text-muted">{{ $receiptNumber }}</small>
                                                     </td>
                                                     <td>{{ $enrollment->course->courseName ?? '' }}</td>
                                                     <td class="text-center text-nowrap py-2">
@@ -312,22 +317,6 @@
                                                                     aria-hidden="true"></i>
                                                             </button>
                                                             <ul class="dropdown-menu dropdown-menu-end">
-                                                                @if ($enrollment->payment?->status !== 'pago')
-                                                                    <li>
-                                                                        <form
-                                                                            action="{{ route('payments.confirm', $enrollment) }}"
-                                                                            method="POST">
-                                                                            @csrf
-                                                                            @method('PATCH')
-                                                                            <button type="submit"
-                                                                                class="dropdown-item item-accept text-success">
-                                                                                <i class="bi bi-check-circle me-2"
-                                                                                    aria-hidden="true"></i>
-                                                                                Confirmar pagamento
-                                                                            </button>
-                                                                        </form>
-                                                                    </li>
-                                                                @endif
                                                                 <li>
                                                                     <a class="dropdown-item item-view"
                                                                         href="{{ route('payments.show', $enrollment) }}">

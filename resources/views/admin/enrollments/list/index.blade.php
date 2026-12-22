@@ -79,6 +79,11 @@
             color: #fff;
         }
 
+        .enrollment-page .status-badge.aprovado {
+            background: #28b779;
+            color: #fff;
+        }
+
         .enrollment-page .status-badge.pago {
             background: #28b779;
             color: #fff;
@@ -529,6 +534,7 @@
                                                                 strtolower((string) $enrollment->status)
                                                             ) {
                                                                 'pendente', 'pedente' => 'pendente',
+                                                                'aprovado' => 'aprovado',
                                                                 'aceite' => 'aceite',
                                                                 default => 'neutro',
                                                             };
@@ -537,6 +543,7 @@
                                                                 strtolower((string) $enrollment->status)
                                                             ) {
                                                                 'pendente', 'pedente' => 'Pendente',
+                                                                'aprovado' => 'Aprovado',
                                                                 'aceite' => 'Aceite',
                                                                 default => $enrollment->status,
                                                             };
@@ -582,7 +589,7 @@
                                                                     <a class="dropdown-item item-view"
                                                                         href="{{ route('enrollments.show', $enrollment) }}">
                                                                         <i class="bi bi-eye me-2"></i>
-                                                                        Ver
+                                                                        Detalhes
                                                                     </a>
                                                                 </li>
 
@@ -594,12 +601,11 @@
                                                                     </a>
                                                                 </li>
 
-                                                                @if (in_array($enrollment->status, \App\Models\Enrollment::PENDING_STATUSES, true) &&
-                                                                        $enrollment->payment?->status === 'pago')
+                                                                @if (in_array($enrollment->status, \App\Models\Enrollment::PENDING_STATUSES, true))
                                                                     <li>
 
                                                                         <form
-                                                                            action="{{ route('enrollments.accept', $enrollment) }}"
+                                                                            action="{{ route('enrollments.verifyPayment', $enrollment) }}"
                                                                             method="POST">
 
                                                                             @csrf
@@ -608,11 +614,26 @@
                                                                                 class="dropdown-item item-accept text-success">
                                                                                 <i class="bi bi-check-circle me-2"
                                                                                     aria-hidden="true"></i>
-                                                                                Aceitar
+                                                                                Verificar pagamento
                                                                             </button>
 
                                                                         </form>
 
+                                                                    </li>
+                                                                @elseif ($enrollment->status === \App\Models\Enrollment::APPROVED_STATUS &&
+                                                                        $enrollment->payment?->status === 'pago')
+                                                                    <li>
+                                                                        <form
+                                                                            action="{{ route('enrollments.accept', $enrollment) }}"
+                                                                            method="POST">
+                                                                            @csrf
+                                                                            <button type="submit"
+                                                                                class="dropdown-item item-accept text-success">
+                                                                                <i class="bi bi-check-circle me-2"
+                                                                                    aria-hidden="true"></i>
+                                                                                Aceitar
+                                                                            </button>
+                                                                        </form>
                                                                     </li>
                                                                 @endif
 

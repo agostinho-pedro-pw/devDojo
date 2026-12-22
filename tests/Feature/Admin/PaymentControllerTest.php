@@ -4,6 +4,7 @@ namespace Tests\Feature\Admin;
 
 use App\Models\Enrollment;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
@@ -32,17 +33,25 @@ class PaymentControllerTest extends TestCase
     }
 
     #[Test]
-    public function paidPaymentIsNotOfferedForConfirmation(): void
+    public function paymentListShowsOnlyPaidEnrollmentsAndDisplaysReceiptNumber(): void
     {
-        $enrollment = Enrollment::factory()->create();
-        $enrollment->payment()->update([
+        $paidEnrollment = Enrollment::factory()->create([
+            'fullName' => 'Candidato pago',
+        ]);
+        $paidEnrollment->payment()->update([
             'status' => 'pago',
-            'paidAt' => now(),
+            'paidAt' => Carbon::parse('2026-04-15 10:00:00'),
+        ]);
+        Enrollment::factory()->create([
+            'fullName' => 'Candidato pendente',
         ]);
 
         $response = $this->get(route('payments.index'));
 
         $response->assertOk();
+        $response->assertSee('Candidato pago');
+        $response->assertSee('REC-001-26');
+        $response->assertDontSee('Candidato pendente');
         $response->assertDontSee('Confirmar pagamento');
     }
 

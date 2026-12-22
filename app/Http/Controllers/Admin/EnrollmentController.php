@@ -10,6 +10,7 @@ use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
+use Illuminate\Support\Facades\DB;
 
 class EnrollmentController extends Controller
 {
@@ -231,11 +232,33 @@ class EnrollmentController extends Controller
             ->with('success', 'Candidatura atualizada com sucesso.');
     }
 
+    // Confirma o pagamento e aprova a candidatura.
+    public function verifyPayment(Enrollment $enrollment): RedirectResponse
+    {
+        abort_unless(
+            in_array($enrollment->status, Enrollment::PENDING_STATUSES, true),
+            404
+        );
+
+        DB::transaction(function () use ($enrollment): void {
+            $enrollment->update([
+                'status' => Enrollment::APPROVED_STATUS,
+            ]);
+
+            $enrollment->payment()->updateOrCreate([], [
+                'status' => 'pago',
+                'paidAt' => now(),
+            ]);
+        });
+
+        return back()->with('success', 'Pagamento verificado com sucesso.');
+    }
+
     // Encaminha a candidatura para matrícula
     public function accept(Enrollment $enrollment): RedirectResponse
     {
         abort_unless(
-            in_array($enrollment->status, Enrollment::PENDING_STATUSES, true),
+            $enrollment->status === Enrollment::APPROVED_STATUS,
             404
         );
 

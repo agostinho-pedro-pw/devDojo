@@ -49,12 +49,12 @@ class RegistrationController extends Controller
                 $query->where('enrollmentCode', 'like', '%' . $value)
                     ->orWhere('idCard', $value);
             })
-                ->whereIn('status', Enrollment::PENDING_STATUSES)
+                ->where('status', Enrollment::APPROVED_STATUS)
                 ->latest()
                 ->first();
 
             if (!$enrollment) {
-                $enrollmentSearchMessage = 'Não foi encontrada uma candidatura pendente com este código.';
+                $enrollmentSearchMessage = 'Não foi encontrada uma candidatura aprovada com este código.';
             }
         }
 
@@ -201,8 +201,8 @@ class RegistrationController extends Controller
     // Cria uma matrícula a partir de uma candidatura
     private function storeFromEnrollment(Request $request, Enrollment $enrollment): RedirectResponse
     {
-        // Verifica se a candidatura ainda está pendente
-        if (!in_array($enrollment->status, Enrollment::PENDING_STATUSES, true)) {
+        // Só permite criar a matrícula a partir de uma candidatura aprovada.
+        if ($enrollment->status !== Enrollment::APPROVED_STATUS) {
             throw ValidationException::withMessages([
                 'enrollment' => 'Esta candidatura já foi processada.',
             ]);

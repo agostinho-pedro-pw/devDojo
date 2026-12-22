@@ -15,11 +15,14 @@ class Enrollment extends Model
 
     public const PENDING_STATUSES = ['pendente', 'pedente'];
 
+    public const APPROVED_STATUS = 'aprovado';
+
     public const ACCEPTED_STATUS = 'aceite';
 
     public const STATUS_OPTIONS = [
         '' => 'Estado',
         'pendente' => 'pendente',
+        'aprovado' => 'aprovado',
         'aceite' => 'aceite',
     ];
 
