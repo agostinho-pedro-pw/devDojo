@@ -108,7 +108,7 @@ class EnrollmentController extends Controller
         // Cria a inscrição
         $enrollment = Enrollment::create($data);
 
-        $enrollment->enrollmentCode = '#' . random_int(0, 999) . now()->format('y');
+        $enrollment->enrollmentCode = 'INS-' . random_int(0, 999) . now()->format('y');
 
         $enrollment->load(['course', 'course2', 'course3', 'payment']);
         $enrollment->save();

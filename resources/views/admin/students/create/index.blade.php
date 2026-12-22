@@ -1,6 +1,7 @@
 @extends('layouts._admin.main')
 
 @section('title', 'Matrícula - sgSchool')
+
 @section('language', 'pt-PT')
 
 @section('head')
@@ -133,7 +134,8 @@
 
                             {{-- 1. PESQUISA: procura a candidatura pelo código (GET, só consulta) --}}
                             <form action="{{ route('registrations.create') }}" method="GET" class="search-box mb-4">
-                                <label for="enrollmentSearchCode" class="form-label">Código da candidatura ou nº do bilhete</label>
+                                <label for="enrollmentSearchCode" class="form-label">Código da candidatura ou nº do
+                                    bilhete</label>
                                 <div class="input-group">
                                     <input type="text" id="enrollmentSearchCode" name="enrollmentCode"
                                         class="form-control" maxlength="20" value="{{ request('enrollmentCode') }}"
@@ -242,7 +244,9 @@
                                         <select id="schoolClass" name="schoolClassId" class="form-select" required>
                                             <option value="">Selecione uma turma</option>
                                             @foreach ($schoolClasses as $schoolClass)
-                                                <option value="{{ $schoolClass->id }}" data-course="{{ $schoolClass->course_id }}" @selected(old('schoolClassId') == $schoolClass->id)>
+                                                <option value="{{ $schoolClass->id }}"
+                                                    data-course="{{ $schoolClass->course_id }}"
+                                                    @selected(old('schoolClassId') == $schoolClass->id)>
                                                     {{ $schoolClass->className }}
                                                 </option>
                                             @endforeach
@@ -288,9 +292,9 @@
         const classOptions = Array.from(classSelect.querySelectorAll('option[data-course]'));
 
         function updateSchoolClasses() {
-            const courseId = courseField instanceof HTMLSelectElement
-                ? courseField.value
-                : hiddenCourse?.value || '';
+            const courseId = courseField instanceof HTMLSelectElement ?
+                courseField.value :
+                hiddenCourse?.value || '';
             const selectedClass = classSelect.selectedOptions[0];
 
             // Sem curso, ou ao mudar para um curso diferente, limpa a turma.

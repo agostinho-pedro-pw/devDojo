@@ -958,7 +958,7 @@ section,
 .hero .hero-container {
     background:
         linear-gradient(rgba(0, 0, 0, 0.6), rgba(0, 0, 0, 0.6)),
-        url("../img/school.png") center/cover no-repeat;
+        url("../img/school.png") center/cover no-repeat; /* iamgem principal do site*/
     min-height: 80vh;
     display: flex;
     align-items: center;

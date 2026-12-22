@@ -23,7 +23,7 @@
                         aria-expanded="{{ request()->routeIs('dashboard') ? 'true' : 'false' }}">
 
                         <i class="bi bi-speedometer2"></i>
-                        <span>Dashboard</span>
+                        <span>Painel Principal</span>
                     </a>
 
                     <ul id="dashboardSubmenu"
@@ -31,7 +31,7 @@
                         <li>
                             <a class="nav-link {{ request()->routeIs('dashboard') ? 'active' : '' }}"
                                 href="{{ route('dashboard') }}">
-                                Painel Principal
+                                Painel Central
                             </a>
                         </li>
 

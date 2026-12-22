@@ -55,9 +55,9 @@
                 <li><a href="#">Dropdown 4</a></li>
             </ul>
         </li> --}}
-                {{-- Botão "Área restrita" (substitui o link "Consultar inscrições") --}}
-                <li>
-                    <a href="#">
+                {{-- Espaço invisível: mantém a altura do header --}}
+                <li class="invisible" aria-hidden="true">
+                    <a>
                         <span class="btn-restrita"><i class="bi bi-lock"></i> Área restrita</span>
                     </a>
                 </li>

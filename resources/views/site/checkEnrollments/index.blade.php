@@ -5,6 +5,7 @@
 @section('language', 'pt-PT')
 
 @section('head')
+
     <style>
         /* Fundo da página levemente cinzento-azulado, para o contentor branco se destacar */
         main.main .contact.section,

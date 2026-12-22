@@ -15,7 +15,7 @@
                         <div class="contact-info mt-5">
                             <div class="contact-item">
                                 <i class="bi bi-geo-alt"></i>
-                                <span>Rua CTTA , 2004 R. Ochi Mi </span>
+                                <span> Bairro dos CTTs, Km7 – Luanda/Angola</span>
                             </div>
                             <div class="contact-item">
                                 <i class="bi bi-telephone"></i>
