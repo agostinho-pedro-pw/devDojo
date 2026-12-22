@@ -35,6 +35,11 @@
             border-radius: 0 8px 8px 0;
         }
 
+        .registration-create .eligible-enrollments {
+            max-height: 320px;
+            overflow-y: auto;
+        }
+
         /* Título de cada secção, com linha por baixo */
         .registration-create .section-title {
             display: flex;
@@ -164,10 +169,35 @@
                                 <div class="input-group">
                                     <input type="text" id="enrollmentSearchCode" name="enrollmentCode"
                                         class="form-control" maxlength="20" value="{{ request('enrollmentCode') }}"
-                                        placeholder="Digite o código ou o nº do bilhete" required>
+                                        placeholder="Digite CAND- ou o nº do bilhete" required autocomplete="off">
                                     <button type="submit" class="btn btn-primary px-4">
                                         <i class="bi bi-search me-1" aria-hidden="true"></i>Pesquisar
                                     </button>
+                                </div>
+                                <div id="eligibleEnrollments" class="list-group eligible-enrollments mt-2 d-none">
+                                    @foreach ($eligibleEnrollments as $candidate)
+                                        @php
+                                            $candidateCourses = collect([
+                                                $candidate->course,
+                                                $candidate->course2,
+                                                $candidate->course3,
+                                            ])
+                                                ->filter()
+                                                ->pluck('courseName')
+                                                ->implode(', ');
+                                        @endphp
+                                        <a class="list-group-item list-group-item-action"
+                                            href="{{ route('registrations.create', ['enrollmentCode' => $candidate->enrollmentCode]) }}">
+                                            <strong>{{ $candidate->enrollmentCode }}</strong>
+                                            <span class="d-block">{{ $candidate->fullName }}</span>
+                                            <small class="text-muted">
+                                                BI: {{ $candidate->idCard }} · Cursos: {{ $candidateCourses }}
+                                            </small>
+                                        </a>
+                                    @endforeach
+                                    <div id="noEligibleEnrollment" class="list-group-item d-none">
+                                        Nenhuma candidatura encontrada.
+                                    </div>
                                 </div>
                             </form>
 
@@ -363,6 +393,39 @@
         </div>
     </div>
     <script>
+        // Mostra e filtra candidaturas quando a pesquisa começa com CAND-.
+        const enrollmentSearch = document.getElementById('enrollmentSearchCode');
+        const eligibleEnrollmentList = document.getElementById('eligibleEnrollments');
+        const eligibleEnrollmentRows = Array.from(
+            eligibleEnrollmentList.querySelectorAll('a.list-group-item')
+        );
+        const noEligibleEnrollment = document.getElementById('noEligibleEnrollment');
+
+        function filterEligibleEnrollments() {
+            const search = enrollmentSearch.value.trim().toLocaleLowerCase();
+            const showList = search.startsWith('cand-');
+            let visibleRows = 0;
+
+            eligibleEnrollmentRows.forEach((row) => {
+                const matches = row.textContent.toLocaleLowerCase().includes(search);
+                row.classList.toggle('d-none', !showList || !matches);
+
+                if (showList && matches) {
+                    visibleRows += 1;
+                }
+            });
+
+            eligibleEnrollmentList.classList.toggle('d-none', !showList);
+            noEligibleEnrollment.classList.toggle('d-none', !showList || visibleRows > 0);
+        }
+
+        enrollmentSearch.addEventListener('input', () => {
+            // Converte para maiúsculas enquanto escreve e mantém a pesquisa atualizada.
+            enrollmentSearch.value = enrollmentSearch.value.toUpperCase();
+            filterEligibleEnrollments();
+        });
+        filterEligibleEnrollments();
+
         // Filtra as turmas pelo curso da candidatura selecionada.
         const courseField = document.getElementById('courseId');
         const hiddenCourse = document.querySelector('input[type="hidden"][name="courseId"]');

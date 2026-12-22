@@ -34,28 +34,42 @@ class RegistrationController extends Controller
     }
 
     // Abre o formulário de matrícula
-    public function create(Request $request, ?Enrollment $enrollment = null)
+    public function create(Request $request)
     {
         $enrollmentSearchMessage = null;
+        $enrollment = null;
 
-        // Pesquisa uma candidatura pelo código ou pelo BI
         if ($request->filled('enrollmentCode')) {
             $request->validate([
-                'enrollmentCode' => 'required|string|max:20',
+                'enrollmentCode' => 'required|string|max:30',
             ]);
+        }
 
-            $value = strtoupper(ltrim(trim($request->enrollmentCode), '#'));
-
-            $enrollment = Enrollment::where(function ($query) use ($value) {
-                $query->where('enrollmentCode', 'like', '%' . $value)
-                    ->orWhere('idCard', $value);
+        // Mostra apenas candidaturas aprovadas, pagas e sem matrícula ativa.
+        $eligibleEnrollments = Enrollment::with(['course', 'course2', 'course3'])
+            ->where('status', Enrollment::APPROVED_STATUS)
+            ->whereHas('payment', function ($query) {
+                $query->where('status', 'pago');
             })
-                ->where('status', Enrollment::APPROVED_STATUS)
-                ->latest()
-                ->first();
+            ->whereNotExists(function ($query) {
+                $query->selectRaw('1')
+                    ->from('registrations')
+                    ->whereColumn('registrations.idCard', 'enrollments.idCard')
+                    ->whereNull('registrations.deleted_at');
+            })
+            ->orderBy('enrollmentCode')
+            ->get();
 
-            if (!$enrollment) {
-                $enrollmentSearchMessage = 'Não foi encontrada uma candidatura aprovada com este código.';
+        if ($request->filled('enrollmentCode')) {
+            $value = strtoupper(trim($request->enrollmentCode));
+
+            $enrollment = $eligibleEnrollments->first(function (Enrollment $candidate) use ($value) {
+                return strtoupper($candidate->enrollmentCode ?? '') === $value
+                    || strtoupper($candidate->idCard ?? '') === $value;
+            });
+
+            if (! $enrollment) {
+                $enrollmentSearchMessage = 'Candidatura ainda não aprovada';
             }
         }
 
@@ -77,6 +91,7 @@ class RegistrationController extends Controller
         return view('admin.students.create.index', [
             'enrollment' => $enrollment,
             'enrollmentSearchMessage' => $enrollmentSearchMessage,
+            'eligibleEnrollments' => $eligibleEnrollments,
             'enrollmentCourses' => $enrollmentCourses,
             'studentId' => $studentId,
             'studentIdToken' => $studentIdToken,
@@ -118,10 +133,16 @@ class RegistrationController extends Controller
                     ->lockForUpdate()
                     ->firstOrFail();
 
-                // Impede a matrícula enquanto o pagamento da inscrição estiver pendente.
-                if ($enrollment->payment?->status !== 'pago') {
+                $hasRegistration = $enrollment->idCard !== null
+                    && Registration::where('idCard', $enrollment->idCard)->exists();
+
+                if (
+                    $enrollment->status !== Enrollment::APPROVED_STATUS
+                    || $enrollment->payment?->status !== 'pago'
+                    || $hasRegistration
+                ) {
                     throw ValidationException::withMessages([
-                        'enrollment' => 'O pagamento deve estar pago antes de aceitar a inscrição.',
+                        'enrollment' => 'Candidatura ainda não aprovada',
                     ]);
                 }
 
@@ -212,13 +233,6 @@ class RegistrationController extends Controller
     // Cria uma matrícula a partir de uma candidatura
     private function storeFromEnrollment(Request $request, Enrollment $enrollment): RedirectResponse
     {
-        // Só permite criar a matrícula a partir de uma candidatura aprovada.
-        if ($enrollment->status !== Enrollment::APPROVED_STATUS) {
-            throw ValidationException::withMessages([
-                'enrollment' => 'Esta candidatura já foi processada.',
-            ]);
-        }
-
         // Verifica se a candidatura tem algum curso
         if (!$enrollment->course_id && !$enrollment->courseId2 && !$enrollment->courseId3) {
             throw ValidationException::withMessages([

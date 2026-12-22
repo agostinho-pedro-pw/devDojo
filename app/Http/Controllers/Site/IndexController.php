@@ -33,7 +33,7 @@ class IndexController extends Controller
         if ($search) {
             $enrollment = Enrollment::with(['course', 'course2', 'course3'])
                 ->where(function ($query) use ($search) {
-                    $query->where('enrollmentCode', '#' . ltrim($search, '#'))
+                    $query->where('enrollmentCode', strtoupper($search))
                         ->orWhere('idCard', strtoupper($search));
                 })
                 ->first();
@@ -93,7 +93,7 @@ class IndexController extends Controller
 
         $enrollment = Enrollment::create($data);
 
-        $enrollment->enrollmentCode = '#' . random_int(100, 999) . now()->format('y');
+        $enrollment->enrollmentCode = sprintf('CAND-%03d-%s', $enrollment->id, now()->format('y'));
 
         $enrollment->load(['course', 'course2', 'course3', 'payment']);
         $enrollment->save();
@@ -162,7 +162,7 @@ class IndexController extends Controller
         abort_unless($enrollmentId, 403);
 
         $enrollment = Enrollment::find($enrollmentId);
-        abort_unless($enrollment && $enrollment->enrollmentCode === '#' . $enrollmentCode, 403);
+        abort_unless($enrollment && $enrollment->enrollmentCode === $enrollmentCode, 403);
 
         $paymentData = session('enrollmentReceipts.' . $enrollment->enrollmentCode);
 

@@ -9,5 +9,4 @@ Route::get('/enrollmentsWeb', [IndexController::class, 'enrollmentsWeb'])->name(
 Route::post('/enrollmentsWeb', [IndexController::class, 'storeEnrollment'])->name('enrollmentsWeb.store');
 Route::get('/enrollmentsWeb/success', [IndexController::class, 'success'])->name('enrollmentsWeb.success');
 Route::get('/enrollmentsWeb/receipt/{enrollmentCode}', [IndexController::class, 'downloadEnrollmentReceipt'])
-    ->whereNumber('enrollmentCode')
     ->name('enrollmentsWeb.receipt');

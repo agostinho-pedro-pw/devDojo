@@ -160,7 +160,7 @@
 
                             <div class="actions d-flex flex-column flex-sm-row justify-content-center gap-2">
                                 <a href="{{ route('enrollmentsWeb.receipt', [
-                                    'enrollmentCode' => ltrim($enrollment->enrollmentCode, '#'),
+                                    'enrollmentCode' => $enrollment->enrollmentCode,
                                 ]) }}"
                                     class="btn btn-azul">
                                     <i class="bi bi-printer me-2" aria-hidden="true"></i>

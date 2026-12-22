@@ -109,7 +109,7 @@ class EnrollmentController extends Controller
         // Cria a inscrição
         $enrollment = Enrollment::create($data);
 
-        $enrollment->enrollmentCode = 'INS-' . random_int(0, 999) . now()->format('y');
+        $enrollment->enrollmentCode = sprintf('CAND-%03d-%s', $enrollment->id, now()->format('y'));
 
         $enrollment->load(['course', 'course2', 'course3', 'payment']);
         $enrollment->save();
@@ -187,8 +187,7 @@ class EnrollmentController extends Controller
             'issuedAt' => now(),
         ])->setPaper('A4', 'portrait');
 
-        // Usa o código sem "#" no nome do ficheiro ou, se faltar, o ID.
-        $code = ltrim($enrollment->enrollmentCode ?? '', '#') ?: $enrollment->id;
+        $code = $enrollment->enrollmentCode ?: $enrollment->id;
 
         return $pdf->download('ficha-candidatura-' . $code . '.pdf');
     }
