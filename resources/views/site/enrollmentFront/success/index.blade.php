@@ -98,7 +98,7 @@
                             </div>
 
                             @php
-                                $paymentStatus = $enrollment->payment?->status ?? 'pendente';
+                                $paymentStatus = $enrollment->payment?->status ?? 'naoPago';
                             @endphp
 
                             <div class="table-responsive">
@@ -139,7 +139,7 @@
                                         <tr>
                                             <th scope="row">Pagamento</th>
                                             <td>
-                                                {{ $paymentStatus === 'pago' ? 'Pago' : 'Pendente' }}
+                                                {{ $paymentStatus === 'pago' ? 'Pago' : 'Não pago' }}
                                             </td>
                                         </tr>
                                     </tbody>

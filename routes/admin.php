@@ -40,7 +40,10 @@ Route::resource('enrollments', EnrollmentController::class);
 // Pagamentos
 Route::get('/payments', [PaymentController::class, 'index'])->name('payments.index');
 Route::get('/payments/{enrollment}', [PaymentController::class, 'show'])->name('payments.show');
-Route::patch('/payments/{enrollment}/pay', [PaymentController::class, 'pay'])->name('payments.pay');
+Route::patch(
+    '/payments/{enrollment}/confirm',
+    [PaymentController::class, 'confirmPayment']
+)->name('payments.confirm');
 
 // Aceitar candidatura
 Route::post(

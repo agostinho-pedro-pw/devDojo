@@ -222,7 +222,7 @@
                                         <select id="statusFilter" name="status" class="form-select"
                                             aria-label="Filtrar por pagamento" onchange="this.form.submit()">
                                             <option value="" @selected($status === '')>Todos</option>
-                                            <option value="nao_pago" @selected($status === 'nao_pago')>Não pagos</option>
+                                            <option value="naoPago" @selected($status === 'naoPago')>Não pagos</option>
                                             <option value="pago" @selected($status === 'pago')>Pagos</option>
                                         </select>
                                     </form>
@@ -312,12 +312,11 @@
                                                                     aria-hidden="true"></i>
                                                             </button>
                                                             <ul class="dropdown-menu dropdown-menu-end">
-                                                                @if (in_array($enrollment->payment?->status, ['nao_pago', 'pendente'], true))
+                                                                @if ($enrollment->payment?->status !== 'pago')
                                                                     <li>
                                                                         <form
-                                                                            action="{{ route('payments.pay', $enrollment) }}"
-                                                                            method="POST"
-                                                                            onsubmit="return confirm('Confirma o pagamento?');">
+                                                                            action="{{ route('payments.confirm', $enrollment) }}"
+                                                                            method="POST">
                                                                             @csrf
                                                                             @method('PATCH')
                                                                             <button type="submit"

@@ -12,7 +12,7 @@ return new class extends Migration
         Schema::create('payments', function (Blueprint $table) {
             $table->id();
             $table->foreignId('enrollment_id')->unique()->constrained()->cascadeOnDelete();
-            $table->string('status')->default('pendente');
+            $table->string('status')->default('naoPago');
             $table->timestamp('paidAt')->nullable();
             $table->timestamps();
         });

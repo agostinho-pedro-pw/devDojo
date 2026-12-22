@@ -19,7 +19,7 @@ class EnrollmentController extends Controller
         $statusOptions = Enrollment::STATUS_OPTIONS;
 
         $status = strtolower(request('status', ''));
-        $paymentStatus = strtolower(request('payment_status', ''));
+        $paymentStatus = request('paymentStatus', '');
         $courseId = request('course_id');
 
         $enrollments = Enrollment::with([
@@ -120,7 +120,7 @@ class EnrollmentController extends Controller
             'email' => $enrollment->email,
             'phone' => $enrollment->phone,
             'status' => $enrollment->status,
-            'payment_status' => $enrollment->payment?->status ?? 'pendente',
+            'paymentStatus' => $enrollment->payment?->status ?? 'naoPago',
             'enrollment_date' => $enrollment->created_at->format('d/m/Y H:i'),
             'enrollment_code' => $enrollment->enrollmentCode,
             'courses' => [],

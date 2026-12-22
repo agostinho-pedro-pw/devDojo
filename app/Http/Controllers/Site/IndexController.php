@@ -108,7 +108,7 @@ class IndexController extends Controller
             'email' => $enrollment->email,
             'phone' => $enrollment->phone,
             'status' => $enrollment->status,
-            'payment_status' => $enrollment->payment?->status ?? 'pendente',
+            'paymentStatus' => $enrollment->payment?->status ?? 'naoPago',
             'enrollment_date' => $enrollment->created_at->format('d/m/Y H:i'),
             'enrollment_code' => $enrollment->enrollmentCode,
             'courses' => [],

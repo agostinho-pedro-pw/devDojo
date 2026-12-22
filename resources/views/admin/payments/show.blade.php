@@ -47,12 +47,11 @@
                 </div>
                 <div class="d-flex gap-2">
                     <a href="{{ route('payments.index') }}" class="btn btn-outline-secondary">Voltar</a>
-                    @if ($enrollment->payment->status === 'pendente')
-                    <form action="{{ route('payments.pay', $enrollment) }}" method="POST"
-                        onsubmit="return confirm('Confirma a aceitação deste pagamento?');">
+                    @if ($enrollment->payment?->status !== 'pago')
+                    <form action="{{ route('payments.confirm', $enrollment) }}" method="POST">
                         @csrf
                         @method('PATCH')
-                        <button type="submit" class="btn btn-success">Aceitar pagamento</button>
+                        <button type="submit" class="btn btn-success">Confirmar pagamento</button>
                     </form>
                     @endif
                 </div>
@@ -68,7 +67,7 @@
                         <div class="col-md-6 col-xl-4">
                             <span class="small text-muted d-block">Estado do pagamento</span>
                             <span class="fw-semibold">
-                                {{ $enrollment->payment->status === 'pago' ? 'Pago' : 'Pendente' }}
+                                {{ $enrollment->payment?->status === 'pago' ? 'Pago' : 'Não pago' }}
                             </span>
                         </div>
                         <div class="col-md-6 col-xl-4">

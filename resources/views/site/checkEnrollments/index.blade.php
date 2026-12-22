@@ -159,7 +159,7 @@
                         <div class="modal-body">
                             @php
                                 $status = strtolower($enrollment->status);
-                                $paymentStatus = strtolower($enrollment->payment?->status ?? 'pendente');
+                                $paymentStatus = $enrollment->payment?->status ?? 'naoPago';
                                 $isPendingStatus = in_array($status, \App\Models\Enrollment::PENDING_STATUSES, true);
                             @endphp
 
@@ -191,7 +191,7 @@
                                         </tr>
                                         <tr>
                                             <th scope="row">Pagamento</th>
-                                            <td>{{ $paymentStatus === 'pago' ? 'Pago' : 'Pendente' }}</td>
+                                            <td>{{ $paymentStatus === 'pago' ? 'Pago' : 'Não pago' }}</td>
                                         </tr>
                                     </tbody>
                                 </table>

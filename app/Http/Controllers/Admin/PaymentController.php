@@ -15,7 +15,7 @@ class PaymentController extends Controller
     public function index(Request $request): View
     {
         $validated = $request->validate([
-            'status' => ['nullable', Rule::in(['nao_pago', 'pago'])],
+            'status' => ['nullable', Rule::in(['naoPago', 'pago'])],
         ]);
         $status = $validated['status'] ?? '';
 
@@ -41,19 +41,19 @@ class PaymentController extends Controller
     }
 
     // Regista a confirmação do pagamento.
-    public function pay(Enrollment $enrollment): RedirectResponse
+    public function confirmPayment(Enrollment $enrollment): RedirectResponse
     {
         $updated = $enrollment->payment()
-            ->where('status', 'nao_pago')
+            ->where('status', '!=', 'pago')
             ->update([
                 'status' => 'pago',
                 'paidAt' => now(),
             ]);
 
         if ($updated !== 1) {
-            return back()->with('error', 'Este pagamento já foi pago ou não está marcado como não pago.');
+            return back()->with('error', 'Este pagamento já está pago ou não foi encontrado.');
         }
 
-        return back()->with('success', 'Pagamento confirmado com sucesso.');
+        return back()->with('success', 'Pagamento aceite com sucesso.');
     }
 }

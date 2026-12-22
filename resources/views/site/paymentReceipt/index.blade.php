@@ -140,7 +140,7 @@
             </tr>
             <tr>
                 <th>Pagamento</th>
-                <td>{{ ucfirst($paymentData['payment_status']) }}</td>
+                <td>{{ $paymentData['paymentStatus'] === 'pago' ? 'Pago' : 'Não pago' }}</td>
             </tr>
             <tr>
                 <th>Data da inscrição</th>

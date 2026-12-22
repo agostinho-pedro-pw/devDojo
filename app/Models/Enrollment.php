@@ -51,7 +51,7 @@ class Enrollment extends Model
     {
         static::created(function (Enrollment $enrollment): void {
             $enrollment->payment()->create([
-                'status' => 'pendente',
+                'status' => 'naoPago',
             ]);
         });
     }

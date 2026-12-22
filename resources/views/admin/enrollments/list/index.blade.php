@@ -341,7 +341,7 @@
                                             Pagamento
                                         </label>
 
-                                        <select id="paymentFilter" name="payment_status" class="form-select"
+                                        <select id="paymentFilter" name="paymentStatus" class="form-select"
                                             aria-label="Filtrar por pagamento" onchange="this.form.submit()">
 
                                             <option value="" @selected($paymentStatus === '')>
@@ -352,7 +352,7 @@
                                                 Pago
                                             </option>
 
-                                            <option value="nao_pago" @selected(in_array($paymentStatus, ['nao_pago', 'pendente'], true))>
+                                            <option value="naoPago" @selected($paymentStatus === 'naoPago')>
                                                 Não pago
                                             </option>
 
@@ -553,7 +553,7 @@
 
                                                         @php
                                                             $paymentStatus =
-                                                                $enrollment->payment?->status ?? 'nao_pago';
+                                                                $enrollment->payment?->status ?? 'naoPago';
                                                         @endphp
 
                                                         <span
