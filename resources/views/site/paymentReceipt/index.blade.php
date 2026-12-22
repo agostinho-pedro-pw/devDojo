@@ -124,16 +124,12 @@
                 <th>Telefone</th>
                 <td>{{ $paymentData['phone'] }}</td>
             </tr>
-            <tr>
-                <th>Curso(s) pretendido(s)</th>
-                <td>
-                    @foreach ($paymentData['courses'] as $course)
-                        {{ $course['name'] }}@if (!$loop->last)
-                            ,
-                        @endif
-                    @endforeach
-                </td>
-            </tr>
+            @foreach ($paymentData['courses'] as $course)
+                <tr>
+                    <th>{{ $loop->iteration }}ª opção</th>
+                    <td>{{ $course['name'] }}</td>
+                </tr>
+            @endforeach
             <tr>
                 <th>Estado da inscrição</th>
                 <td>{{ ucfirst($paymentData['status']) }}</td>

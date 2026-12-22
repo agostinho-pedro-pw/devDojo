@@ -133,7 +133,7 @@
                                         <div class="col-md-6">
                                             <label for="academic_year_id" class="form-label">Ano lectivo</label>
                                             <select id="academic_year_id" name="academic_year_id" class="form-select"
-                                                required>
+                                                required disabled>
                                                 <option value="">Selecione o ano lectivo</option>
                                                 @foreach ($academicYears as $academicYear)
                                                     <option value="{{ $academicYear->id }}" @selected(old('academic_year_id', $activeAcademicYearId) == $academicYear->id)>

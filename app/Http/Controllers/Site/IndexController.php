@@ -66,10 +66,6 @@ class IndexController extends Controller
     // Regista uma nova inscrição
     public function storeEnrollment(Request $request): RedirectResponse
     {
-        $request->validate([
-            'academic_year_id' => 'required|exists:academic_years,id',
-        ]);
-
         $data = $request->only([
             'fullName',
             'dateOfBirth',
@@ -82,7 +78,8 @@ class IndexController extends Controller
             'courseId3',
         ]);
 
-        $data['academic_year_id'] = $request->academic_year_id;
+        // Campo desativado no formulário: usa o ano lectivo mais recente
+        $data['academic_year_id'] = AcademicYear::orderBy('id')->get()->last()?->id;
         $data['courseId2'] = $request->courseId2 ?: null;
         $data['courseId3'] = $request->courseId3 ?: null;
 
@@ -107,7 +104,7 @@ class IndexController extends Controller
             'id_card' => $enrollment->idCard,
             'email' => $enrollment->email,
             'phone' => $enrollment->phone,
-            'status' => $enrollment->status,
+            'status' => $enrollment->status ?? 'pendente',
             'paymentStatus' => $enrollment->payment?->status ?? 'naoPago',
             'enrollment_date' => $enrollment->created_at->format('d/m/Y H:i'),
             'enrollment_code' => $enrollment->enrollmentCode,
