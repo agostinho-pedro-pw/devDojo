@@ -10,9 +10,9 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
-/*usado para definir os atributos que podem ser preenchidos em massa e os atributos que devem ser ocultos ao serializar o modelo.*/
+/* usado para definir os atributos que podem ser preenchidos em massa e os atributos que devem ser ocultos ao serializar o modelo. */
 
-#[Fillable(['username', 'password'])]
+#[Fillable(['username', 'email_verified_at', 'password', 'remember_token'])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable
 {
