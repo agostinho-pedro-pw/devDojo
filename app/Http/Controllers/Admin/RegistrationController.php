@@ -117,7 +117,8 @@ class RegistrationController extends Controller
                     ->where('course_id', $request->courseId),
             ],
             'observation' => ['nullable', 'string'],
-            'photo' => ['nullable', 'image', 'mimes:jpg,jpeg,png', 'max:2048'],
+            // Aceita imagens sem restringir a extensão do ficheiro.
+            'photo' => 'nullable|image|max:2048',
             'fatherName' => ['nullable', 'string', 'max:255'],
             'motherName' => ['nullable', 'string', 'max:255'],
             'guardianPhone' => ['nullable', 'string', 'max:30'],
@@ -196,7 +197,8 @@ class RegistrationController extends Controller
             'gender' => ['required', Rule::in(array_keys(Registration::GENDERS))],
             'period' => ['required', Rule::in(array_keys(Registration::SHIFTS))],
             'observation' => ['nullable', 'string'],
-            'photo' => ['nullable', 'image', 'mimes:jpg,jpeg,png', 'max:2048'],
+            // Aceita imagens sem restringir a extensão do ficheiro.
+            'photo' => 'nullable|image|max:2048',
             'fatherName' => ['nullable', 'string', 'max:255'],
             'motherName' => ['nullable', 'string', 'max:255'],
             'guardianPhone' => ['nullable', 'string', 'max:30'],

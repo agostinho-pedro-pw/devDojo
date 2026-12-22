@@ -256,7 +256,7 @@
                                         <label for="photo" class="form-label">Foto tipo passe</label>
                                         <input type="file" id="photo" name="photo"
                                             class="form-control @error('photo') is-invalid @enderror"
-                                            accept=".jpg,.jpeg,.png,image/jpeg,image/png">
+                                            accept="image/*">
 
                                         @error('photo')
                                         <div class="invalid-feedback">{{ $message }}</div>
