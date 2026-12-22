@@ -13,6 +13,12 @@
             background-color: #e8eef7 !important;
         }
 
+        /* Aproxima o formulário do título e acrescenta espaço antes do rodapé. */
+        main.main .contact.section {
+            padding-top: 1.5rem;
+            padding-bottom: 5rem;
+        }
+
         /* Contentor branco da pesquisa: mesma borda e sombra da inscrição online */
         .check-enrollment .form-wrapper {
             background-color: #fff;
@@ -138,8 +144,8 @@
         @include('layouts._site.footer')
 
         @if ($enrollment)
-            <div class="modal fade enrollment-result-modal" id="enrollmentResultModal" tabindex="-1" aria-labelledby="enrollmentResultModalLabel"
-                aria-hidden="true">
+            <div class="modal fade enrollment-result-modal" id="enrollmentResultModal" tabindex="-1"
+                aria-labelledby="enrollmentResultModalLabel" aria-hidden="true">
                 <div class="modal-dialog modal-dialog-centered modal-lg">
                     <div class="modal-content bg-white">
                         <div class="modal-header">
@@ -154,11 +160,7 @@
                             @php
                                 $status = strtolower($enrollment->status);
                                 $paymentStatus = strtolower($enrollment->payment?->status ?? 'pendente');
-                                $isPendingStatus = in_array(
-                                    $status,
-                                    \App\Models\Enrollment::PENDING_STATUSES,
-                                    true,
-                                );
+                                $isPendingStatus = in_array($status, \App\Models\Enrollment::PENDING_STATUSES, true);
                             @endphp
 
                             <div class="enrollment-code text-center p-3 p-sm-4 mb-4">

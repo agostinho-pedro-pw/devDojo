@@ -82,19 +82,7 @@
 
     <body class="contact-page">
         @include('layouts._site.navBar')
-
         <main class="main">
-            {{-- <div class="page-title">
-                <div class="heading">
-                    <div class="container">
-                        <div class="row justify-content-center text-center">
-                            <div class="col-lg-8">
-                                <h1 class="heading-title">Inscrição Recebida com Sucesso</h1>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div> --}}
             <section class="contact section enrollment-success">
                 <div class="container py-4">
                     <div class="card success-card">

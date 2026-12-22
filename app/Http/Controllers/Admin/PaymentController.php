@@ -15,7 +15,7 @@ class PaymentController extends Controller
     public function index(Request $request): View
     {
         $validated = $request->validate([
-            'status' => ['nullable', Rule::in(['pendente', 'pago'])],
+            'status' => ['nullable', Rule::in(['nao_pago', 'pago'])],
         ]);
         $status = $validated['status'] ?? '';
 
@@ -44,16 +44,16 @@ class PaymentController extends Controller
     public function pay(Enrollment $enrollment): RedirectResponse
     {
         $updated = $enrollment->payment()
-            ->where('status', 'pendente')
+            ->where('status', 'nao_pago')
             ->update([
                 'status' => 'pago',
                 'paidAt' => now(),
             ]);
 
         if ($updated !== 1) {
-            return back()->with('error', 'Este pagamento já foi aceite ou não está pendente.');
+            return back()->with('error', 'Este pagamento já foi pago ou não está marcado como não pago.');
         }
 
-        return back()->with('success', 'Pagamento aceite com sucesso.');
+        return back()->with('success', 'Pagamento confirmado com sucesso.');
     }
 }

@@ -53,8 +53,8 @@
             font-weight: 600;
         }
 
-        .enrollment-page .status-badge.pendente {
-            background: #f5a623;
+        .enrollment-page .status-badge.nao-pago {
+            background: #dc3545;
             color: #fff;
         }
 
@@ -222,7 +222,7 @@
                                         <select id="statusFilter" name="status" class="form-select"
                                             aria-label="Filtrar por pagamento" onchange="this.form.submit()">
                                             <option value="" @selected($status === '')>Todos</option>
-                                            <option value="pendente" @selected($status === 'pendente')>Pendentes</option>
+                                            <option value="nao_pago" @selected($status === 'nao_pago')>Não pagos</option>
                                             <option value="pago" @selected($status === 'pago')>Pagos</option>
                                         </select>
                                     </form>
@@ -297,8 +297,8 @@
                                                     </td>
                                                     <td class="text-nowrap py-2">
                                                         <span
-                                                            class="status-badge {{ $enrollment->payment->status === 'pago' ? 'pago' : 'pendente' }}">
-                                                            {{ $enrollment->payment->status === 'pago' ? 'Pago' : 'Pendente' }}
+                                                            class="status-badge {{ $enrollment->payment->status === 'pago' ? 'pago' : 'nao-pago' }}">
+                                                            {{ $enrollment->payment->status === 'pago' ? 'Pago' : 'Não pago' }}
                                                         </span>
                                                     </td>
                                                     <td>{{ $enrollment->course->courseName ?? '' }}</td>
@@ -312,19 +312,19 @@
                                                                     aria-hidden="true"></i>
                                                             </button>
                                                             <ul class="dropdown-menu dropdown-menu-end">
-                                                                @if ($enrollment->payment->status === 'pendente')
+                                                                @if (in_array($enrollment->payment?->status, ['nao_pago', 'pendente'], true))
                                                                     <li>
                                                                         <form
                                                                             action="{{ route('payments.pay', $enrollment) }}"
                                                                             method="POST"
-                                                                            onsubmit="return confirm('Confirma a aceitação deste pagamento?');">
+                                                                            onsubmit="return confirm('Confirma o pagamento?');">
                                                                             @csrf
                                                                             @method('PATCH')
                                                                             <button type="submit"
                                                                                 class="dropdown-item item-accept text-success">
                                                                                 <i class="bi bi-check-circle me-2"
                                                                                     aria-hidden="true"></i>
-                                                                                Aceitar pagamento
+                                                                                Confirmar pagamento
                                                                             </button>
                                                                         </form>
                                                                     </li>

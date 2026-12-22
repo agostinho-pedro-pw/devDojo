@@ -69,6 +69,11 @@
             color: #fff;
         }
 
+        .enrollment-page .status-badge.nao-pago {
+            background: #dc3545;
+            color: #fff;
+        }
+
         .enrollment-page .status-badge.aceite {
             background: #28b779;
             color: #fff;
@@ -347,8 +352,8 @@
                                                 Pago
                                             </option>
 
-                                            <option value="pendente" @selected($paymentStatus === 'pendente')>
-                                                Pendente
+                                            <option value="nao_pago" @selected(in_array($paymentStatus, ['nao_pago', 'pendente'], true))>
+                                                Não pago
                                             </option>
 
                                         </select>
@@ -548,12 +553,12 @@
 
                                                         @php
                                                             $paymentStatus =
-                                                                $enrollment->payment?->status ?? 'pendente';
+                                                                $enrollment->payment?->status ?? 'nao_pago';
                                                         @endphp
 
                                                         <span
-                                                            class="status-badge {{ $paymentStatus === 'pago' ? 'pago' : 'pendente' }}">
-                                                            {{ $paymentStatus === 'pago' ? 'Pago' : 'Pendente' }}
+                                                            class="status-badge {{ $paymentStatus === 'pago' ? 'pago' : 'nao-pago' }}">
+                                                            {{ $paymentStatus === 'pago' ? 'Pago' : 'Não pago' }}
                                                         </span>
 
                                                     </td>
