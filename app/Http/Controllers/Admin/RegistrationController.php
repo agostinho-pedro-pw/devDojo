@@ -16,6 +16,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
+use RuntimeException;
 
 class RegistrationController extends Controller
 {
@@ -100,6 +101,11 @@ class RegistrationController extends Controller
                 Rule::exists('school_classes', 'id')
                     ->where('course_id', $request->courseId),
             ],
+            'observation' => ['nullable', 'string'],
+            'photo' => ['nullable', 'image', 'mimes:jpg,jpeg,png', 'max:2048'],
+            'fatherName' => ['nullable', 'string', 'max:255'],
+            'motherName' => ['nullable', 'string', 'max:255'],
+            'guardianPhone' => ['nullable', 'string', 'max:30'],
         ], [
             'schoolClassId.exists' => 'A turma selecionada não pertence ao curso escolhido.',
         ]);
@@ -168,6 +174,11 @@ class RegistrationController extends Controller
         $request->validate([
             'gender' => ['required', Rule::in(array_keys(Registration::GENDERS))],
             'period' => ['required', Rule::in(array_keys(Registration::SHIFTS))],
+            'observation' => ['nullable', 'string'],
+            'photo' => ['nullable', 'image', 'mimes:jpg,jpeg,png', 'max:2048'],
+            'fatherName' => ['nullable', 'string', 'max:255'],
+            'motherName' => ['nullable', 'string', 'max:255'],
+            'guardianPhone' => ['nullable', 'string', 'max:30'],
         ]);
 
         $registration->update($request->only([
@@ -181,7 +192,7 @@ class RegistrationController extends Controller
             'schoolClassId',
             'roomId',
             'period',
-        ]));
+        ]) + $this->registrationDetails($request));
 
         return redirect()
             ->route('registrations.index')
@@ -229,7 +240,7 @@ class RegistrationController extends Controller
                 'schoolClassId' => $request->schoolClassId,
                 'period' => $request->period,
                 'studentId' => $this->generateStudentId(),
-            ]
+            ] + $this->registrationDetails($request)
         );
 
         // Atualiza o estado da candidatura
@@ -265,7 +276,7 @@ class RegistrationController extends Controller
                 'courseId',
                 'schoolClassId',
                 'period',
-            ]) + ['studentId' => $studentId]
+            ]) + $this->registrationDetails($request) + ['studentId' => $studentId]
         );
 
         return redirect()
@@ -279,6 +290,29 @@ class RegistrationController extends Controller
         return SchoolClass::with(['course', 'room'])
             ->orderBy('className')
             ->get();
+    }
+
+    // Guarda os dados complementares e a fotografia, se tiver sido enviada.
+    private function registrationDetails(Request $request): array
+    {
+        $details = $request->only([
+            'observation',
+            'fatherName',
+            'motherName',
+            'guardianPhone',
+        ]);
+
+        if ($request->hasFile('photo')) {
+            $photoPath = $request->file('photo')->store('registrations/photos', 'public');
+
+            if ($photoPath === false) {
+                throw new RuntimeException('Não foi possível guardar a fotografia.');
+            }
+
+            $details['photoPath'] = $photoPath;
+        }
+
+        return $details;
     }
 
     // Gera o número de estudante

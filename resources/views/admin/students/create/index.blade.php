@@ -151,7 +151,8 @@
                             @endif
 
                             {{-- 2. FORMULÁRIO: grava a matrícula --}}
-                            <form action="{{ route('registrations.store') }}" method="POST">
+                            <form action="{{ route('registrations.store') }}" method="POST"
+                                enctype="multipart/form-data">
                                 @csrf
                                 <input type="hidden" name="studentIdToken" value="{{ $studentIdToken }}">
 
@@ -268,6 +269,58 @@
                                     </div>
                                 </div>
 
+                                <div class="row g-3 mt-2">
+                                    <div class="col-md-6">
+                                        <label for="observation" class="form-label">Observação</label>
+                                        <textarea id="observation" name="observation" class="form-control" rows="3">{{ old('observation') }}</textarea>
+                                    </div>
+
+                                    <div class="col-md-6">
+                                        <div class="row g-3">
+                                            <div class="col-sm-6">
+                                                <label for="photo" class="form-label">Foto tipo passe</label>
+                                                <input type="file" id="photo" name="photo" class="form-control"
+                                                    accept=".jpg,.jpeg,.png,image/jpeg,image/png">
+                                            </div>
+
+                                            <div class="col-sm-6">
+                                                <label class="form-label">Foto atual</label>
+                                                <div class="d-flex align-items-center">
+                                                    <img id="photoPreview"
+                                                        src="https://ui-avatars.com/api/?name=Aluno&background=0d6efd&color=fff"
+                                                        alt="Foto do candidato" class="rounded"
+                                                        style="width: 80px; height: 80px; object-fit: cover;">
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <h2 class="section-title mt-4">
+                                    <i class="bi bi-people" aria-hidden="true"></i>Encarregados
+                                </h2>
+
+                                <div class="row g-3">
+                                    <div class="col-md-6">
+                                        <label for="fatherName" class="form-label">Nome do pai</label>
+                                        <input type="text" id="fatherName" name="fatherName" class="form-control"
+                                            value="{{ old('fatherName') }}">
+                                    </div>
+
+                                    <div class="col-md-6">
+                                        <label for="motherName" class="form-label">Nome da mãe</label>
+                                        <input type="text" id="motherName" name="motherName" class="form-control"
+                                            value="{{ old('motherName') }}">
+                                    </div>
+
+                                    <div class="col-md-6">
+                                        <label for="guardianPhone" class="form-label">Número de telefone</label>
+                                        <input type="tel" id="guardianPhone" name="guardianPhone"
+                                            class="form-control" value="{{ old('guardianPhone') }}"
+                                            placeholder="ex: xxxxxxxxx/xxxxxxxxx">
+                                    </div>
+                                </div>
+
                                 {{-- Botão bloqueado sem candidatura ou sem curso --}}
                                 <div class="d-flex justify-content-end mt-4">
                                     <button type="submit" class="btn btn-primary px-4" @disabled(!$enrollment || $enrollmentCourses->isEmpty())>
@@ -319,5 +372,19 @@
 
         // Aplica o filtro ao carregar, incluindo curso único ou valores antigos.
         updateSchoolClasses();
+
+        // Atualiza a pré-visualização assim que a fotografia é escolhida.
+        const photoInput = document.getElementById('photo');
+        const photoPreview = document.getElementById('photoPreview');
+
+        if (photoInput instanceof HTMLInputElement && photoPreview instanceof HTMLImageElement) {
+            photoInput.addEventListener('change', () => {
+                const photo = photoInput.files?.[0];
+
+                if (photo) {
+                    photoPreview.src = URL.createObjectURL(photo);
+                }
+            });
+        }
     </script>
 @endsection

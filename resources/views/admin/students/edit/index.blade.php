@@ -65,7 +65,8 @@
             <div class="dashboard-card">
                 <div class="dashboard-card-body p-4">
 
-                    <form action="{{ route('registrations.update', $enrollment) }}" method="POST">
+                    <form action="{{ route('registrations.update', $enrollment) }}" method="POST"
+                        enctype="multipart/form-data">
 
                         @csrf
                         @method('PUT')
@@ -231,6 +232,93 @@
 
                         </div>
 
+                        <hr class="my-4">
+
+                        <h2 class="h5 mb-3">
+                            <i class="bi bi-card-text me-2" aria-hidden="true"></i>
+                            Dados complementares
+                        </h2>
+
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label for="observation" class="form-label">Observação</label>
+                                <textarea id="observation" name="observation" rows="3"
+                                    class="form-control @error('observation') is-invalid @enderror">{{ old('observation', $enrollment->observation) }}</textarea>
+
+                                @error('observation')
+                                <div class="invalid-feedback">{{ $message }}</div>
+                                @enderror
+                            </div>
+
+                            <div class="col-md-6">
+                                <div class="row g-3">
+                                    <div class="col-sm-6">
+                                        <label for="photo" class="form-label">Foto tipo passe</label>
+                                        <input type="file" id="photo" name="photo"
+                                            class="form-control @error('photo') is-invalid @enderror"
+                                            accept=".jpg,.jpeg,.png,image/jpeg,image/png">
+
+                                        @error('photo')
+                                        <div class="invalid-feedback">{{ $message }}</div>
+                                        @enderror
+                                    </div>
+
+                                    <div class="col-sm-6">
+                                        <label class="form-label">Foto atual</label>
+                                        <div class="d-flex align-items-center">
+                                            <img id="photoPreview"
+                                                src="{{ $enrollment->photoPath ? \Illuminate\Support\Facades\Storage::disk('public')->url($enrollment->photoPath) : 'https://ui-avatars.com/api/?name=' . urlencode($enrollment->fullName ?? 'Aluno') . '&background=0d6efd&color=fff' }}"
+                                                alt="Foto do candidato" class="rounded"
+                                                style="width: 80px; height: 80px; object-fit: cover;">
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <hr class="my-4">
+
+                        <h2 class="h5 mb-3">
+                            <i class="bi bi-people me-2" aria-hidden="true"></i>
+                            Encarregados
+                        </h2>
+
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label for="fatherName" class="form-label">Nome do pai</label>
+                                <input type="text" id="fatherName" name="fatherName"
+                                    class="form-control @error('fatherName') is-invalid @enderror"
+                                    value="{{ old('fatherName', $enrollment->fatherName) }}">
+
+                                @error('fatherName')
+                                <div class="invalid-feedback">{{ $message }}</div>
+                                @enderror
+                            </div>
+
+                            <div class="col-md-6">
+                                <label for="motherName" class="form-label">Nome da mãe</label>
+                                <input type="text" id="motherName" name="motherName"
+                                    class="form-control @error('motherName') is-invalid @enderror"
+                                    value="{{ old('motherName', $enrollment->motherName) }}">
+
+                                @error('motherName')
+                                <div class="invalid-feedback">{{ $message }}</div>
+                                @enderror
+                            </div>
+
+                            <div class="col-md-6">
+                                <label for="guardianPhone" class="form-label">Número de telefone</label>
+                                <input type="tel" id="guardianPhone" name="guardianPhone"
+                                    class="form-control @error('guardianPhone') is-invalid @enderror"
+                                    value="{{ old('guardianPhone', $enrollment->guardianPhone) }}"
+                                    placeholder="ex: xxxxxxxxx/xxxxxxxxx">
+
+                                @error('guardianPhone')
+                                <div class="invalid-feedback">{{ $message }}</div>
+                                @enderror
+                            </div>
+                        </div>
+
                         <div class="d-flex flex-wrap gap-2 mt-4">
 
                             <button type="submit" class="btn btn-primary">
@@ -257,5 +345,21 @@
     @include('layouts._admin.footer')
 
 </div>
+
+<script>
+    // Atualiza a pré-visualização assim que a fotografia é escolhida.
+    const photoInput = document.getElementById('photo');
+    const photoPreview = document.getElementById('photoPreview');
+
+    if (photoInput instanceof HTMLInputElement && photoPreview instanceof HTMLImageElement) {
+        photoInput.addEventListener('change', () => {
+            const photo = photoInput.files?.[0];
+
+            if (photo) {
+                photoPreview.src = URL.createObjectURL(photo);
+            }
+        });
+    }
+</script>
 
 @endsection

@@ -86,7 +86,7 @@
                         <div class="dashboard-card-body">
                             <div class="row align-items-center">
                                 <div class="col-md-auto text-center text-md-start mb-3 mb-md-0 pe-md-3">
-                                    <img src="https://ui-avatars.com/api/?name={{ urlencode($registration->fullName) }}&background=6366f1&color=fff&size=120"
+                                    <img src="{{ $registration->photoPath ? \Illuminate\Support\Facades\Storage::disk('public')->url($registration->photoPath) : 'https://ui-avatars.com/api/?name=' . urlencode($registration->fullName ?? 'Aluno') . '&background=0d6efd&color=fff&size=120' }}"
                                         alt="{{ $registration->fullName }}" class="rounded-circle" width="120"
                                         height="120" loading="lazy">
                                 </div>
@@ -167,6 +167,29 @@
                                                     <tr>
                                                         <td class="text-muted">Telefone:</td>
                                                         <td>{{ $registration->phone }}</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td class="text-muted">Observação:</td>
+                                                        <td>{{ $registration->observation }}</td>
+                                                    </tr>
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                        <div class="col-lg-6">
+                                            <h5 class="mb-3">Encarregados</h5>
+                                            <table class="table table-borderless">
+                                                <tbody>
+                                                    <tr>
+                                                        <td class="text-muted">Nome do pai:</td>
+                                                        <td>{{ $registration->fatherName }}</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td class="text-muted">Nome da mãe:</td>
+                                                        <td>{{ $registration->motherName }}</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td class="text-muted">Número de telefone:</td>
+                                                        <td>{{ $registration->guardianPhone }}</td>
                                                     </tr>
                                                 </tbody>
                                             </table>

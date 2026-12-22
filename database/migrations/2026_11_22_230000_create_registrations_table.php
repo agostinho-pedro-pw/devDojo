@@ -22,6 +22,11 @@ return new class extends Migration
             $table->string('gender', 20)->nullable();
             $table->string('phone', 30)->nullable();
             $table->string('email')->nullable();
+            $table->text('observation')->nullable();
+            $table->string('photoPath')->nullable();
+            $table->string('fatherName')->nullable();
+            $table->string('motherName')->nullable();
+            $table->string('guardianPhone')->nullable();
             $table->foreignId('schoolClassId')
                 ->nullable()
                 ->constrained('school_classes')

@@ -36,6 +36,11 @@ class Registration extends Model
         'courseId',
         'schoolClassId',
         'period',
+        'observation',
+        'photoPath',
+        'fatherName',
+        'motherName',
+        'guardianPhone',
     ];
 
     public function course(): BelongsTo
