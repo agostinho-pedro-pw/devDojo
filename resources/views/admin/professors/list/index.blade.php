@@ -8,10 +8,17 @@
     <script type="module" crossorigin src="{{ asset('dashboard/assets/dist/assets/main-ZZRh_wak.js') }}"></script>
     <link rel="stylesheet" crossorigin href="{{ asset('dashboard/assets/dist/assets/main-BV-wpnXD.css') }}">
     <link rel="stylesheet" crossorigin href="{{ asset('dashboard/assets/dist/assets/main-DVYj-QCH.css') }}">
+
+    <style>
+        .professor-card[hidden] {
+            display: none !important;
+        }
+    </style>
 @endsection
 
 @section('content')
     <a href="#main-content" class="visually-hidden-focusable">Saltar para o conteúdo principal</a>
+    <div class="search-backdrop" id="searchBackdrop"></div>
     <div class="sidebar-overlay" id="sidebarOverlay"></div>
     @include('layouts._admin.sidebar')
 
@@ -23,95 +30,110 @@
                     <div class="alert alert-success" role="status">{{ session('success') }}</div>
                 @endif
 
-                <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
-                    <div>
-                        <h1 class="h3 fw-bold mb-1">Professores</h1>
-                        <p class="text-muted mb-0">Gerir os professores da instituição.</p>
+                <div class="dashboard-row">
+                    <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+                        <div>
+                            <div class="d-flex align-items-center gap-2 mb-1">
+                                <h1 class="h3 fw-bold mb-0">Professores</h1>
+                                <span class="badge bg-primary-subtle text-primary">{{ $professors->count() }}</span>
+                            </div>
+                            <p class="text-muted mb-0">Gerir os professores da instituição.</p>
+                        </div>
+
+                        <a href="{{ route('professors.create') }}" class="btn btn-primary">
+                            <i class="bi bi-plus-circle me-2" aria-hidden="true"></i>
+                            Adicionar Professor
+                        </a>
                     </div>
-                    <a href="{{ route('professors.create') }}" class="btn btn-primary">
-                        <i class="bi bi-plus-circle me-2" aria-hidden="true"></i>Adicionar Professor
-                    </a>
                 </div>
 
                 <div class="dashboard-card mb-3">
-                    <div class="dashboard-card-body">
-                        <form action="{{ route('professors.index') }}" method="GET" class="row g-2">
-                            <div class="col-md-8">
-                                <label for="search" class="form-label">Pesquisa</label>
-                                <input type="search" id="search" name="search" class="form-control"
-                                    value="{{ $search }}" placeholder="Pesquisar por nome ou número">
+                    <div class="dashboard-grid grid-cols-4 mb-3">
+                        <div>
+                            <label for="professorSearch" class="form-label small">Pesquisa</label>
+                            <div class="input-group">
+                                <span class="input-group-text">
+                                    <i class="bi bi-search" aria-hidden="true"></i>
+                                </span>
+                                <input type="search" id="professorSearch" class="form-control"
+                                    placeholder="Pesquisar professores..." aria-label="Pesquisar professores"
+                                    @disabled($professors->isEmpty())>
                             </div>
-                            <div class="col-md-4 d-flex align-items-end gap-2">
-                                <button type="submit" class="btn btn-outline-primary">Pesquisar</button>
-                                @if ($search !== '')
-                                    <a href="{{ route('professors.index') }}" class="btn btn-light">Limpar</a>
-                                @endif
-                            </div>
-                        </form>
+                        </div>
                     </div>
                 </div>
 
-                <div class="dashboard-card">
-                    <div class="table-responsive">
-                        <table class="table table-hover align-middle mb-0">
-                            <thead>
-                                <tr>
-                                    <th scope="col">Foto</th>
-                                    <th scope="col">Nome</th>
-                                    <th scope="col">N.º Funcionário</th>
-                                    <th scope="col">Telefone</th>
-                                    <th scope="col">Estado</th>
-                                    <th scope="col" class="text-center">Ações</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                @forelse ($professors as $professor)
-                                    <tr>
-                                        <td>
-                                            @if ($professor->photoPath)
-                                                <img src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($professor->photoPath) }}"
-                                                    alt="Foto de {{ $professor->fullName }}"
-                                                    class="rounded" width="40" height="48" style="object-fit: cover;">
-                                            @else
-                                                —
-                                            @endif
-                                        </td>
-                                        <td>{{ $professor->fullName }}</td>
-                                        <td>{{ $professor->employeeNumber }}</td>
-                                        <td>{{ $professor->phone ?? '—' }}</td>
-                                        <td>
+                @if ($professors->isEmpty())
+                    <div class="dashboard-card text-center text-muted py-4">
+                        Nenhum professor registado
+                    </div>
+                @else
+                    <div class="dashboard-row">
+                        <div class="dashboard-grid grid-cols-4" id="professorGrid">
+                            @foreach ($professors as $professor)
+                                <div class="dashboard-card h-100 professor-card" data-professor-card
+                                    data-search="{{ $professor->fullName }} {{ $professor->employeeNumber }} {{ $professor->phone }}">
+                                    <div class="dashboard-card-body text-center">
+                                        <img src="{{ $professor->photoPath ? \Illuminate\Support\Facades\Storage::disk('public')->url($professor->photoPath) : 'https://ui-avatars.com/api/?name=' . urlencode($professor->fullName) . '&background=6366f1&color=fff&size=100' }}"
+                                            alt="{{ $professor->fullName }}" class="rounded-circle mb-3" width="100"
+                                            height="100" loading="lazy" style="object-fit: cover;">
+                                        <h5 class="mb-1">{{ $professor->fullName }}</h5>
+                                        <p class="text-muted mb-2">N.º {{ $professor->employeeNumber }}</p>
+                                        <p class="text-muted small mb-2">
+                                            <strong>Telefone:</strong> {{ $professor->phone ?: '—' }}
+                                        </p>
+                                        <p class="mb-3">
                                             <span class="badge {{ $professor->status === 'active' ? 'bg-success' : 'bg-secondary' }}">
                                                 {{ $professor->status === 'active' ? 'Ativo' : 'Inativo' }}
                                             </span>
-                                        </td>
-                                        <td class="text-center text-nowrap">
+                                        </p>
+                                        <div class="d-flex gap-2 justify-content-center">
                                             <a href="{{ route('professors.show', $professor) }}"
-                                                class="btn btn-sm btn-outline-primary" aria-label="Detalhes">Detalhes</a>
+                                                class="btn btn-sm btn-outline-primary">
+                                                <i class="bi bi-eye me-1" aria-hidden="true"></i>Ver
+                                            </a>
                                             <a href="{{ route('professors.edit', $professor) }}"
-                                                class="btn btn-sm btn-outline-warning" aria-label="Editar">Editar</a>
-                                            <form action="{{ route('professors.destroy', $professor) }}" method="POST"
-                                                class="d-inline" onsubmit="return confirm('Eliminar este professor?');">
-                                                @csrf
-                                                @method('DELETE')
-                                                <button type="submit" class="btn btn-sm btn-outline-danger"
-                                                    aria-label="Eliminar">Eliminar</button>
-                                            </form>
-                                        </td>
-                                    </tr>
-                                @empty
-                                    <tr>
-                                        <td colspan="6" class="text-center text-muted py-4">Nenhum professor encontrado.</td>
-                                    </tr>
-                                @endforelse
-                            </tbody>
-                        </table>
+                                                class="btn btn-sm btn-outline-secondary">
+                                                <i class="bi bi-pencil me-1" aria-hidden="true"></i>Editar
+                                            </a>
+                                        </div>
+                                    </div>
+                                </div>
+                            @endforeach
+                        </div>
                     </div>
-                    <div class="dashboard-card-body">
-                        {{ $professors->links('pagination::bootstrap-5') }}
+
+                    <div id="professorNoResults" class="dashboard-card text-center text-muted py-4" hidden>
+                        Nenhum professor encontrado.
                     </div>
-                </div>
+                @endif
             </div>
         </main>
         @include('layouts._admin.footer')
     </div>
+
+    <script>
+        const professorSearch = document.getElementById('professorSearch');
+        const professorCards = document.querySelectorAll('[data-professor-card]');
+        const professorNoResults = document.getElementById('professorNoResults');
+
+        if (professorSearch && professorNoResults) {
+            // Filtra cartões por nome, número de funcionário e telefone.
+            professorSearch.addEventListener('input', function () {
+                const searchText = this.value.trim().toLowerCase();
+                let visibleCards = 0;
+
+                professorCards.forEach(function (card) {
+                    const matches = card.dataset.search.toLowerCase().includes(searchText);
+                    card.hidden = !matches;
+
+                    if (matches) {
+                        visibleCards++;
+                    }
+                });
+
+                professorNoResults.hidden = visibleCards > 0;
+            });
+        }
+    </script>
 @endsection

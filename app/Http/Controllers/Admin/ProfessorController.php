@@ -5,7 +5,6 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Professor;
 use Illuminate\Contracts\View\View;
-use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -14,27 +13,14 @@ use RuntimeException;
 
 class ProfessorController extends Controller
 {
-    // Lista professores com pesquisa e paginação.
-    public function index(Request $request): View
+    // Disponibiliza todos os professores para a pesquisa local dos cartões.
+    public function index(): View
     {
-        $validated = $request->validate([
-            'search' => ['nullable', 'string', 'max:255'],
-        ]);
-        $search = trim($validated['search'] ?? '');
-
         $professors = Professor::query()
-            ->when($search !== '', function (Builder $query) use ($search): void {
-                $query->where(function (Builder $query) use ($search): void {
-                    $query->where('fullName', 'like', "%{$search}%")
-                        ->orWhere('employeeNumber', 'like', "%{$search}%")
-                        ->orWhere('idCard', 'like', "%{$search}%");
-                });
-            })
             ->orderBy('fullName')
-            ->paginate(10)
-            ->withQueryString();
+            ->get();
 
-        return view('admin.professors.list.index', compact('professors', 'search'));
+        return view('admin.professors.list.index', compact('professors'));
     }
 
     // Mostra o formulário de criação.
