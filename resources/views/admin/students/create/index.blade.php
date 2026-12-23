@@ -310,7 +310,7 @@
 
                                     {{-- Turno --}}
                                     <div class="col-md-6">
-                                        <label class="form-label d-block">Turno</label>
+                                        <label class="form-label d-block">Período</label>
                                         @foreach (\App\Models\Registration::SHIFTS as $value => $label)
                                             <div class="form-check form-check-inline mt-2">
                                                 <input class="form-check-input" type="radio"
