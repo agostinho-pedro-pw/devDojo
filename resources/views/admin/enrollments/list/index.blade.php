@@ -620,21 +620,6 @@
                                                                         </form>
 
                                                                     </li>
-                                                                @elseif ($enrollment->status === \App\Models\Enrollment::APPROVED_STATUS &&
-                                                                        $enrollment->payment?->status === 'pago')
-                                                                    <li>
-                                                                        <form
-                                                                            action="{{ route('enrollments.accept', $enrollment) }}"
-                                                                            method="POST">
-                                                                            @csrf
-                                                                            <button type="submit"
-                                                                                class="dropdown-item item-accept text-success">
-                                                                                <i class="bi bi-check-circle me-2"
-                                                                                    aria-hidden="true"></i>
-                                                                                Aceitar
-                                                                            </button>
-                                                                        </form>
-                                                                    </li>
                                                                 @endif
 
                                                                 <li>

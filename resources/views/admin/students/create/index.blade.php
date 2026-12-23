@@ -162,14 +162,14 @@
                     <div class="dashboard-card">
                         <div class="dashboard-card-body p-4">
 
-                            {{-- 1. PESQUISA: procura a candidatura pelo código (GET, só consulta) --}}
+                            {{-- 1. PESQUISA: procura a candidatura pelo código, nome ou BI --}}
                             <form action="{{ route('registrations.create') }}" method="GET" class="search-box mb-4">
-                                <label for="enrollmentSearchCode" class="form-label">Código da candidatura ou nº do
+                                <label for="enrollmentSearchCode" class="form-label">Código da candidatura, nome ou nº do
                                     bilhete</label>
                                 <div class="input-group">
                                     <input type="text" id="enrollmentSearchCode" name="enrollmentCode"
-                                        class="form-control" maxlength="20" value="{{ request('enrollmentCode') }}"
-                                        placeholder="Digite CAND- ou o nº do bilhete" required autocomplete="off">
+                                        class="form-control" maxlength="255" value="{{ request('enrollmentCode') }}"
+                                        placeholder="Digite CAND-, o nome ou o nº do bilhete" required autocomplete="off">
                                     <button type="submit" class="btn btn-primary px-4">
                                         <i class="bi bi-search me-1" aria-hidden="true"></i>Pesquisar
                                     </button>
@@ -393,7 +393,7 @@
         </div>
     </div>
     <script>
-        // Mostra e filtra candidaturas quando a pesquisa começa com CAND-.
+        // Filtra as candidaturas pelo código, nome, BI ou curso.
         const enrollmentSearch = document.getElementById('enrollmentSearchCode');
         const eligibleEnrollmentList = document.getElementById('eligibleEnrollments');
         const eligibleEnrollmentRows = Array.from(
@@ -403,7 +403,7 @@
 
         function filterEligibleEnrollments() {
             const search = enrollmentSearch.value.trim().toLocaleLowerCase();
-            const showList = search.startsWith('cand-');
+            const showList = search.length > 0;
             let visibleRows = 0;
 
             eligibleEnrollmentRows.forEach((row) => {
@@ -420,8 +420,6 @@
         }
 
         enrollmentSearch.addEventListener('input', () => {
-            // Converte para maiúsculas enquanto escreve e mantém a pesquisa atualizada.
-            enrollmentSearch.value = enrollmentSearch.value.toUpperCase();
             filterEligibleEnrollments();
         });
         filterEligibleEnrollments();
