@@ -6,9 +6,11 @@ use App\Http\Controllers\Admin\CourseController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\EnrollmentController;
 use App\Http\Controllers\Admin\PaymentController;
+use App\Http\Controllers\Admin\ProfessorController;
 use App\Http\Controllers\Admin\RegistrationController;
 use App\Http\Controllers\Admin\RoomController;
 use App\Http\Controllers\Admin\SchoolClassController;
+use App\Http\Controllers\Admin\SubjectController;
 use Illuminate\Support\Facades\Route;
 
 // Dashboard
@@ -80,3 +82,7 @@ Route::resource('rooms', RoomController::class);
 
 // Cursos
 Route::resource('courses', CourseController::class);
+
+// Disciplinas e professores
+Route::resource('subjects', SubjectController::class);
+Route::resource('professors', ProfessorController::class);
