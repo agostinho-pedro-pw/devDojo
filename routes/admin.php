@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Admin\AcademicYearController;
+use App\Http\Controllers\Admin\AttendanceController;
 use App\Http\Controllers\Admin\ClassLevelController;
 use App\Http\Controllers\Admin\CourseController;
 use App\Http\Controllers\Admin\CurriculumController;
@@ -9,12 +10,14 @@ use App\Http\Controllers\Admin\EnrollmentController;
 use App\Http\Controllers\Admin\PaymentController;
 use App\Http\Controllers\Admin\ProfessorController;
 use App\Http\Controllers\Admin\RegistrationController;
+use App\Http\Controllers\Admin\ReportCardController;
 use App\Http\Controllers\Admin\RoomController;
 use App\Http\Controllers\Admin\SchoolClassController;
 use App\Http\Controllers\Admin\ScoreController;
 use App\Http\Controllers\Admin\StudentsByClassController;
 use App\Http\Controllers\Admin\SubjectController;
 use App\Http\Controllers\Admin\TeachingAssignmentController;
+use App\Http\Controllers\Admin\YearResultController;
 use Illuminate\Support\Facades\Route;
 
 // Dashboard
@@ -69,6 +72,11 @@ Route::get(
     [RegistrationController::class, 'report']
 )->name('registrations.report');
 
+Route::get(
+    '/registrations/{registration}/report-card',
+    [ReportCardController::class, 'show']
+)->name('registrations.reportCard');
+
 Route::resource('registrations', RegistrationController::class);
 
 // Turmas
@@ -102,3 +110,16 @@ Route::get('/scores', [ScoreController::class, 'index'])->name('scores.index');
 Route::post('/scores', [ScoreController::class, 'store'])->name('scores.store');
 Route::patch('/scores/{score}', [ScoreController::class, 'update'])->name('scores.update');
 Route::delete('/scores/{score}', [ScoreController::class, 'destroy'])->name('scores.destroy');
+
+// Frequência dos alunos por atribuição e data.
+Route::get('/attendances', [AttendanceController::class, 'index'])->name('attendances.index');
+Route::post('/attendances', [AttendanceController::class, 'store'])->name('attendances.store');
+
+// Apuramento e confirmação de resultados anuais.
+Route::get('/year-results', [YearResultController::class, 'index'])->name('yearResults.index');
+Route::post('/year-results/calculate', [YearResultController::class, 'calculate'])
+    ->name('yearResults.calculate');
+Route::post(
+    '/year-results/{yearResult}/confirm-enrollment',
+    [YearResultController::class, 'confirmEnrollment']
+)->name('yearResults.confirmEnrollment');

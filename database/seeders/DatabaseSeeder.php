@@ -2,24 +2,32 @@
 
 namespace Database\Seeders;
 
-use App\Models\User;
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 
 class DatabaseSeeder extends Seeder
 {
-    use WithoutModelEvents;
-
     /**
-     * Seed the application's database.
+     * Executa os seeders na ordem definida para a escola.
      */
     public function run(): void
     {
-        // Cria o utilizador de teste para entrar no sistema.
-
-        User::factory()->create([
-            'username' => 'test@example.com',
-            'password' => 'password',
+        // Mantém a ordem necessária para respeitar as chaves estrangeiras.
+        $this->call([
+            AdminUserSeeder::class,
+            AcademicYearSeeder::class,
+            CourseSeeder::class,
+            ClassLevelSeeder::class,
+            RoomSeeder::class,
+            SchoolClassSeeder::class,
+            SubjectSeeder::class,
+            ProfessorSeeder::class,
+            CurriculumSeeder::class,
+            TeachingAssignmentSeeder::class,
+            EnrollmentSeeder::class,
+            PaymentSeeder::class,
+            RegistrationSeeder::class,
+            ScoreSeeder::class,
+            AttendanceSeeder::class,
         ]);
     }
 }

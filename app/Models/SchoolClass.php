@@ -43,4 +43,9 @@ class SchoolClass extends Model
     {
         return $this->hasMany(Registration::class, 'schoolClassId', 'id');
     }
+
+    public function yearResults(): HasMany
+    {
+        return $this->hasMany(YearResult::class, 'school_class_id');
+    }
 }

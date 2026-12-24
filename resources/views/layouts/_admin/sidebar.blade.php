@@ -268,6 +268,22 @@
                 </li>
 
                 <li class="nav-item">
+                    <a class="nav-link {{ request()->routeIs('attendances.*') ? 'active' : '' }}"
+                        href="{{ route('attendances.index') }}">
+                        <i class="bi bi-calendar2-check"></i>
+                        <span>Faltas</span>
+                    </a>
+                </li>
+
+                <li class="nav-item">
+                    <a class="nav-link {{ request()->routeIs('yearResults.*') ? 'active' : '' }}"
+                        href="{{ route('yearResults.index') }}">
+                        <i class="bi bi-award"></i>
+                        <span>Fim do ano lectivo</span>
+                    </a>
+                </li>
+
+                <li class="nav-item">
                     <a class="nav-link has-submenu {{ request()->routeIs('rooms.*') ? 'active' : '' }}"
                         href="javascript:void(0)" data-bs-toggle="collapse" data-bs-target="#roomsSubmenu"
                         aria-expanded="{{ request()->routeIs('rooms.*') ? 'true' : 'false' }}">

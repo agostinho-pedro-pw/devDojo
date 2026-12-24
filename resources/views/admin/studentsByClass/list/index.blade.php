@@ -148,6 +148,10 @@
                                         <td class="text-center no-print">
                                             <a href="{{ route('registrations.show', $registration) }}"
                                                 class="btn btn-sm btn-outline-primary">Ver aluno</a>
+                                            <a href="{{ route('registrations.reportCard', [
+                                                'registration' => $registration,
+                                                'academic_year_id' => $academicYearId,
+                                            ]) }}" class="btn btn-sm btn-outline-secondary">Boletim</a>
                                         </td>
                                     </tr>
                                 @empty
