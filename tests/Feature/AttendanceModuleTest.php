@@ -11,12 +11,19 @@ use App\Models\Registration;
 use App\Models\SchoolClass;
 use App\Models\Subject;
 use App\Models\TeachingAssignment;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
 class AttendanceModuleTest extends TestCase
 {
     use RefreshDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->actingAs(User::factory()->create());
+    }
 
     public function test_faltas_podem_ser_registadas_e_substituidas_para_a_data(): void
     {

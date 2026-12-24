@@ -13,6 +13,7 @@ use App\Models\SchoolClass;
 use App\Models\Score;
 use App\Models\Subject;
 use App\Models\TeachingAssignment;
+use App\Models\User;
 use App\Models\YearResult;
 use Database\Seeders\DatabaseSeeder;
 use Illuminate\Database\Eloquent\Builder;
@@ -22,6 +23,12 @@ use Tests\TestCase;
 class PautaControllerTest extends TestCase
 {
     use RefreshDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->actingAs(User::factory()->create());
+    }
 
     public function test_pauta_mostra_notas_criadas_pelos_seeders(): void
     {

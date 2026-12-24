@@ -6,12 +6,19 @@ use App\Models\ClassLevel;
 use App\Models\Course;
 use App\Models\Curriculum;
 use App\Models\Subject;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
 class CurriculumControllerTest extends TestCase
 {
     use RefreshDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->actingAs(User::factory()->create());
+    }
 
     public function test_multiple_disciplines_are_added_to_the_selected_course_and_class(): void
     {

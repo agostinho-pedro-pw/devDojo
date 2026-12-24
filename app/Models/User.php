@@ -12,7 +12,7 @@ use Illuminate\Notifications\Notifiable;
 
 /* usado para definir os atributos que podem ser preenchidos em massa e os atributos que devem ser ocultos ao serializar o modelo. */
 
-#[Fillable(['username', 'email_verified_at', 'password', 'remember_token'])]
+#[Fillable(['name', 'username', 'email_verified_at', 'password', 'remember_token'])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable
 {

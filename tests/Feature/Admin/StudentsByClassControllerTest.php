@@ -10,12 +10,19 @@ use App\Models\Registration;
 use App\Models\SchoolClass;
 use App\Models\Subject;
 use App\Models\TeachingAssignment;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
 class StudentsByClassControllerTest extends TestCase
 {
     use RefreshDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->actingAs(User::factory()->create());
+    }
 
     public function test_students_are_listed_alphabetically_for_the_selected_class_and_year(): void
     {

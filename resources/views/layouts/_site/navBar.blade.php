@@ -55,10 +55,10 @@
                 <li><a href="#">Dropdown 4</a></li>
             </ul>
         </li> --}}
-                {{-- Espaço invisível: mantém a altura do header --}}
-                <li class="invisible" aria-hidden="true">
-                    <a>
-                        <span class="btn-restrita"><i class="bi bi-lock"></i> Área restrita</span>
+                <li>
+                    <a class="btn-restrita" href="{{ route('login') }}">
+                        <i class="bi bi-lock-fill" aria-hidden="true"></i>
+                        Área restrita
                     </a>
                 </li>
             </ul>

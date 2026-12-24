@@ -11,12 +11,19 @@ use App\Models\SchoolClass;
 use App\Models\Score;
 use App\Models\Subject;
 use App\Models\TeachingAssignment;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
 class ScoreControllerTest extends TestCase
 {
     use RefreshDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->actingAs(User::factory()->create());
+    }
 
     public function test_score_can_be_created_updated_and_deleted(): void
     {

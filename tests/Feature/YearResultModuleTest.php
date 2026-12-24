@@ -12,6 +12,7 @@ use App\Models\SchoolClass;
 use App\Models\Score;
 use App\Models\Subject;
 use App\Models\TeachingAssignment;
+use App\Models\User;
 use App\Models\YearResult;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -19,6 +20,12 @@ use Tests\TestCase;
 class YearResultModuleTest extends TestCase
 {
     use RefreshDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->actingAs(User::factory()->create());
+    }
 
     public function test_resultado_incompleto_e_medias_sao_guardados(): void
     {
