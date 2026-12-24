@@ -7,6 +7,7 @@ use App\Http\Controllers\Admin\CourseController;
 use App\Http\Controllers\Admin\CurriculumController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\EnrollmentController;
+use App\Http\Controllers\Admin\PautaController;
 use App\Http\Controllers\Admin\PaymentController;
 use App\Http\Controllers\Admin\ProfessorController;
 use App\Http\Controllers\Admin\RegistrationController;
@@ -123,3 +124,7 @@ Route::post(
     '/year-results/{yearResult}/confirm-enrollment',
     [YearResultController::class, 'confirmEnrollment']
 )->name('yearResults.confirmEnrollment');
+
+// Pauta escolar, sem guardar dados duplicados.
+Route::get('/pauta', [PautaController::class, 'index'])->name('pauta.index');
+Route::get('/pauta/pdf', [PautaController::class, 'download'])->name('pauta.pdf');

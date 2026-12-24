@@ -284,6 +284,14 @@
                 </li>
 
                 <li class="nav-item">
+                    <a class="nav-link {{ request()->routeIs('pauta.*') ? 'active' : '' }}"
+                        href="{{ route('pauta.index') }}">
+                        <i class="bi bi-table"></i>
+                        <span>Pauta virtual</span>
+                    </a>
+                </li>
+
+                <li class="nav-item">
                     <a class="nav-link has-submenu {{ request()->routeIs('rooms.*') ? 'active' : '' }}"
                         href="javascript:void(0)" data-bs-toggle="collapse" data-bs-target="#roomsSubmenu"
                         aria-expanded="{{ request()->routeIs('rooms.*') ? 'true' : 'false' }}">

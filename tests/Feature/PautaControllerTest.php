@@ -1,0 +1,233 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\AcademicYear;
+use App\Models\Attendance;
+use App\Models\ClassLevel;
+use App\Models\Course;
+use App\Models\Curriculum;
+use App\Models\Professor;
+use App\Models\Registration;
+use App\Models\SchoolClass;
+use App\Models\Score;
+use App\Models\Subject;
+use App\Models\TeachingAssignment;
+use App\Models\YearResult;
+use Database\Seeders\DatabaseSeeder;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
+
+class PautaControllerTest extends TestCase
+{
+    use RefreshDatabase;
+
+    public function test_pauta_mostra_notas_criadas_pelos_seeders(): void
+    {
+        $this->seed(DatabaseSeeder::class);
+        $assignment = TeachingAssignment::query()
+            ->with('schoolClass')
+            ->whereHas('academicYear', fn (Builder $query) => $query
+                ->where('designation', '2026/2027'))
+            ->firstOrFail();
+        $registration = Registration::query()
+            ->where('schoolClassId', $assignment->school_class_id)
+            ->orderBy('fullName')
+            ->firstOrFail();
+        $score = Score::query()
+            ->where('registration_id', $registration->id)
+            ->where('teaching_assignment_id', $assignment->id)
+            ->where('trimester', 1)
+            ->firstOrFail();
+
+        $this->get(route('pauta.index', [
+            'academic_year_id' => $assignment->academic_year_id,
+            'school_class_id' => $assignment->school_class_id,
+            'period' => 1,
+        ]))
+            ->assertOk()
+            ->assertSee($registration->studentId)
+            ->assertSee($registration->fullName)
+            ->assertSee(number_format((float) $score->mac, 2, ',', '.'))
+            ->assertSee(number_format((float) $score->npt, 2, ',', '.'))
+            ->assertSee('sgSchool')
+            ->assertSee('MAC')
+            ->assertSee('NPT')
+            ->assertSee('MT');
+    }
+
+    public function test_pauta_final_usa_resultados_historicos_de_alunos_promovidos(): void
+    {
+        $data = $this->createPautaData();
+        $approved = $this->createRegistration($data['schoolClass'], 'AL-001', 'Ana');
+        $failed = $this->createRegistration($data['schoolClass'], 'AL-002', 'Bento');
+        $incomplete = $this->createRegistration($data['schoolClass'], 'AL-003', 'Carlos');
+        $approved->update(['schoolClassId' => $data['nextClass']->id]);
+
+        $this->createScores($approved, $data['assignment'], 12, 14);
+        $this->createScores($failed, $data['assignment'], 12, 14);
+        $this->createScores($incomplete, $data['assignment'], 12, 14, [3]);
+
+        foreach (range(1, 16) as $day) {
+            Attendance::create([
+                'registration_id' => $failed->id,
+                'teaching_assignment_id' => $data['assignment']->id,
+                'date' => sprintf('2026-10-%02d', $day),
+                'justified' => false,
+            ]);
+        }
+
+        foreach ([
+            [$approved, YearResult::APPROVED],
+            [$failed, YearResult::FAILED],
+            [$incomplete, YearResult::INCOMPLETE],
+        ] as [$registration, $result]) {
+            YearResult::create([
+                'registration_id' => $registration->id,
+                'academic_year_id' => $data['academicYear']->id,
+                'school_class_id' => $data['schoolClass']->id,
+                'result' => $result,
+                'confirmed_at' => now(),
+            ]);
+        }
+
+        $this->get(route('pauta.index', [
+            'academic_year_id' => $data['academicYear']->id,
+            'school_class_id' => $data['schoolClass']->id,
+            'period' => 'final',
+        ]))
+            ->assertOk()
+            ->assertSeeInOrder(['Ana', 'Bento', 'Carlos'])
+            ->assertSee('13,00')
+            ->assertSee('Aprovado')
+            ->assertSee('Reprovado')
+            ->assertSee('Incompleto')
+            ->assertSee('Total de aprovados: 1')
+            ->assertSee('Total de reprovados: 1')
+            ->assertSee('Total de incompletos: 1');
+    }
+
+    public function test_pauta_mostra_traco_e_destaca_notas_abaixo_de_dez(): void
+    {
+        $data = $this->createPautaData();
+        $studentWithScore = $this->createRegistration($data['schoolClass'], 'AL-004', 'Ana');
+        $studentWithoutScore = $this->createRegistration($data['schoolClass'], 'AL-005', 'Bento');
+        Score::create([
+            'registration_id' => $studentWithScore->id,
+            'teaching_assignment_id' => $data['assignment']->id,
+            'trimester' => 1,
+            'mac' => 8,
+            'npt' => 10,
+        ]);
+
+        $this->get(route('pauta.index', [
+            'academic_year_id' => $data['academicYear']->id,
+            'school_class_id' => $data['schoolClass']->id,
+            'period' => 1,
+        ]))
+            ->assertOk()
+            ->assertSee('9,00')
+            ->assertSee('8,00')
+            ->assertSee('—')
+            ->assertSee('text-danger', false);
+    }
+
+    public function test_pauta_pode_ser_descarregada_em_pdf(): void
+    {
+        $data = $this->createPautaData();
+        $this->createRegistration($data['schoolClass'], 'AL-006', 'Ana');
+
+        $this->get(route('pauta.pdf', [
+            'academic_year_id' => $data['academicYear']->id,
+            'school_class_id' => $data['schoolClass']->id,
+            'period' => 'final',
+        ]))
+            ->assertOk()
+            ->assertHeader('content-type', 'application/pdf');
+    }
+
+    /**
+     * @return array{
+     *     academicYear: AcademicYear,
+     *     schoolClass: SchoolClass,
+     *     nextClass: SchoolClass,
+     *     assignment: TeachingAssignment
+     * }
+     */
+    private function createPautaData(): array
+    {
+        $course = Course::create(['courseCode' => 'INF', 'courseName' => 'Informática']);
+        $academicYear = AcademicYear::create(['designation' => '2026/2027']);
+        $classLevel = ClassLevel::create(['classLevelName' => '10.ª Classe']);
+        $nextClassLevel = ClassLevel::create(['classLevelName' => '11.ª Classe']);
+        $schoolClass = SchoolClass::create([
+            'className' => '10.ª A',
+            'course_id' => $course->id,
+            'class_level_id' => $classLevel->classLevelId,
+            'period' => 'manhã',
+        ]);
+        $nextClass = SchoolClass::create([
+            'className' => '11.ª A',
+            'course_id' => $course->id,
+            'class_level_id' => $nextClassLevel->classLevelId,
+            'period' => 'manhã',
+        ]);
+        $subject = Subject::create(['name' => 'Matemática', 'code' => 'MAT']);
+        Curriculum::create([
+            'course_id' => $course->id,
+            'class_level_id' => $classLevel->classLevelId,
+            'subject_id' => $subject->id,
+        ]);
+        $professor = Professor::create([
+            'subject_id' => $subject->id,
+            'fullName' => 'Professor de Matemática',
+            'idCard' => 'ID-1',
+            'status' => 'active',
+        ]);
+        $assignment = TeachingAssignment::create([
+            'professor_id' => $professor->id,
+            'subject_id' => $subject->id,
+            'school_class_id' => $schoolClass->id,
+            'academic_year_id' => $academicYear->id,
+        ]);
+
+        return compact('academicYear', 'schoolClass', 'nextClass', 'assignment');
+    }
+
+    private function createRegistration(
+        SchoolClass $schoolClass,
+        string $studentId,
+        string $fullName
+    ): Registration {
+        return Registration::create([
+            'fullName' => $fullName,
+            'studentId' => $studentId,
+            'courseId' => $schoolClass->course_id,
+            'schoolClassId' => $schoolClass->id,
+            'gender' => 'Feminino',
+        ]);
+    }
+
+    private function createScores(
+        Registration $registration,
+        TeachingAssignment $assignment,
+        int $mac,
+        int $npt,
+        array $missingTrimesters = []
+    ): void {
+        foreach ([1, 2, 3] as $trimester) {
+            if (in_array($trimester, $missingTrimesters, true)) {
+                continue;
+            }
+
+            Score::create([
+                'registration_id' => $registration->id,
+                'teaching_assignment_id' => $assignment->id,
+                'trimester' => $trimester,
+                'mac' => $mac,
+                'npt' => $npt,
+            ]);
+        }
+    }
+}
