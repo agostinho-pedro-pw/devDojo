@@ -260,6 +260,14 @@
                 </li>
 
                 <li class="nav-item">
+                    <a class="nav-link {{ request()->routeIs('studentsByClass.*') ? 'active' : '' }}"
+                        href="{{ route('studentsByClass.index') }}">
+                        <i class="bi bi-people"></i>
+                        <span>Alunos por turma</span>
+                    </a>
+                </li>
+
+                <li class="nav-item">
                     <a class="nav-link has-submenu {{ request()->routeIs('rooms.*') ? 'active' : '' }}"
                         href="javascript:void(0)" data-bs-toggle="collapse" data-bs-target="#roomsSubmenu"
                         aria-expanded="{{ request()->routeIs('rooms.*') ? 'true' : 'false' }}">
@@ -330,6 +338,14 @@
                                 href="{{ route('teachingAssignments.index') }}">Listar Atribuições</a>
                         </li>
                     </ul>
+                </li>
+
+                <li class="nav-item">
+                    <a class="nav-link {{ request()->routeIs('scores.*') ? 'active' : '' }}"
+                        href="{{ route('scores.index') }}">
+                        <i class="bi bi-journal-check"></i>
+                        <span>Notas</span>
+                    </a>
                 </li>
             </ul>
         </div>

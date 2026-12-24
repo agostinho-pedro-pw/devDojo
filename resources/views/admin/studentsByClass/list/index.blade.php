@@ -1,0 +1,174 @@
+@extends('layouts._admin.main')
+
+@section('title', 'Alunos por turma - sgSchool')
+@section('language', 'pt-PT')
+
+@section('head')
+    <link rel="icon" type="image/x-icon" href="{{ asset('favicon.ico') }}">
+    <script type="module" crossorigin src="{{ asset('dashboard/assets/dist/assets/main-ZZRh_wak.js') }}"></script>
+    <link rel="stylesheet" crossorigin href="{{ asset('dashboard/assets/dist/assets/main-BV-wpnXD.css') }}">
+    <link rel="stylesheet" crossorigin href="{{ asset('dashboard/assets/dist/assets/main-DVYj-QCH.css') }}">
+    <style>
+        @media print {
+            .sidebar, .sidebar-overlay, .top-navbar, .dashboard-footer, .alert, .no-print {
+                display: none !important;
+            }
+
+            .main-wrapper {
+                margin-left: 0 !important;
+            }
+
+            .dashboard-content {
+                padding: 0;
+            }
+
+            .dashboard-card {
+                border: 0;
+                box-shadow: none;
+            }
+        }
+    </style>
+@endsection
+
+@section('content')
+    <a href="#main-content" class="visually-hidden-focusable">Saltar para o conteúdo principal</a>
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+    @include('layouts._admin.sidebar')
+
+    <div class="main-wrapper" id="mainWrapper">
+        @include('layouts._admin.header')
+        <main class="dashboard-content" id="main-content">
+            <div class="container-fluid">
+                @if (session('success'))
+                    <div class="alert alert-success" role="status">{{ session('success') }}</div>
+                @endif
+                @if (session('error'))
+                    <div class="alert alert-danger" role="alert">{{ session('error') }}</div>
+                @endif
+                @if ($errors->any())
+                    <div class="alert alert-danger" role="alert">
+                        <ul class="mb-0">
+                            @foreach ($errors->all() as $error)
+                                <li>{{ $error }}</li>
+                            @endforeach
+                        </ul>
+                    </div>
+                @endif
+
+                <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+                    <div>
+                        <h1 class="h3 fw-bold mb-1">Alunos por turma</h1>
+                        <p class="text-muted mb-0">Lista de matrículas por ano letivo e turma.</p>
+                    </div>
+                    <button type="button" class="btn btn-outline-secondary no-print"
+                        onclick="window.print()" @disabled($registrations->isEmpty())>
+                        <i class="bi bi-printer me-2" aria-hidden="true"></i>Imprimir lista
+                    </button>
+                </div>
+
+                <div class="dashboard-card mb-3 no-print">
+                    <div class="dashboard-card-body">
+                        <form action="{{ route('studentsByClass.index') }}" method="GET"
+                            class="row g-3 align-items-end">
+                            <div class="col-md-5">
+                                <label for="academic_year_id" class="form-label">Ano letivo</label>
+                                <select name="academic_year_id" id="academic_year_id" class="form-select" required>
+                                    <option value="">Selecione um ano letivo...</option>
+                                    @foreach ($academicYears as $academicYear)
+                                        <option value="{{ $academicYear->id }}"
+                                            @selected($academicYearId === (string) $academicYear->id)>
+                                            {{ $academicYear->designation }}
+                                        </option>
+                                    @endforeach
+                                </select>
+                            </div>
+                            <div class="col-md-5">
+                                <label for="school_class_id" class="form-label">Turma</label>
+                                <select name="school_class_id" id="school_class_id" class="form-select"
+                                    @disabled($academicYearId === '') required>
+                                    <option value="">Selecione uma turma...</option>
+                                    @foreach ($schoolClasses as $schoolClass)
+                                        <option value="{{ $schoolClass->id }}"
+                                            @selected($schoolClassId === (string) $schoolClass->id)>
+                                            {{ $schoolClass->classLevel?->classLevelName }} {{ $schoolClass->className }}
+                                        </option>
+                                    @endforeach
+                                </select>
+                            </div>
+                            <div class="col-md-2">
+                                <button type="submit" class="btn btn-primary w-100">Pesquisar</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                @if ($selectedSchoolClass)
+                    <div class="mb-3">
+                        <h2 class="h5 mb-0">
+                            {{ $selectedSchoolClass->classLevel?->classLevelName }}
+                            {{ $selectedSchoolClass->className }}
+                        </h2>
+                    </div>
+                @endif
+
+                <div class="dashboard-card">
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead>
+                                <tr>
+                                    <th scope="col">N.º chamada</th>
+                                    <th scope="col">Foto</th>
+                                    <th scope="col">N.º estudante</th>
+                                    <th scope="col">Nome</th>
+                                    <th scope="col">Género</th>
+                                    <th scope="col">Telefone do encarregado</th>
+                                    <th scope="col" class="text-center no-print">Ações</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @forelse ($registrations as $registration)
+                                    <tr>
+                                        <td>{{ $loop->iteration }}</td>
+                                        <td>
+                                            @if ($registration->photoPath)
+                                                <img src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($registration->photoPath) }}"
+                                                    alt="Foto de {{ $registration->fullName }}" width="42" height="42"
+                                                    class="rounded-circle object-fit-cover">
+                                            @else
+                                                <span class="d-inline-flex align-items-center justify-content-center rounded-circle bg-light"
+                                                    style="width: 42px; height: 42px">
+                                                    <i class="bi bi-person text-muted" aria-hidden="true"></i>
+                                                </span>
+                                            @endif
+                                        </td>
+                                        <td>{{ $registration->studentId }}</td>
+                                        <td>{{ $registration->fullName }}</td>
+                                        <td>{{ $registration->gender ?? '—' }}</td>
+                                        <td>{{ $registration->guardianPhone ?? '—' }}</td>
+                                        <td class="text-center no-print">
+                                            <a href="{{ route('registrations.show', $registration) }}"
+                                                class="btn btn-sm btn-outline-primary">Ver aluno</a>
+                                        </td>
+                                    </tr>
+                                @empty
+                                    <tr>
+                                        <td colspan="7" class="text-center text-muted py-4">
+                                            @if ($selectedSchoolClass)
+                                                Nenhum aluno encontrado nesta turma.
+                                            @elseif ($classIsUnavailable)
+                                                Esta turma não tem atribuições no ano letivo escolhido.
+                                            @else
+                                                Selecione o ano letivo e a turma para ver os alunos.
+                                            @endif
+                                        </td>
+                                    </tr>
+                                @endforelse
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </main>
+        @include('layouts._admin.footer')
+    </div>
+@endsection

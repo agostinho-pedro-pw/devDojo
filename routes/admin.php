@@ -11,6 +11,8 @@ use App\Http\Controllers\Admin\ProfessorController;
 use App\Http\Controllers\Admin\RegistrationController;
 use App\Http\Controllers\Admin\RoomController;
 use App\Http\Controllers\Admin\SchoolClassController;
+use App\Http\Controllers\Admin\ScoreController;
+use App\Http\Controllers\Admin\StudentsByClassController;
 use App\Http\Controllers\Admin\SubjectController;
 use App\Http\Controllers\Admin\TeachingAssignmentController;
 use Illuminate\Support\Facades\Route;
@@ -92,3 +94,11 @@ Route::resource('professors', ProfessorController::class);
 // Plano curricular e atribuições de professores.
 Route::resource('curriculums', CurriculumController::class);
 Route::resource('teachingAssignments', TeachingAssignmentController::class);
+
+// Alunos por turma e lançamento de notas.
+Route::get('/students-by-class', [StudentsByClassController::class, 'index'])
+    ->name('studentsByClass.index');
+Route::get('/scores', [ScoreController::class, 'index'])->name('scores.index');
+Route::post('/scores', [ScoreController::class, 'store'])->name('scores.store');
+Route::patch('/scores/{score}', [ScoreController::class, 'update'])->name('scores.update');
+Route::delete('/scores/{score}', [ScoreController::class, 'destroy'])->name('scores.destroy');
