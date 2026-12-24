@@ -3,6 +3,7 @@
 use App\Http\Controllers\Admin\AcademicYearController;
 use App\Http\Controllers\Admin\ClassLevelController;
 use App\Http\Controllers\Admin\CourseController;
+use App\Http\Controllers\Admin\CurriculumController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\EnrollmentController;
 use App\Http\Controllers\Admin\PaymentController;
@@ -11,6 +12,7 @@ use App\Http\Controllers\Admin\RegistrationController;
 use App\Http\Controllers\Admin\RoomController;
 use App\Http\Controllers\Admin\SchoolClassController;
 use App\Http\Controllers\Admin\SubjectController;
+use App\Http\Controllers\Admin\TeachingAssignmentController;
 use Illuminate\Support\Facades\Route;
 
 // Dashboard
@@ -86,3 +88,7 @@ Route::resource('courses', CourseController::class);
 // Disciplinas e professores
 Route::resource('subjects', SubjectController::class);
 Route::resource('professors', ProfessorController::class);
+
+// Plano curricular e atribuições de professores.
+Route::resource('curriculums', CurriculumController::class);
+Route::resource('teachingAssignments', TeachingAssignmentController::class);
