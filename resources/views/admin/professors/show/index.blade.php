@@ -62,6 +62,7 @@
                                             <span class="badge bg-primary">
                                                 <i class="bi bi-hash me-1" aria-hidden="true"></i>{{ $professor->employeeNumber }}
                                             </span>
+                                            <span class="badge bg-info text-dark">{{ $professor->subject->name }}</span>
                                             <span class="badge {{ $professor->status === 'active' ? 'bg-success' : 'bg-secondary' }}">
                                                 {{ $professor->status === 'active' ? 'Ativo' : 'Inativo' }}
                                             </span>
@@ -81,8 +82,10 @@
                                 <dl class="row mb-0">
                                     <dt class="col-sm-5 text-muted">Nome completo</dt>
                                     <dd class="col-sm-7">{{ $professor->fullName }}</dd>
-                                    <dt class="col-sm-5 text-muted">N.º de funcionário</dt>
+                                    <dt class="col-sm-5 text-muted">Número de processo</dt>
                                     <dd class="col-sm-7">{{ $professor->employeeNumber }}</dd>
+                                    <dt class="col-sm-5 text-muted">Disciplina</dt>
+                                    <dd class="col-sm-7">{{ $professor->subject->name }}</dd>
                                     <dt class="col-sm-5 text-muted">Bilhete de identidade</dt>
                                     <dd class="col-sm-7 mb-0">{{ $professor->idCard }}</dd>
                                 </dl>

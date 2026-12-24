@@ -72,20 +72,15 @@
                         <div class="dashboard-grid grid-cols-4" id="professorGrid">
                             @foreach ($professors as $professor)
                                 <div class="dashboard-card h-100 professor-card" data-professor-card
-                                    data-search="{{ $professor->fullName }} {{ $professor->employeeNumber }} {{ $professor->phone }}">
+                                    data-search="{{ $professor->fullName }} {{ $professor->employeeNumber }} {{ $professor->subject->name }}">
                                     <div class="dashboard-card-body text-center">
                                         <img src="{{ $professor->photoPath ? \Illuminate\Support\Facades\Storage::disk('public')->url($professor->photoPath) : 'https://ui-avatars.com/api/?name=' . urlencode($professor->fullName) . '&background=6366f1&color=fff&size=100' }}"
                                             alt="{{ $professor->fullName }}" class="rounded-circle mb-3" width="100"
                                             height="100" loading="lazy" style="object-fit: cover;">
                                         <h5 class="mb-1">{{ $professor->fullName }}</h5>
-                                        <p class="text-muted mb-2">N.º {{ $professor->employeeNumber }}</p>
+                                        <p class="text-muted mb-2">Número de processo: {{ $professor->employeeNumber }}</p>
                                         <p class="text-muted small mb-2">
-                                            <strong>Telefone:</strong> {{ $professor->phone ?: '—' }}
-                                        </p>
-                                        <p class="mb-3">
-                                            <span class="badge {{ $professor->status === 'active' ? 'bg-success' : 'bg-secondary' }}">
-                                                {{ $professor->status === 'active' ? 'Ativo' : 'Inativo' }}
-                                            </span>
+                                            <strong>Disciplina:</strong> {{ $professor->subject->name }}
                                         </p>
                                         <div class="d-flex gap-2 justify-content-center">
                                             <a href="{{ route('professors.show', $professor) }}"
@@ -118,7 +113,7 @@
         const professorNoResults = document.getElementById('professorNoResults');
 
         if (professorSearch && professorNoResults) {
-            // Filtra cartões por nome, número de funcionário e telefone.
+            // Filtra cartões por nome, número de processo e disciplina.
             professorSearch.addEventListener('input', function () {
                 const searchText = this.value.trim().toLowerCase();
                 let visibleCards = 0;

@@ -48,6 +48,7 @@ class SubjectController extends Controller
 
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:255'],
+            'description' => ['nullable', 'string'],
             'code' => ['required', 'string', 'max:50', 'unique:subjects,code'],
         ]);
 
@@ -77,6 +78,7 @@ class SubjectController extends Controller
 
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:255'],
+            'description' => ['nullable', 'string'],
             'code' => ['required', 'string', 'max:50', Rule::unique('subjects', 'code')->ignore($subject)],
         ]);
 
@@ -90,6 +92,12 @@ class SubjectController extends Controller
     // Elimina uma disciplina.
     public function destroy(Subject $subject): RedirectResponse
     {
+        if ($subject->professors()->exists()) {
+            return redirect()
+                ->route('subjects.index')
+                ->with('error', 'Não é possível eliminar uma disciplina que tem professores associados.');
+        }
+
         $subject->delete();
 
         return redirect()

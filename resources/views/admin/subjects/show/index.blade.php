@@ -41,6 +41,8 @@
                             <dd class="col-sm-9">{{ $subject->name }}</dd>
                             <dt class="col-sm-3">Código</dt>
                             <dd class="col-sm-9">{{ $subject->code }}</dd>
+                            <dt class="col-sm-3">Descrição</dt>
+                            <dd class="col-sm-9 mb-0">{{ $subject->description ?: '—' }}</dd>
                         </dl>
                     </div>
                 </div>

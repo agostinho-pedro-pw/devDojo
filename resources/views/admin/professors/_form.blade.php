@@ -10,27 +10,43 @@
             <label for="fullName" class="form-label">Nome completo</label>
             <input type="text" id="fullName" name="fullName"
                 class="form-control @error('fullName') is-invalid @enderror"
-                value="{{ old('fullName', $professor->fullName) }}" required>
+                value="{{ old('fullName', $professor->fullName) }}" placeholder="Ex.: Ana Silva" required>
             @error('fullName')
                 <div class="invalid-feedback">{{ $message }}</div>
             @enderror
         </div>
 
-        <div class="col-md-3">
-            <label for="employeeNumber" class="form-label">Número de funcionário</label>
-            <input type="text" id="employeeNumber" name="employeeNumber"
-                class="form-control @error('employeeNumber') is-invalid @enderror"
-                value="{{ old('employeeNumber', $professor->employeeNumber) }}" maxlength="50" required>
-            @error('employeeNumber')
+        <div class="col-md-6">
+            <label for="subject_id" class="form-label">Disciplina</label>
+            <select id="subject_id" name="subject_id"
+                class="form-select @error('subject_id') is-invalid @enderror" required>
+                <option value="">Selecione...</option>
+                @foreach ($subjects as $subject)
+                    <option value="{{ $subject->id }}"
+                        @selected((string) old('subject_id', $professor->subject_id) === (string) $subject->id)>
+                        {{ $subject->name }}
+                    </option>
+                @endforeach
+            </select>
+            @error('subject_id')
                 <div class="invalid-feedback">{{ $message }}</div>
             @enderror
         </div>
+
+        @if ($professor->exists)
+        <div class="col-md-3">
+            <label for="employeeNumber" class="form-label">Número de processo</label>
+            <input type="text" id="employeeNumber" value="{{ $professor->employeeNumber }}"
+                class="form-control" placeholder="Gerado ao criar" readonly>
+        </div>
+        @endif
 
         <div class="col-md-3">
             <label for="idCard" class="form-label">Bilhete de identidade</label>
             <input type="text" id="idCard" name="idCard"
                 class="form-control @error('idCard') is-invalid @enderror"
-                value="{{ old('idCard', $professor->idCard) }}" maxlength="50" required>
+                value="{{ old('idCard', $professor->idCard) }}" placeholder="Ex.: 000000000LA000" maxlength="50"
+                required>
             @error('idCard')
                 <div class="invalid-feedback">{{ $message }}</div>
             @enderror
@@ -50,7 +66,7 @@
             <label for="email" class="form-label">Email</label>
             <input type="email" id="email" name="email"
                 class="form-control @error('email') is-invalid @enderror"
-                value="{{ old('email', $professor->email) }}">
+                value="{{ old('email', $professor->email) }}" placeholder="Ex.: ana@escola.ao">
             @error('email')
                 <div class="invalid-feedback">{{ $message }}</div>
             @enderror
@@ -60,27 +76,31 @@
             <label for="address" class="form-label">Morada</label>
             <input type="text" id="address" name="address"
                 class="form-control @error('address') is-invalid @enderror"
-                value="{{ old('address', $professor->address) }}">
+                value="{{ old('address', $professor->address) }}" placeholder="Ex.: Rua Central, Luanda">
             @error('address')
                 <div class="invalid-feedback">{{ $message }}</div>
             @enderror
         </div>
 
-        <div class="col-md-4">
-            <label for="status" class="form-label">Estado</label>
-            <select id="status" name="status" class="form-select @error('status') is-invalid @enderror" required>
-                <option value="active" @selected(old('status', $professor->status ?? 'active') === 'active')>Ativo</option>
-                <option value="inactive" @selected(old('status', $professor->status ?? 'active') === 'inactive')>Inativo</option>
-            </select>
-            @error('status')
-                <div class="invalid-feedback">{{ $message }}</div>
-            @enderror
-        </div>
+        @if ($professor->exists)
+            <div class="col-md-4">
+                <label for="status" class="form-label">Estado</label>
+                <select id="status" name="status" class="form-select @error('status') is-invalid @enderror" required>
+                    <option value="">Selecione...</option>
+                    <option value="active" @selected(old('status', $professor->status) === 'active')>Ativo</option>
+                    <option value="inactive" @selected(old('status', $professor->status) === 'inactive')>Inativo</option>
+                </select>
+                @error('status')
+                    <div class="invalid-feedback">{{ $message }}</div>
+                @enderror
+            </div>
+        @endif
 
         <div class="col-12">
             <label for="observation" class="form-label">Observações</label>
             <textarea id="observation" name="observation" rows="3"
-                class="form-control @error('observation') is-invalid @enderror">{{ old('observation', $professor->observation) }}</textarea>
+                class="form-control @error('observation') is-invalid @enderror"
+                placeholder="Escreva observações sobre o professor (opcional)">{{ old('observation', $professor->observation) }}</textarea>
             @error('observation')
                 <div class="invalid-feedback">{{ $message }}</div>
             @enderror

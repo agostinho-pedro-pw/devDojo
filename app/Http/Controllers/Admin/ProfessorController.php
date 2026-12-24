@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Professor;
+use App\Models\Subject;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -17,6 +18,7 @@ class ProfessorController extends Controller
     public function index(): View
     {
         $professors = Professor::query()
+            ->with('subject')
             ->orderBy('fullName')
             ->get();
 
@@ -26,7 +28,10 @@ class ProfessorController extends Controller
     // Mostra o formulário de criação.
     public function create(): View
     {
-        return view('admin.professors.create.index', ['professor' => new Professor]);
+        return view('admin.professors.create.index', [
+            'professor' => new Professor,
+            'subjects' => Subject::orderBy('name')->get(),
+        ]);
     }
 
     // Valida e guarda um professor e a respetiva fotografia.
@@ -34,17 +39,17 @@ class ProfessorController extends Controller
     {
         $validated = $request->validate([
             'fullName' => ['required', 'string', 'max:255'],
-            'employeeNumber' => ['required', 'string', 'max:50', 'unique:professors,employeeNumber'],
+            'subject_id' => ['required', 'integer', Rule::exists('subjects', 'id')],
             'idCard' => ['required', 'string', 'max:50'],
             'phone' => ['nullable', 'string', 'max:30'],
             'email' => ['nullable', 'email', 'max:255'],
             'address' => ['nullable', 'string', 'max:255'],
-            'status' => ['required', Rule::in(['active', 'inactive'])],
             'observation' => ['nullable', 'string'],
             'photo' => ['nullable', 'image', 'max:2048'],
         ]);
 
         unset($validated['photo']);
+        $validated['status'] = 'active';
 
         $photo = $request->file('photo');
 
@@ -58,7 +63,11 @@ class ProfessorController extends Controller
             $validated['photoPath'] = $photoPath;
         }
 
-        Professor::create($validated);
+        $professor = Professor::create($validated);
+        // Gera o número depois da inserção, quando o ID já está disponível.
+        $professor->update([
+            'employeeNumber' => sprintf('PROF-%04d%s', $professor->id, now()->format('y')),
+        ]);
 
         return redirect()
             ->route('professors.index')
@@ -68,13 +77,18 @@ class ProfessorController extends Controller
     // Mostra os detalhes de um professor.
     public function show(Professor $professor): View
     {
+        $professor->load('subject');
+
         return view('admin.professors.show.index', compact('professor'));
     }
 
     // Mostra o formulário de edição.
     public function edit(Professor $professor): View
     {
-        return view('admin.professors.edit.index', compact('professor'));
+        return view('admin.professors.edit.index', [
+            'professor' => $professor,
+            'subjects' => Subject::orderBy('name')->get(),
+        ]);
     }
 
     // Atualiza os dados e mantém a fotografia se não for enviada outra.
@@ -82,12 +96,7 @@ class ProfessorController extends Controller
     {
         $validated = $request->validate([
             'fullName' => ['required', 'string', 'max:255'],
-            'employeeNumber' => [
-                'required',
-                'string',
-                'max:50',
-                Rule::unique('professors', 'employeeNumber')->ignore($professor),
-            ],
+            'subject_id' => ['required', 'integer', Rule::exists('subjects', 'id')],
             'idCard' => ['required', 'string', 'max:50'],
             'phone' => ['nullable', 'string', 'max:30'],
             'email' => ['nullable', 'email', 'max:255'],
