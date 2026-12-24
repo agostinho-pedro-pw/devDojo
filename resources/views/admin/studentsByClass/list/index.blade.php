@@ -147,11 +147,14 @@
                                         <td>{{ $registration->guardianPhone ?? '—' }}</td>
                                         <td class="text-center no-print">
                                             <a href="{{ route('registrations.show', $registration) }}"
-                                                class="btn btn-sm btn-outline-primary">Ver aluno</a>
+                                                class="btn-action btn-view" title="Detalhes" aria-label="Detalhes">
+                                                <i class="bi bi-eye" aria-hidden="true"></i>
+                                            </a>
                                             <a href="{{ route('registrations.reportCard', [
                                                 'registration' => $registration,
                                                 'academic_year_id' => $academicYearId,
-                                            ]) }}" class="btn btn-sm btn-outline-secondary">Boletim</a>
+                                            ]) }}" class="btn btn-sm btn-outline-secondary" title="Boletim"
+                                                aria-label="Boletim">Boletim</a>
                                         </td>
                                     </tr>
                                 @empty

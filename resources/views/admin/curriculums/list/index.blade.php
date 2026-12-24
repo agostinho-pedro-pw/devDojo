@@ -105,14 +105,21 @@
                                         <td>{{ $curriculum->subject->name }}</td>
                                         <td class="text-center text-nowrap">
                                             <a href="{{ route('curriculums.show', $curriculum) }}"
-                                                class="btn btn-sm btn-outline-primary">Detalhes</a>
+                                                class="btn-action btn-view" title="Detalhes" aria-label="Detalhes">
+                                                <i class="bi bi-eye" aria-hidden="true"></i>
+                                            </a>
                                             <a href="{{ route('curriculums.edit', $curriculum) }}"
-                                                class="btn btn-sm btn-outline-warning">Editar</a>
+                                                class="btn-action btn-edit" title="Editar" aria-label="Editar">
+                                                <i class="bi bi-pencil" aria-hidden="true"></i>
+                                            </a>
                                             <form action="{{ route('curriculums.destroy', $curriculum) }}" method="POST"
                                                 class="d-inline" onsubmit="return confirm('Remover esta disciplina do plano?');">
                                                 @csrf
                                                 @method('DELETE')
-                                                <button type="submit" class="btn btn-sm btn-outline-danger">Eliminar</button>
+                                                <button type="submit" class="btn-action btn-delete" title="Eliminar"
+                                                    aria-label="Eliminar">
+                                                    <i class="bi bi-trash" aria-hidden="true"></i>
+                                                </button>
                                             </form>
                                         </td>
                                     </tr>

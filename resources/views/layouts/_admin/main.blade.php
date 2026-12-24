@@ -13,6 +13,7 @@
 
     <title>@yield('title', 'sgSchool')</title>
     @yield('head')
+    <link rel="stylesheet" href="{{ asset('dashboard/assets/css/action-buttons.css') }}">
 
 </head>
 

@@ -97,51 +97,6 @@
         background-color: #f4f5ff;
     }
 
-    #courseTable .btn-action {
-        width: 34px;
-        height: 34px;
-        padding: 0;
-        margin: 0 .125rem;
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        border: 0;
-        border-radius: 8px;
-        text-decoration: none;
-        cursor: pointer;
-        transition: background-color .15s ease, color .15s ease;
-    }
-
-    #courseTable .btn-view {
-        background-color: rgba(13, 110, 253, 0.1);
-        color: #0d6efd;
-    }
-
-    #courseTable .btn-view:hover {
-        background-color: #0d6efd;
-        color: #fff;
-    }
-
-    #courseTable .btn-edit {
-        background-color: rgba(255, 193, 7, 0.18);
-        color: #b58105;
-    }
-
-    #courseTable .btn-edit:hover {
-        background-color: #ffc107;
-        color: #212529;
-    }
-
-    #courseTable .btn-delete {
-        background-color: rgba(220, 53, 69, 0.1);
-        color: #dc3545;
-    }
-
-    #courseTable .btn-delete:hover {
-        background-color: #dc3545;
-        color: #fff;
-    }
-
     @media print {
 
         .sidebar,

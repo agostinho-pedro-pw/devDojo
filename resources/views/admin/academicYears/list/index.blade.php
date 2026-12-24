@@ -99,52 +99,6 @@
         background-color: #f4f5ff
     }
 
-    /* Botões de ação (detalhes, editar, eliminar) */
-    #academicYearTable .btn-action {
-        width: 34px;
-        height: 34px;
-        padding: 0;
-        margin: 0 .125rem;
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        border: 0;
-        border-radius: 8px;
-        text-decoration: none;
-        cursor: pointer;
-        transition: background-color .15s ease, color .15s ease
-    }
-
-    #academicYearTable .btn-view {
-        background-color: rgba(13, 110, 253, 0.1);
-        color: #0d6efd
-    }
-
-    #academicYearTable .btn-view:hover {
-        background-color: #0d6efd;
-        color: #fff
-    }
-
-    #academicYearTable .btn-edit {
-        background-color: rgba(255, 193, 7, 0.18);
-        color: #b58105
-    }
-
-    #academicYearTable .btn-edit:hover {
-        background-color: #ffc107;
-        color: #212529
-    }
-
-    #academicYearTable .btn-delete {
-        background-color: rgba(220, 53, 69, 0.1);
-        color: #dc3545
-    }
-
-    #academicYearTable .btn-delete:hover {
-        background-color: #dc3545;
-        color: #fff
-    }
-
     /* Impressão: esconde tudo o que não é a lista (menu, topo, rodapé, botões, paginação, ações) */
     @media print {
 

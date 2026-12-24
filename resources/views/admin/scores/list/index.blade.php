@@ -128,8 +128,9 @@
                                                     @method('PATCH')
                                                     <input type="hidden" name="registration_id"
                                                         value="{{ $registration->id }}">
-                                                    <button type="submit" class="btn btn-sm btn-outline-primary">
-                                                        Guardar
+                                                    <button type="submit" class="btn-action btn-edit"
+                                                        title="Guardar notas" aria-label="Guardar notas">
+                                                        <i class="bi bi-pencil" aria-hidden="true"></i>
                                                     </button>
                                                 </form>
                                                 <form action="{{ route('scores.destroy', $score) }}" method="POST"
@@ -137,8 +138,9 @@
                                                     onsubmit="return confirm('Eliminar as notas deste aluno?');">
                                                     @csrf
                                                     @method('DELETE')
-                                                    <button type="submit" class="btn btn-sm btn-outline-danger">
-                                                        Apagar
+                                                    <button type="submit" class="btn-action btn-delete"
+                                                        title="Eliminar notas" aria-label="Eliminar notas">
+                                                        <i class="bi bi-trash" aria-hidden="true"></i>
                                                     </button>
                                                 </form>
                                             @else
@@ -148,8 +150,9 @@
                                                     <input type="hidden" name="registration_id" value="{{ $registration->id }}">
                                                     <input type="hidden" name="teaching_assignment_id" value="{{ $assignmentId }}">
                                                     <input type="hidden" name="trimester" value="{{ $trimester }}">
-                                                    <button type="submit" class="btn btn-sm btn-outline-primary">
-                                                        Guardar
+                                                    <button type="submit" class="btn-action btn-edit"
+                                                        title="Guardar notas" aria-label="Guardar notas">
+                                                        <i class="bi bi-pencil" aria-hidden="true"></i>
                                                     </button>
                                                 </form>
                                             @endif

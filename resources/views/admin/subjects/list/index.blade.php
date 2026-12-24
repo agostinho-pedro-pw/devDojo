@@ -70,16 +70,22 @@
                                         <td>{{ $subject->name }}</td>
                                         <td>{{ $subject->code }}</td>
                                         <td class="text-center text-nowrap">
-                                            <a href="{{ route('subjects.show', $subject) }}" class="btn btn-sm btn-outline-primary"
-                                                aria-label="Detalhes">Detalhes</a>
-                                            <a href="{{ route('subjects.edit', $subject) }}" class="btn btn-sm btn-outline-warning"
-                                                aria-label="Editar">Editar</a>
+                                            <a href="{{ route('subjects.show', $subject) }}"
+                                                class="btn-action btn-view" title="Detalhes" aria-label="Detalhes">
+                                                <i class="bi bi-eye" aria-hidden="true"></i>
+                                            </a>
+                                            <a href="{{ route('subjects.edit', $subject) }}"
+                                                class="btn-action btn-edit" title="Editar" aria-label="Editar">
+                                                <i class="bi bi-pencil" aria-hidden="true"></i>
+                                            </a>
                                             <form action="{{ route('subjects.destroy', $subject) }}" method="POST"
                                                 class="d-inline" onsubmit="return confirm('Eliminar esta disciplina?');">
                                                 @csrf
                                                 @method('DELETE')
-                                                <button type="submit" class="btn btn-sm btn-outline-danger"
-                                                    aria-label="Eliminar">Eliminar</button>
+                                                <button type="submit" class="btn-action btn-delete" title="Eliminar"
+                                                    aria-label="Eliminar">
+                                                    <i class="bi bi-trash" aria-hidden="true"></i>
+                                                </button>
                                             </form>
                                         </td>
                                     </tr>
