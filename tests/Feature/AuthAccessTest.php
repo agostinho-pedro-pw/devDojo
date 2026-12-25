@@ -42,6 +42,34 @@ class AuthAccessTest extends TestCase
         $this->assertAuthenticatedAs($user);
     }
 
+    public function test_secretaria_sign_in_redirects_to_an_allowed_page(): void
+    {
+        User::factory()->create([
+            'username' => 'secretaria@sgschool.com',
+            'role' => 'secretaria',
+            'password' => 'Secretaria@2026',
+        ]);
+
+        $this->post(route('login.store'), [
+            'email' => 'secretaria@sgschool.com',
+            'password' => 'Secretaria@2026',
+        ])->assertRedirect(route('enrollments.index'));
+    }
+
+    public function test_professor_sign_in_redirects_to_own_classes(): void
+    {
+        User::factory()->create([
+            'username' => 'professor@sgschool.com',
+            'role' => 'professor',
+            'password' => 'Professor@2026',
+        ]);
+
+        $this->post(route('login.store'), [
+            'email' => 'professor@sgschool.com',
+            'password' => 'Professor@2026',
+        ])->assertRedirect(route('studentsByClass.index'));
+    }
+
     public function test_admin_seeder_creates_the_requested_credentials(): void
     {
         $this->seed(AdminUserSeeder::class);

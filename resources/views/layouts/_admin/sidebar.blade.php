@@ -15,6 +15,7 @@
 
     <nav class="sidebar-nav" aria-label="Navegação principal">
 
+        @if (auth()->user()->role === 'admin')
         {{-- Secção principal. --}}
         <div class="menu-section">
             <div class="menu-section-title">Principal</div>
@@ -35,9 +36,18 @@
                         <span>Portal de inscrição</span>
                     </a>
                 </li>
+                <li class="nav-item">
+                    <a class="nav-link {{ request()->routeIs('users.*') ? 'active' : '' }}"
+                        href="{{ route('users.index') }}">
+                        <i class="bi bi-person-gear"></i>
+                        <span>Utilizadores</span>
+                    </a>
+                </li>
             </ul>
         </div>
+        @endif
 
+        @if (in_array(auth()->user()->role, ['admin', 'secretaria'], true))
         {{-- Secção da secretaria. --}}
         <div class="menu-section">
             <div class="menu-section-title">Secretaria</div>
@@ -93,7 +103,9 @@
                 </li>
             </ul>
         </div>
+        @endif
 
+        @if (in_array(auth()->user()->role, ['admin', 'secretaria'], true))
         {{-- Secção financeira. --}}
         <div class="menu-section">
             <div class="menu-section-title">Secção Financeira</div>
@@ -107,7 +119,45 @@
                 </li>
             </ul>
         </div>
+        @endif
 
+        @if (auth()->user()->role === 'professor')
+        <div class="menu-section">
+            <div class="menu-section-title">Área do Professor</div>
+            <ul class="nav flex-column">
+                <li class="nav-item">
+                    <a class="nav-link {{ request()->routeIs('studentsByClass.*') ? 'active' : '' }}"
+                        href="{{ route('studentsByClass.index') }}">
+                        <i class="bi bi-people"></i>
+                        <span>As minhas turmas</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link {{ request()->routeIs('scores.*') ? 'active' : '' }}"
+                        href="{{ route('scores.index') }}">
+                        <i class="bi bi-journal-check"></i>
+                        <span>Notas</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link {{ request()->routeIs('attendances.*') ? 'active' : '' }}"
+                        href="{{ route('attendances.index') }}">
+                        <i class="bi bi-calendar2-check"></i>
+                        <span>Faltas</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link {{ request()->routeIs('pauta.*') ? 'active' : '' }}"
+                        href="{{ route('pauta.index') }}">
+                        <i class="bi bi-table"></i>
+                        <span>Pauta</span>
+                    </a>
+                </li>
+            </ul>
+        </div>
+        @endif
+
+        @if (auth()->user()->role === 'admin')
         {{-- Secção da gestão académica. --}}
         <div class="menu-section">
             <div class="menu-section-title">Gestão Académica</div>
@@ -229,11 +279,14 @@
                 </li>
             </ul>
         </div>
+        @endif
 
+        @if (in_array(auth()->user()->role, ['admin', 'secretaria'], true))
         {{-- Secção da gestão escolar. --}}
         <div class="menu-section">
             <div class="menu-section-title">Gestão Escolar</div>
             <ul class="nav flex-column">
+                @if (auth()->user()->role === 'admin')
                 <li class="nav-item">
                     <a class="nav-link has-submenu {{ request()->routeIs('schoolClasses.*') ? 'active' : '' }}"
                         href="javascript:void(0)" data-bs-toggle="collapse" data-bs-target="#schoolClassesSubmenu"
@@ -258,6 +311,7 @@
                         </li>
                     </ul>
                 </li>
+                @endif
 
                 <li class="nav-item">
                     <a class="nav-link {{ request()->routeIs('studentsByClass.*') ? 'active' : '' }}"
@@ -267,6 +321,7 @@
                     </a>
                 </li>
 
+                @if (auth()->user()->role === 'admin')
                 <li class="nav-item">
                     <a class="nav-link {{ request()->routeIs('attendances.*') ? 'active' : '' }}"
                         href="{{ route('attendances.index') }}">
@@ -274,7 +329,9 @@
                         <span>Faltas</span>
                     </a>
                 </li>
+                @endif
 
+                @if (auth()->user()->role === 'admin')
                 <li class="nav-item">
                     <a class="nav-link {{ request()->routeIs('yearResults.*') ? 'active' : '' }}"
                         href="{{ route('yearResults.index') }}">
@@ -282,6 +339,7 @@
                         <span>Fim do ano lectivo</span>
                     </a>
                 </li>
+                @endif
 
                 <li class="nav-item">
                     <a class="nav-link {{ request()->routeIs('pauta.*') ? 'active' : '' }}"
@@ -291,6 +349,7 @@
                     </a>
                 </li>
 
+                @if (auth()->user()->role === 'admin')
                 <li class="nav-item">
                     <a class="nav-link has-submenu {{ request()->routeIs('rooms.*') ? 'active' : '' }}"
                         href="javascript:void(0)" data-bs-toggle="collapse" data-bs-target="#roomsSubmenu"
@@ -315,9 +374,12 @@
                         </li>
                     </ul>
                 </li>
+                @endif
             </ul>
         </div>
+        @endif
 
+        @if (auth()->user()->role === 'admin')
         {{-- Secção do corpo docente. --}}
         <div class="menu-section">
             <div class="menu-section-title">Corpo Docente</div>
@@ -373,6 +435,7 @@
                 </li>
             </ul>
         </div>
+        @endif
 
     </nav>
 </aside>

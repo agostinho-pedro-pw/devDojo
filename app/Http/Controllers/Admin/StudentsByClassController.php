@@ -16,6 +16,12 @@ class StudentsByClassController extends Controller
     // Mostra as matrículas da turma que tem atribuições no ano letivo escolhido.
     public function index(Request $request): View
     {
+        $professorId = null;
+        if ($request->user()->role === 'professor') {
+            $professorId = $request->user()->professor?->id;
+            abort_if($professorId === null, 403);
+        }
+
         $filters = $request->validate([
             'academic_year_id' => ['nullable', 'integer', Rule::exists('academic_years', 'id')],
             'school_class_id' => ['nullable', 'integer', Rule::exists('school_classes', 'id')],
@@ -23,12 +29,23 @@ class StudentsByClassController extends Controller
 
         $academicYearId = (string) ($filters['academic_year_id'] ?? '');
         $schoolClassId = (string) ($filters['school_class_id'] ?? '');
+        $assignmentsQuery = TeachingAssignment::query();
+
+        if ($professorId !== null) {
+            $assignmentsQuery->where('professor_id', $professorId);
+        }
+
         $schoolClassIds = $academicYearId === ''
             ? collect()
-            : TeachingAssignment::query()
+            : $assignmentsQuery
                 ->where('academic_year_id', $academicYearId)
                 ->distinct()
                 ->pluck('school_class_id');
+
+        if ($professorId !== null && $schoolClassId !== ''
+            && ! $schoolClassIds->contains((int) $schoolClassId)) {
+            abort(403);
+        }
 
         $schoolClasses = SchoolClass::query()
             ->whereIn('id', $schoolClassIds)
@@ -53,7 +70,18 @@ class StudentsByClassController extends Controller
         }
 
         return view('admin.studentsByClass.list.index', [
-            'academicYears' => AcademicYear::orderBy('designation')->get(),
+            'academicYears' => AcademicYear::query()
+                ->when(
+                    $professorId !== null,
+                    fn ($query) => $query->whereIn(
+                        'id',
+                        TeachingAssignment::query()
+                            ->where('professor_id', $professorId)
+                            ->select('academic_year_id')
+                    )
+                )
+                ->orderBy('designation')
+                ->get(),
             'schoolClasses' => $schoolClasses,
             'registrations' => $registrations,
             'academicYearId' => $academicYearId,

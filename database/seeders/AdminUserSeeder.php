@@ -15,6 +15,7 @@ class AdminUserSeeder extends Seeder
         User::factory()->create([
             'name' => 'Administrador',
             'username' => 'admin@sgschool.com',
+            'role' => 'admin',
             'password' => 'Admin@2026',
         ]);
     }

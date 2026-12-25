@@ -16,41 +16,52 @@ class ScoreController extends Controller
     // Lista os alunos e as notas da atribuição e do trimestre escolhidos.
     public function index(Request $request): View
     {
+        $professorId = $this->professorId($request);
         $filters = $request->validate([
             'teaching_assignment_id' => [
                 'nullable',
                 'integer',
-                Rule::exists('teaching_assignments', 'id'),
             ],
             'trimester' => ['nullable', 'integer', Rule::in([1, 2, 3])],
         ]);
 
         $assignmentId = (string) ($filters['teaching_assignment_id'] ?? '');
         $trimester = (string) ($filters['trimester'] ?? '');
-        $teachingAssignments = TeachingAssignment::with([
+        $assignmentsQuery = TeachingAssignment::with([
             'professor',
             'subject',
             'schoolClass.classLevel',
             'academicYear',
-        ])->orderBy('academic_year_id')->orderBy('school_class_id')->get();
+        ]);
 
+        if ($professorId !== null) {
+            $assignmentsQuery->where('professor_id', $professorId);
+        }
+
+        $teachingAssignments = $assignmentsQuery
+            ->orderBy('academic_year_id')
+            ->orderBy('school_class_id')
+            ->get();
         $registrations = collect();
         $scoresByRegistration = collect();
 
-        if ($assignmentId !== '' && $trimester !== '') {
+        if ($assignmentId !== '') {
             $teachingAssignment = $teachingAssignments->firstWhere('id', (int) $assignmentId);
+            abort_if($teachingAssignment === null, 403);
 
-            $registrations = Registration::query()
-                ->where('schoolClassId', $teachingAssignment->school_class_id)
-                ->orderBy('fullName')
-                ->orderBy('studentId')
-                ->get();
+            if ($trimester !== '') {
+                $registrations = Registration::query()
+                    ->where('schoolClassId', $teachingAssignment->school_class_id)
+                    ->orderBy('fullName')
+                    ->orderBy('studentId')
+                    ->get();
 
-            $scoresByRegistration = Score::query()
-                ->where('teaching_assignment_id', $assignmentId)
-                ->where('trimester', $trimester)
-                ->get()
-                ->keyBy('registration_id');
+                $scoresByRegistration = Score::query()
+                    ->where('teaching_assignment_id', $assignmentId)
+                    ->where('trimester', $trimester)
+                    ->get()
+                    ->keyBy('registration_id');
+            }
         }
 
         return view('admin.scores.list.index', [
@@ -65,16 +76,22 @@ class ScoreController extends Controller
     // Valida e guarda a nota de um aluno da turma.
     public function store(Request $request): RedirectResponse
     {
+        $professorId = $this->professorId($request);
+        $assignmentData = $request->validate([
+            'teaching_assignment_id' => ['required', 'integer', 'exists:teaching_assignments,id'],
+        ]);
+        $teachingAssignment = TeachingAssignment::findOrFail($assignmentData['teaching_assignment_id']);
+        $this->authorizeAssignment($teachingAssignment, $professorId);
+
         $validated = $request->validate([
             'registration_id' => [
                 'required',
                 'integer',
                 'exists:registrations,id',
                 Rule::unique('scores', 'registration_id')
-                    ->where('teaching_assignment_id', $request->input('teaching_assignment_id'))
+                    ->where('teaching_assignment_id', $teachingAssignment->id)
                     ->where('trimester', $request->input('trimester')),
             ],
-            'teaching_assignment_id' => ['required', 'integer', 'exists:teaching_assignments,id'],
             'trimester' => ['required', 'integer', Rule::in([1, 2, 3])],
             'mac' => ['required', 'numeric', 'min:0', 'max:20'],
             'npt' => ['required', 'numeric', 'min:0', 'max:20'],
@@ -86,7 +103,7 @@ class ScoreController extends Controller
             'registration_id.unique' => 'Este aluno já tem nota lançada neste trimestre.',
         ]);
 
-        $teachingAssignment = TeachingAssignment::findOrFail($validated['teaching_assignment_id']);
+        $validated['teaching_assignment_id'] = $teachingAssignment->id;
         $registration = Registration::findOrFail($validated['registration_id']);
 
         if ((int) $registration->schoolClassId !== (int) $teachingAssignment->school_class_id) {
@@ -104,6 +121,14 @@ class ScoreController extends Controller
     // Atualiza as notas de uma linha da tabela.
     public function update(Request $request, Score $score): RedirectResponse
     {
+        $professorId = $this->professorId($request);
+        $teachingAssignment = $score->teachingAssignment;
+        $this->authorizeAssignment($teachingAssignment, $professorId);
+        if ($professorId !== null
+            && (int) $score->registration->schoolClassId !== (int) $teachingAssignment->school_class_id) {
+            abort(403);
+        }
+
         $validated = $request->validate([
             'mac' => ['required', 'numeric', 'min:0', 'max:20'],
             'npt' => ['required', 'numeric', 'min:0', 'max:20'],
@@ -121,8 +146,16 @@ class ScoreController extends Controller
     }
 
     // Elimina a nota selecionada.
-    public function destroy(Score $score): RedirectResponse
+    public function destroy(Request $request, Score $score): RedirectResponse
     {
+        $professorId = $this->professorId($request);
+        $teachingAssignment = $score->teachingAssignment;
+        $this->authorizeAssignment($teachingAssignment, $professorId);
+        if ($professorId !== null
+            && (int) $score->registration->schoolClassId !== (int) $teachingAssignment->school_class_id) {
+            abort(403);
+        }
+
         $assignmentId = $score->teaching_assignment_id;
         $trimester = $score->trimester;
         $score->delete();
@@ -137,5 +170,24 @@ class ScoreController extends Controller
             'teaching_assignment_id' => $assignmentId,
             'trimester' => $trimester,
         ]);
+    }
+
+    private function professorId(Request $request): ?int
+    {
+        if ($request->user()->role !== 'professor') {
+            return null;
+        }
+
+        $professorId = $request->user()->professor?->id;
+        abort_if($professorId === null, 403);
+
+        return (int) $professorId;
+    }
+
+    private function authorizeAssignment(TeachingAssignment $assignment, ?int $professorId): void
+    {
+        if ($professorId !== null) {
+            abort_unless((int) $assignment->professor_id === $professorId, 403);
+        }
     }
 }

@@ -121,8 +121,10 @@
                                     <th scope="col">N.º estudante</th>
                                     <th scope="col">Nome</th>
                                     <th scope="col">Género</th>
-                                    <th scope="col">Telefone do encarregado</th>
-                                    <th scope="col" class="text-center no-print">Ações</th>
+                                    @if (auth()->user()->role !== 'professor')
+                                        <th scope="col">Telefone do encarregado</th>
+                                        <th scope="col" class="text-center no-print">Ações</th>
+                                    @endif
                                 </tr>
                             </thead>
                             <tbody>
@@ -144,22 +146,25 @@
                                         <td>{{ $registration->studentId }}</td>
                                         <td>{{ $registration->fullName }}</td>
                                         <td>{{ $registration->gender ?? '—' }}</td>
-                                        <td>{{ $registration->guardianPhone ?? '—' }}</td>
-                                        <td class="text-center no-print">
-                                            <a href="{{ route('registrations.show', $registration) }}"
-                                                class="btn-action btn-view" title="Detalhes" aria-label="Detalhes">
-                                                <i class="bi bi-eye" aria-hidden="true"></i>
-                                            </a>
-                                            <a href="{{ route('registrations.reportCard', [
-                                                'registration' => $registration,
-                                                'academic_year_id' => $academicYearId,
-                                            ]) }}" class="btn btn-sm btn-outline-secondary" title="Boletim"
-                                                aria-label="Boletim">Boletim</a>
-                                        </td>
+                                        @if (auth()->user()->role !== 'professor')
+                                            <td>{{ $registration->guardianPhone ?? '—' }}</td>
+                                            <td class="text-center no-print">
+                                                <a href="{{ route('registrations.show', $registration) }}"
+                                                    class="btn-action btn-view" title="Detalhes" aria-label="Detalhes">
+                                                    <i class="bi bi-eye" aria-hidden="true"></i>
+                                                </a>
+                                                <a href="{{ route('registrations.reportCard', [
+                                                    'registration' => $registration,
+                                                    'academic_year_id' => $academicYearId,
+                                                ]) }}" class="btn btn-sm btn-outline-secondary" title="Boletim"
+                                                    aria-label="Boletim">Boletim</a>
+                                            </td>
+                                        @endif
                                     </tr>
                                 @empty
                                     <tr>
-                                        <td colspan="7" class="text-center text-muted py-4">
+                                        <td colspan="{{ auth()->user()->role === 'professor' ? 5 : 7 }}"
+                                            class="text-center text-muted py-4">
                                             @if ($selectedSchoolClass)
                                                 Nenhum aluno encontrado nesta turma.
                                             @elseif ($classIsUnavailable)

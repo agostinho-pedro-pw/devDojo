@@ -12,6 +12,7 @@ class Professor extends Model
 
     protected $fillable = [
         'subject_id',
+        'user_id',
         'fullName',
         'employeeNumber',
         'idCard',
@@ -26,5 +27,10 @@ class Professor extends Model
     public function subject(): BelongsTo
     {
         return $this->belongsTo(Subject::class, 'subject_id');
+    }
+
+    public function user(): BelongsTo
+    {
+        return $this->belongsTo(User::class);
     }
 }

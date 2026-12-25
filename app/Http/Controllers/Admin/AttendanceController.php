@@ -17,25 +17,32 @@ class AttendanceController extends Controller
 {
     public function index(Request $request): View
     {
+        $professorId = $this->professorId($request);
         $filters = $request->validate([
             'teaching_assignment_id' => [
                 'nullable',
                 'integer',
-                Rule::exists('teaching_assignments', 'id'),
             ],
             'date' => ['nullable', 'date'],
         ]);
 
         $assignmentId = (string) ($filters['teaching_assignment_id'] ?? '');
         $date = (string) ($filters['date'] ?? '');
-        $assignments = TeachingAssignment::query()
-            ->with(['subject', 'schoolClass.classLevel', 'academicYear'])
+        $assignmentsQuery = TeachingAssignment::query()
+            ->with(['subject', 'schoolClass.classLevel', 'academicYear']);
+
+        if ($professorId !== null) {
+            $assignmentsQuery->where('professor_id', $professorId);
+        }
+
+        $assignments = $assignmentsQuery
             ->orderBy('academic_year_id')
             ->orderBy('school_class_id')
             ->get();
         $selectedAssignment = $assignmentId === ''
             ? null
             : $assignments->firstWhere('id', (int) $assignmentId);
+        abort_if($assignmentId !== '' && $selectedAssignment === null, 403);
         $registrations = collect();
         $attendanceByRegistration = collect();
         $totalsByRegistration = collect();
@@ -77,8 +84,15 @@ class AttendanceController extends Controller
 
     public function store(Request $request): RedirectResponse
     {
-        $validated = $request->validate([
+        $professorId = $this->professorId($request);
+        $assignmentData = $request->validate([
             'teaching_assignment_id' => ['required', 'integer', 'exists:teaching_assignments,id'],
+        ]);
+        $assignmentId = (int) $assignmentData['teaching_assignment_id'];
+        $assignment = TeachingAssignment::findOrFail($assignmentId);
+        $this->authorizeAssignment($assignment, $professorId);
+
+        $validated = $request->validate([
             'date' => ['required', 'date'],
             'absent_registration_ids' => ['nullable', 'array'],
             'absent_registration_ids.*' => [
@@ -90,7 +104,6 @@ class AttendanceController extends Controller
             'justified.*' => ['boolean'],
         ]);
 
-        $assignmentId = (int) $validated['teaching_assignment_id'];
         $date = $validated['date'];
         $absentIds = array_map(
             'intval',
@@ -102,12 +115,14 @@ class AttendanceController extends Controller
             $assignmentId,
             $date,
             $absentIds,
-            $justifiedByRegistration
+            $justifiedByRegistration,
+            $professorId
         ): void {
             $assignment = TeachingAssignment::query()
                 ->whereKey($assignmentId)
                 ->lockForUpdate()
                 ->firstOrFail();
+            $this->authorizeAssignment($assignment, $professorId);
             $registeredIds = Registration::query()
                 ->where('schoolClassId', $assignment->school_class_id)
                 ->whereIn('id', $absentIds)
@@ -143,5 +158,24 @@ class AttendanceController extends Controller
                 'date' => $date,
             ])
             ->with('success', 'Faltas guardadas com sucesso.');
+    }
+
+    private function professorId(Request $request): ?int
+    {
+        if ($request->user()->role !== 'professor') {
+            return null;
+        }
+
+        $professorId = $request->user()->professor?->id;
+        abort_if($professorId === null, 403);
+
+        return (int) $professorId;
+    }
+
+    private function authorizeAssignment(TeachingAssignment $assignment, ?int $professorId): void
+    {
+        if ($professorId !== null) {
+            abort_unless((int) $assignment->professor_id === $professorId, 403);
+        }
     }
 }

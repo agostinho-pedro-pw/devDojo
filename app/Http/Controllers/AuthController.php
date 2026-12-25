@@ -43,7 +43,15 @@ class AuthController extends Controller
 
         $request->session()->regenerate();
 
-        return redirect()->intended(route('dashboard'));
+        $user = $request->user();
+        $destination = match ($user->role) {
+            'admin' => 'dashboard',
+            'secretaria' => 'enrollments.index',
+            'professor' => 'studentsByClass.index',
+            default => 'admin.profile',
+        };
+
+        return redirect()->route($destination);
     }
 
     /**

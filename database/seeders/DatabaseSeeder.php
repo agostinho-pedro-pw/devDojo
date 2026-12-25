@@ -14,6 +14,7 @@ class DatabaseSeeder extends Seeder
         // Mantém a ordem necessária para respeitar as chaves estrangeiras.
         $this->call([
             AdminUserSeeder::class,
+            SecretaryUserSeeder::class,
             AcademicYearSeeder::class,
             CourseSeeder::class,
             ClassLevelSeeder::class,
@@ -23,6 +24,7 @@ class DatabaseSeeder extends Seeder
             ProfessorSeeder::class,
             CurriculumSeeder::class,
             TeachingAssignmentSeeder::class,
+            ProfessorUserSeeder::class,
             EnrollmentSeeder::class,
             PaymentSeeder::class,
             RegistrationSeeder::class,

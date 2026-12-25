@@ -11,6 +11,11 @@ return new class extends Migration
     {
         Schema::create('professors', function (Blueprint $table) {
             $table->id();
+            $table->foreignId('user_id')
+                ->nullable()
+                ->unique()
+                ->constrained('users')
+                ->nullOnDelete();
             // A disciplina tem de existir antes do professor.
             $table->foreignId('subject_id')
                 ->constrained('subjects')

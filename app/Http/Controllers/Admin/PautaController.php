@@ -74,6 +74,8 @@ class PautaController extends Controller
         YearResultCalculator $calculator,
         bool $required = false
     ): array {
+        $professorId = $this->professorId($request);
+
         $requiredOrNullable = $required ? 'required' : 'nullable';
         $filters = $request->validate([
             'academic_year_id' => [
@@ -96,22 +98,50 @@ class PautaController extends Controller
         $academicYearId = (string) ($filters['academic_year_id'] ?? '');
         $schoolClassId = (string) ($filters['school_class_id'] ?? '');
         $period = (string) ($filters['period'] ?? '');
-        $academicYears = AcademicYear::query()->orderBy('designation')->get();
+        $academicYearsQuery = AcademicYear::query();
+        if ($professorId !== null) {
+            $academicYearsQuery->whereIn(
+                'id',
+                TeachingAssignment::query()
+                    ->where('professor_id', $professorId)
+                    ->select('academic_year_id')
+            );
+        }
+        $academicYears = $academicYearsQuery->orderBy('designation')->get();
+
+        if ($professorId !== null && $academicYearId !== ''
+            && ! $academicYears->contains('id', (int) $academicYearId)) {
+            abort(403);
+        }
+
         $schoolClassIds = collect();
 
         if ($academicYearId !== '') {
-            $schoolClassIds = TeachingAssignment::query()
-                ->where('academic_year_id', $academicYearId)
-                ->distinct()
-                ->pluck('school_class_id')
-                ->merge(
-                    YearResult::query()
-                        ->where('academic_year_id', $academicYearId)
-                        ->distinct()
-                        ->pluck('school_class_id')
-                )
-                ->unique()
-                ->values();
+            $assignmentsQuery = TeachingAssignment::query()
+                ->where('academic_year_id', $academicYearId);
+
+            if ($professorId !== null) {
+                $assignmentsQuery->where('professor_id', $professorId);
+            }
+
+            $schoolClassIds = $assignmentsQuery->distinct()->pluck('school_class_id');
+
+            if ($professorId === null) {
+                $schoolClassIds = $schoolClassIds
+                    ->merge(
+                        YearResult::query()
+                            ->where('academic_year_id', $academicYearId)
+                            ->distinct()
+                            ->pluck('school_class_id')
+                    )
+                    ->unique()
+                    ->values();
+            }
+        }
+
+        if ($professorId !== null && $schoolClassId !== ''
+            && ! $schoolClassIds->contains((int) $schoolClassId)) {
+            abort(403);
         }
 
         $schoolClasses = SchoolClass::query()
@@ -268,5 +298,17 @@ class PautaController extends Controller
             ],
             'schoolName' => 'sgSchool',
         ];
+    }
+
+    private function professorId(Request $request): ?int
+    {
+        if ($request->user()->role !== 'professor') {
+            return null;
+        }
+
+        $professorId = $request->user()->professor?->id;
+        abort_if($professorId === null, 403);
+
+        return (int) $professorId;
     }
 }
