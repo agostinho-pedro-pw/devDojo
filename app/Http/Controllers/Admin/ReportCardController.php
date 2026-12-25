@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\AcademicYear;
 use App\Models\Registration;
+use App\Models\TeachingAssignment;
 use App\Models\YearResult;
 use App\Services\YearResultCalculator;
 use Barryvdh\DomPDF\Facade\Pdf;
@@ -24,17 +25,43 @@ class ReportCardController extends Controller
             'academic_year_id' => ['required', 'integer', Rule::exists('academic_years', 'id')],
         ]);
         $academicYear = AcademicYear::query()->findOrFail($validated['academic_year_id']);
-        $yearResult = YearResult::query()
-            ->with('schoolClass.classLevel', 'schoolClass.course')
-            ->where('registration_id', $registration->id)
-            ->where('academic_year_id', $academicYear->id)
-            ->first();
+        $yearResult = $this->yearResultFor($registration, $academicYear);
+
+        return $this->download($registration, $academicYear, $yearResult, $calculator);
+    }
+
+    public function showMine(Request $request, YearResultCalculator $calculator): Response
+    {
+        // A matrícula é resolvida pela sessão, nunca por um ID fornecido no URL.
+        $registration = $request->user()->registration()->firstOrFail();
+        $validated = $request->validate([
+            'academic_year_id' => ['required', 'integer', Rule::exists('academic_years', 'id')],
+        ]);
+        $academicYear = AcademicYear::query()->findOrFail($validated['academic_year_id']);
+        $yearResult = $this->yearResultFor($registration, $academicYear);
         $schoolClass = $yearResult?->schoolClass
             ?? $registration->schoolClass()->with(['classLevel', 'course'])->first();
 
-        if ($schoolClass === null) {
-            abort(404, 'O aluno não tem turma associada.');
-        }
+        abort_if($schoolClass === null, 404, 'O aluno não tem turma associada.');
+        $hasClassAssignments = TeachingAssignment::query()
+            ->where('academic_year_id', $academicYear->id)
+            ->where('school_class_id', $schoolClass->id)
+            ->exists();
+        abort_unless($yearResult !== null || $hasClassAssignments, 403);
+
+        return $this->download($registration, $academicYear, $yearResult, $calculator);
+    }
+
+    private function download(
+        Registration $registration,
+        AcademicYear $academicYear,
+        ?YearResult $yearResult,
+        YearResultCalculator $calculator
+    ): Response {
+        $schoolClass = $yearResult?->schoolClass
+            ?? $registration->schoolClass()->with(['classLevel', 'course'])->first();
+
+        abort_if($schoolClass === null, 404, 'O aluno não tem turma associada.');
 
         $calculation = $calculator->calculateForClass(
             new EloquentCollection([$registration]),
@@ -54,5 +81,14 @@ class ReportCardController extends Controller
         return $pdf->download(
             'boletim-'.$registration->studentId.'-'.str_replace('/', '-', $academicYear->designation).'.pdf'
         );
+    }
+
+    private function yearResultFor(Registration $registration, AcademicYear $academicYear): ?YearResult
+    {
+        return YearResult::query()
+            ->with('schoolClass.classLevel', 'schoolClass.course')
+            ->where('registration_id', $registration->id)
+            ->where('academic_year_id', $academicYear->id)
+            ->first();
     }
 }

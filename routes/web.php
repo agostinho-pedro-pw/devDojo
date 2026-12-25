@@ -15,11 +15,17 @@ Route::post('/logout', [AuthController::class, 'logout'])
     ->name('logout');
 
 Route::middleware('auth')->group(function (): void {
-    Route::get('/profile', [AccountController::class, 'profile'])->name('admin.profile');
-    Route::get('/settings', [AccountController::class, 'settings'])->name('admin.settings');
+    Route::middleware('role:admin,secretaria,professor')->group(function (): void {
+        Route::get('/profile', [AccountController::class, 'profile'])->name('admin.profile');
+        Route::get('/help', [AccountController::class, 'help'])->name('admin.help');
+    });
+
+    Route::get('/settings', [AccountController::class, 'settings'])
+        ->middleware('role:admin,secretaria,professor,aluno')
+        ->name('admin.settings');
     Route::post('/settings/password', [AccountController::class, 'updatePassword'])
+        ->middleware('role:admin,secretaria,professor,aluno')
         ->name('admin.settings.password');
-    Route::get('/help', [AccountController::class, 'help'])->name('admin.help');
 });
 
 Route::get('/home', [IndexController::class, 'index'])->name('homePage');

@@ -30,6 +30,7 @@ class DatabaseSeeder extends Seeder
             RegistrationSeeder::class,
             ScoreSeeder::class,
             AttendanceSeeder::class,
+            StudentUserSeeder::class,
         ]);
     }
 }

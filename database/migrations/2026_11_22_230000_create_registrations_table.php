@@ -10,6 +10,11 @@ return new class extends Migration
     {
         Schema::create('registrations', function (Blueprint $table) {
             $table->id();
+            $table->foreignId('user_id')
+                ->nullable()
+                ->unique()
+                ->constrained('users')
+                ->nullOnDelete();
             $table->string('fullName')->nullable();
             $table->string('studentId', 8);
             $table->unique('studentId', 'registrations_student_id_unique');

@@ -27,6 +27,11 @@ class User extends Authenticatable
         return $this->hasOne(Professor::class);
     }
 
+    public function registration(): HasOne
+    {
+        return $this->hasOne(Registration::class);
+    }
+
     /**
      * Get the attributes that should be cast.
      *

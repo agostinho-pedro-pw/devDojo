@@ -28,6 +28,7 @@ class Registration extends Model
     // Campos que o controller pode guardar ou atualizar.
     protected $fillable = [
         'fullName',
+        'user_id',
         'studentId',
         'dateOfBirth',
         'idCard',
@@ -49,6 +50,11 @@ class Registration extends Model
         return $this->belongsTo(Course::class, 'courseId', 'id');
     }
 
+    public function user(): BelongsTo
+    {
+        return $this->belongsTo(User::class);
+    }
+
     public function schoolClass(): BelongsTo
     {
         return $this->belongsTo(SchoolClass::class, 'schoolClassId', 'id');
@@ -57,6 +63,11 @@ class Registration extends Model
     public function attendances(): HasMany
     {
         return $this->hasMany(Attendance::class);
+    }
+
+    public function scores(): HasMany
+    {
+        return $this->hasMany(Score::class);
     }
 
     public function yearResults(): HasMany

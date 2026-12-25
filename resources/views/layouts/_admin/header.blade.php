@@ -28,21 +28,25 @@
                 <i class="bi bi-chevron-down ms-2" aria-hidden="true"></i>
             </button>
             <ul class="dropdown-menu dropdown-menu-end">
+                @if (auth()->user()->role !== 'aluno')
                 <li>
                     <a class="dropdown-item" href="{{ route('admin.profile') }}">
                         <i class="bi bi-person me-2" aria-hidden="true"></i>Perfil
                     </a>
                 </li>
+                @endif
                 <li>
                     <a class="dropdown-item" href="{{ route('admin.settings') }}">
                         <i class="bi bi-gear me-2" aria-hidden="true"></i>Definições
                     </a>
                 </li>
+                @if (auth()->user()->role !== 'aluno')
                 <li>
                     <a class="dropdown-item" href="{{ route('admin.help') }}">
                         <i class="bi bi-question-circle me-2" aria-hidden="true"></i>Ajuda
                     </a>
                 </li>
+                @endif
                 <li>
                     <hr class="dropdown-divider">
                 </li>

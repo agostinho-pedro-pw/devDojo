@@ -61,6 +61,14 @@ class RoleAccessTest extends TestCase
             ->assertForbidden();
 
         $this->get(route('enrollments.index'))->assertForbidden();
+
+        if ($role === 'aluno') {
+            $this->get(route('admin.profile'))->assertForbidden();
+            $this->get(route('admin.settings'))->assertOk();
+
+            return;
+        }
+
         $this->get(route('admin.profile'))
             ->assertOk()
             ->assertDontSee('Utilizadores')

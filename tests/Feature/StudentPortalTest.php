@@ -1,0 +1,323 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\AcademicYear;
+use App\Models\Attendance;
+use App\Models\ClassLevel;
+use App\Models\Course;
+use App\Models\Curriculum;
+use App\Models\Enrollment;
+use App\Models\Professor;
+use App\Models\Registration;
+use App\Models\SchoolClass;
+use App\Models\Score;
+use App\Models\Subject;
+use App\Models\TeachingAssignment;
+use App\Models\User;
+use Database\Seeders\StudentUserSeeder;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Hash;
+use Tests\TestCase;
+
+class StudentPortalTest extends TestCase
+{
+    use RefreshDatabase;
+
+    public function test_direct_registration_creates_a_student_account(): void
+    {
+        $data = $this->createAcademicData('A', '2026/2027');
+        $secretary = User::factory()->create(['role' => 'secretaria']);
+
+        $this->actingAs($secretary)
+            ->post(route('registrations.store'), [
+                'fullName' => 'Aluno Directo',
+                'email' => 'aluno.directo@example.com',
+                'courseId' => $data['course']->id,
+                'schoolClassId' => $data['schoolClass']->id,
+                'period' => 'manha',
+            ])
+            ->assertRedirect(route('registrations.index'));
+
+        $registration = Registration::query()->where('email', 'aluno.directo@example.com')->firstOrFail();
+        $user = $registration->user;
+
+        $this->assertNotNull($user);
+        $this->assertSame('aluno', $user->role);
+        $this->assertSame($registration->id, $user->registration->id);
+        $this->assertTrue(Hash::check('Aluno@2026', $user->password));
+    }
+
+    public function test_accepting_an_enrollment_creates_and_links_the_student_account(): void
+    {
+        $data = $this->createAcademicData('B', '2026/2027');
+        $enrollment = Enrollment::factory()->create([
+            'fullName' => 'Aluno da Candidatura',
+            'email' => 'candidato@example.com',
+            'course_id' => $data['course']->id,
+            'academic_year_id' => $data['academicYear']->id,
+            'status' => Enrollment::APPROVED_STATUS,
+        ]);
+        $enrollment->payment()->update(['status' => 'pago']);
+        $secretary = User::factory()->create(['role' => 'secretaria']);
+
+        $this->actingAs($secretary)
+            ->post(route('registrations.store'), [
+                'enrollment' => $enrollment->id,
+                'courseId' => $data['course']->id,
+                'schoolClassId' => $data['schoolClass']->id,
+                'period' => 'manha',
+            ])
+            ->assertRedirect(route('registrations.index'));
+
+        $registration = Registration::query()->where('email', 'candidato@example.com')->firstOrFail();
+        $this->assertSame('aluno', $registration->user->role);
+        $this->assertTrue(Hash::check('Aluno@2026', $registration->user->password));
+        $this->assertSame(Enrollment::ACCEPTED_STATUS, $enrollment->fresh()->status);
+    }
+
+    public function test_enrollment_is_not_created_when_its_email_belongs_to_another_account(): void
+    {
+        $data = $this->createAcademicData('C', '2026/2027');
+        $enrollment = Enrollment::factory()->create([
+            'email' => 'secretaria@example.com',
+            'course_id' => $data['course']->id,
+            'academic_year_id' => $data['academicYear']->id,
+            'status' => Enrollment::APPROVED_STATUS,
+        ]);
+        $enrollment->payment()->update(['status' => 'pago']);
+        User::factory()->create([
+            'username' => 'secretaria@example.com',
+            'role' => 'secretaria',
+        ]);
+        $secretary = User::factory()->create(['role' => 'secretaria']);
+
+        $this->actingAs($secretary)
+            ->post(route('registrations.store'), [
+                'enrollment' => $enrollment->id,
+                'courseId' => $data['course']->id,
+                'schoolClassId' => $data['schoolClass']->id,
+                'period' => 'manha',
+            ])
+            ->assertSessionHasErrors([
+                'email' => 'Este email já está associado a outra conta.',
+            ]);
+
+        $this->assertDatabaseMissing('registrations', ['idCard' => $enrollment->idCard]);
+        $this->assertSame(Enrollment::APPROVED_STATUS, $enrollment->fresh()->status);
+    }
+
+    public function test_student_portal_only_shows_the_authenticated_students_data(): void
+    {
+        $ownData = $this->createAcademicData('D', '2026/2027');
+        $otherData = $this->createAcademicData('E', '2027/2028');
+        $own = $this->createStudent($ownData, 'aluno.portal@example.com', 'Aluno do Portal', 'AL-10126');
+        $other = $this->createStudent(
+            $otherData,
+            'outro.aluno@example.com',
+            'Aluno de Outra Turma',
+            'AL-10226'
+        );
+        Score::create([
+            'registration_id' => $own['registration']->id,
+            'teaching_assignment_id' => $ownData['assignment']->id,
+            'trimester' => 1,
+            'mac' => 17,
+            'npt' => 18,
+        ]);
+        Score::create([
+            'registration_id' => $other['registration']->id,
+            'teaching_assignment_id' => $otherData['assignment']->id,
+            'trimester' => 1,
+            'mac' => 5,
+            'npt' => 6,
+        ]);
+        Attendance::create([
+            'registration_id' => $own['registration']->id,
+            'teaching_assignment_id' => $ownData['assignment']->id,
+            'date' => '2026-10-01',
+            'justified' => false,
+        ]);
+        Attendance::create([
+            'registration_id' => $other['registration']->id,
+            'teaching_assignment_id' => $otherData['assignment']->id,
+            'date' => '2026-10-02',
+            'justified' => false,
+        ]);
+
+        $this->actingAs($own['user'])
+            ->get(route('student.portal.index', ['registration_id' => $other['registration']->id]))
+            ->assertOk()
+            ->assertSee('Aluno do Portal')
+            ->assertSee('Disciplina D')
+            ->assertSee('17,50')
+            ->assertDontSee('Aluno de Outra Turma')
+            ->assertDontSee('Disciplina E')
+            ->assertDontSee('5,50');
+
+        $this->get(route('registrations.show', $other['registration']))->assertForbidden();
+    }
+
+    public function test_student_can_download_only_their_own_report_card(): void
+    {
+        $ownData = $this->createAcademicData('F', '2026/2027');
+        $otherData = $this->createAcademicData('G', '2027/2028');
+        $own = $this->createStudent($ownData, 'aluno.pdf@example.com', 'Aluno PDF', 'AL-10326');
+        $other = $this->createStudent(
+            $otherData,
+            'outro.pdf@example.com',
+            'Outro Aluno PDF',
+            'AL-10426'
+        );
+
+        $response = $this->actingAs($own['user'])
+            ->get(route('student.portal.reportCard', [
+                'academic_year_id' => $ownData['academicYear']->id,
+                'registration_id' => $other['registration']->id,
+            ]))
+            ->assertOk()
+            ->assertHeader('content-type', 'application/pdf');
+
+        $this->assertStringContainsString(
+            $own['registration']->studentId,
+            $response->headers->get('content-disposition')
+        );
+        $this->assertStringNotContainsString(
+            $other['registration']->studentId,
+            $response->headers->get('content-disposition')
+        );
+
+        $this->get(route('student.portal.reportCard', [
+            'academic_year_id' => $otherData['academicYear']->id,
+        ]))->assertForbidden();
+    }
+
+    public function test_student_can_change_only_their_password_and_cannot_open_admin_pages(): void
+    {
+        $user = User::factory()->create([
+            'username' => 'aluno.password@example.com',
+            'role' => 'aluno',
+            'password' => 'Aluno@2026',
+        ]);
+
+        $this->actingAs($user)
+            ->get(route('admin.settings'))
+            ->assertOk()
+            ->assertSee('Alterar palavra-passe')
+            ->assertDontSee('Perfil')
+            ->assertDontSee('Ajuda');
+
+        $this->get(route('admin.profile'))->assertForbidden();
+        $this->get(route('admin.help'))->assertForbidden();
+        $this->get(route('dashboard'))->assertForbidden();
+        $this->get(route('registrations.index'))->assertForbidden();
+
+        $this->post(route('admin.settings.password'), [
+            'current_password' => 'Aluno@2026',
+            'password' => 'NovaSenha@2026',
+            'password_confirmation' => 'NovaSenha@2026',
+        ])->assertRedirect();
+
+        $this->assertTrue(Hash::check('NovaSenha@2026', $user->fresh()->password));
+    }
+
+    public function test_student_seeder_links_an_account_to_a_registration_with_scores(): void
+    {
+        $data = $this->createAcademicData('H', '2026/2027');
+        $student = $this->createStudent(
+            $data,
+            'aluno.inicial@example.com',
+            'Aluno Semeado',
+            'AL-10526'
+        );
+        Score::create([
+            'registration_id' => $student['registration']->id,
+            'teaching_assignment_id' => $data['assignment']->id,
+            'trimester' => 1,
+            'mac' => 13,
+            'npt' => 15,
+        ]);
+
+        $this->seed(StudentUserSeeder::class);
+
+        $user = User::query()->where('username', 'aluno@sgschool.com')->firstOrFail();
+        $this->assertSame('aluno', $user->role);
+        $this->assertSame($student['registration']->id, $user->registration->id);
+        $this->assertSame('aluno@sgschool.com', $user->registration->email);
+        $this->assertTrue(Hash::check('Aluno@2026', $user->password));
+        $this->assertTrue($user->registration->scores()->exists());
+    }
+
+    /**
+     * @return array{
+     *     course: Course,
+     *     academicYear: AcademicYear,
+     *     schoolClass: SchoolClass,
+     *     assignment: TeachingAssignment
+     * }
+     */
+    private function createAcademicData(string $suffix, string $year): array
+    {
+        $course = Course::create([
+            'courseCode' => 'C-'.$suffix,
+            'courseName' => 'Curso '.$suffix,
+        ]);
+        $classLevel = ClassLevel::create(['classLevelName' => '10.ª Classe']);
+        $academicYear = AcademicYear::create(['designation' => $year]);
+        $subject = Subject::create([
+            'name' => 'Disciplina '.$suffix,
+            'code' => 'MAT-'.$suffix,
+        ]);
+        $schoolClass = SchoolClass::create([
+            'className' => 'Turma '.$suffix,
+            'course_id' => $course->id,
+            'class_level_id' => $classLevel->classLevelId,
+            'period' => 'manha',
+        ]);
+        $professor = Professor::create([
+            'subject_id' => $subject->id,
+            'fullName' => 'Professor '.$suffix,
+            'idCard' => 'PROF-'.$suffix,
+        ]);
+        $assignment = TeachingAssignment::create([
+            'professor_id' => $professor->id,
+            'subject_id' => $subject->id,
+            'school_class_id' => $schoolClass->id,
+            'academic_year_id' => $academicYear->id,
+        ]);
+        Curriculum::create([
+            'course_id' => $course->id,
+            'class_level_id' => $classLevel->classLevelId,
+            'subject_id' => $subject->id,
+        ]);
+
+        return compact('course', 'academicYear', 'schoolClass', 'assignment');
+    }
+
+    /**
+     * @param  array{course: Course, schoolClass: SchoolClass}  $academicData
+     * @return array{user: User, registration: Registration}
+     */
+    private function createStudent(
+        array $academicData,
+        string $email,
+        string $name,
+        string $studentId
+    ): array {
+        $user = User::factory()->create([
+            'name' => $name,
+            'username' => $email,
+            'role' => 'aluno',
+        ]);
+        $registration = Registration::create([
+            'user_id' => $user->id,
+            'fullName' => $name,
+            'studentId' => $studentId,
+            'courseId' => $academicData['course']->id,
+            'schoolClassId' => $academicData['schoolClass']->id,
+            'email' => $email,
+        ]);
+
+        return compact('user', 'registration');
+    }
+}

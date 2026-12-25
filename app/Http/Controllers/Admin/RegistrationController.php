@@ -8,6 +8,7 @@ use App\Models\Course;
 use App\Models\Enrollment;
 use App\Models\Registration;
 use App\Models\SchoolClass;
+use App\Models\User;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -110,6 +111,8 @@ class RegistrationController extends Controller
     public function store(Request $request): RedirectResponse
     {
         $request->validate([
+            'fullName' => ['required_without:enrollment', 'string', 'max:255'],
+            'email' => ['required_without:enrollment', 'email', 'max:255'],
             'courseId' => 'required|exists:courses,id',
             'schoolClassId' => [
                 'required',
@@ -236,14 +239,14 @@ class RegistrationController extends Controller
     private function storeFromEnrollment(Request $request, Enrollment $enrollment): RedirectResponse
     {
         // Verifica se a candidatura tem algum curso
-        if (!$enrollment->course_id && !$enrollment->courseId2 && !$enrollment->courseId3) {
+        if (! $enrollment->course_id && ! $enrollment->courseId2 && ! $enrollment->courseId3) {
             throw ValidationException::withMessages([
                 'courseId' => 'Esta candidatura não tem cursos associados.',
             ]);
         }
 
         // Cria a matrícula com os dados da candidatura
-        Registration::create(
+        $registration = Registration::create(
             $enrollment->only([
                 'fullName',
                 'dateOfBirth',
@@ -258,6 +261,8 @@ class RegistrationController extends Controller
                 'studentId' => $this->generateStudentId(),
             ] + $this->registrationDetails($request)
         );
+
+        $this->createStudentAccount($registration, $enrollment->email);
 
         // Atualiza o estado da candidatura
         $enrollment->update(['status' => Enrollment::ACCEPTED_STATUS]);
@@ -276,11 +281,11 @@ class RegistrationController extends Controller
         $studentId = session()->pull("registration_student_ids.$token");
 
         // Gera outro número caso o anterior não esteja disponível
-        if (!$studentId || Registration::withTrashed()->where('studentId', $studentId)->exists()) {
+        if (! $studentId || Registration::withTrashed()->where('studentId', $studentId)->exists()) {
             $studentId = $this->generateStudentId();
         }
 
-        Registration::create(
+        $registration = Registration::create(
             $request->only([
                 'fullName',
                 'academicYearId',
@@ -295,9 +300,41 @@ class RegistrationController extends Controller
             ]) + $this->registrationDetails($request) + ['studentId' => $studentId]
         );
 
+        $this->createStudentAccount($registration, $registration->email);
+
         return redirect()
             ->route('registrations.index')
             ->with('success', 'Matrícula criada com sucesso.');
+    }
+
+    // Liga a matrícula a uma conta que só pode consultar o portal do aluno.
+    private function createStudentAccount(Registration $registration, ?string $email): void
+    {
+        $email = Str::lower(trim((string) $email));
+
+        if (! filter_var($email, FILTER_VALIDATE_EMAIL)) {
+            throw ValidationException::withMessages([
+                'email' => 'O email do aluno é obrigatório e deve ser válido.',
+            ]);
+        }
+
+        if (User::query()->whereRaw('LOWER(username) = ?', [$email])->exists()) {
+            throw ValidationException::withMessages([
+                'email' => 'Este email já está associado a outra conta.',
+            ]);
+        }
+
+        $user = User::create([
+            'name' => $registration->fullName ?: Str::before($email, '@'),
+            'username' => $email,
+            'role' => 'aluno',
+            'password' => 'Aluno@2026',
+        ]);
+
+        $registration->update([
+            'email' => $email,
+            'user_id' => $user->id,
+        ]);
     }
 
     // Lista as turmas com os respetivos cursos e salas

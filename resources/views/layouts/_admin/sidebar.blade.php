@@ -157,6 +157,28 @@
         </div>
         @endif
 
+        @if (auth()->user()->role === 'aluno')
+        <div class="menu-section">
+            <div class="menu-section-title">Área do Aluno</div>
+            <ul class="nav flex-column">
+                <li class="nav-item">
+                    <a class="nav-link {{ request()->routeIs('student.portal.*') ? 'active' : '' }}"
+                        href="{{ route('student.portal.index') }}">
+                        <i class="bi bi-mortarboard"></i>
+                        <span>Meu portal</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link {{ request()->routeIs('admin.settings') ? 'active' : '' }}"
+                        href="{{ route('admin.settings') }}">
+                        <i class="bi bi-key"></i>
+                        <span>Alterar palavra-passe</span>
+                    </a>
+                </li>
+            </ul>
+        </div>
+        @endif
+
         @if (auth()->user()->role === 'admin')
         {{-- Secção da gestão académica. --}}
         <div class="menu-section">

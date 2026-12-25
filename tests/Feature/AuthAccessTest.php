@@ -70,6 +70,20 @@ class AuthAccessTest extends TestCase
         ])->assertRedirect(route('studentsByClass.index'));
     }
 
+    public function test_student_sign_in_redirects_to_the_student_portal(): void
+    {
+        User::factory()->create([
+            'username' => 'aluno@sgschool.com',
+            'role' => 'aluno',
+            'password' => 'Aluno@2026',
+        ]);
+
+        $this->post(route('login.store'), [
+            'email' => 'aluno@sgschool.com',
+            'password' => 'Aluno@2026',
+        ])->assertRedirect(route('student.portal.index'));
+    }
+
     public function test_admin_seeder_creates_the_requested_credentials(): void
     {
         $this->seed(AdminUserSeeder::class);

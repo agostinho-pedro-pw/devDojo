@@ -48,6 +48,7 @@ class AuthController extends Controller
             'admin' => 'dashboard',
             'secretaria' => 'enrollments.index',
             'professor' => 'studentsByClass.index',
+            'aluno' => 'student.portal.index',
             default => 'admin.profile',
         };
 

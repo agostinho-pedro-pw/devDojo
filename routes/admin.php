@@ -20,6 +20,7 @@ use App\Http\Controllers\Admin\SubjectController;
 use App\Http\Controllers\Admin\TeachingAssignmentController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Admin\YearResultController;
+use App\Http\Controllers\StudentPortalController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware('auth')->group(function (): void {
@@ -77,6 +78,12 @@ Route::middleware('auth')->group(function (): void {
 
         Route::get('/attendances', [AttendanceController::class, 'index'])->name('attendances.index');
         Route::post('/attendances', [AttendanceController::class, 'store'])->name('attendances.store');
+    });
+
+    Route::middleware('role:aluno')->prefix('student')->name('student.')->group(function (): void {
+        Route::get('/portal', [StudentPortalController::class, 'index'])->name('portal.index');
+        Route::get('/portal/report-card', [ReportCardController::class, 'showMine'])
+            ->name('portal.reportCard');
     });
 
     Route::middleware('role:admin')->group(function (): void {
