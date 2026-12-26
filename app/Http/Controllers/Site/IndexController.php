@@ -9,6 +9,7 @@ use App\Models\Enrollment;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\View\View;
 use SimpleSoftwareIO\QrCode\Facades\QrCode;
 
@@ -21,23 +22,24 @@ class IndexController extends Controller
     }
 
     // Consulta inscrições
-    public function check(Request $request)
+    public function check(Request $request): View
     {
-        $search = trim(
-            $request->input('enrollmentCode')
-                ?: $request->input('idCard')
-                ?: $request->input('name', '')
-        );
+        $request->session()->forget('enrollment_check_id');
+        $search = trim($request->input('name', ''));
 
         $enrollment = null;
 
         if ($search) {
-            $enrollment = Enrollment::with(['course', 'course2', 'course3'])
+            $enrollment = Enrollment::with(['course', 'course2', 'course3', 'payment'])
                 ->where(function ($query) use ($search) {
                     $query->where('enrollmentCode', strtoupper($search))
                         ->orWhere('idCard', strtoupper($search));
                 })
                 ->first();
+
+            if ($enrollment) {
+                $request->session()->put('enrollment_check_id', $enrollment->id);
+            }
         }
 
         return view('site.checkEnrollments.index', [
@@ -99,30 +101,9 @@ class IndexController extends Controller
         $enrollment->load(['course', 'course2', 'course3', 'payment']);
         $enrollment->save();
 
-        // Prepara os dados do comprovativo
-        $paymentData = [
-            'candidate' => $enrollment->fullName,
-            'id_card' => $enrollment->idCard,
-            'email' => $enrollment->email,
-            'phone' => $enrollment->phone,
-            'status' => $enrollment->status ?? 'pendente',
-            'paymentStatus' => $enrollment->payment?->status ?? 'naoPago',
-            'enrollment_date' => $enrollment->created_at->format('d/m/Y H:i'),
-            'enrollment_code' => $enrollment->enrollmentCode,
-            'courses' => [],
-        ];
+        $paymentData = $this->buildReceiptData($enrollment);
 
-        foreach ([$enrollment->course, $enrollment->course2, $enrollment->course3] as $course) {
-            if ($course) {
-                $paymentData['courses'][] = [
-                    'number' => count($paymentData['courses']) + 1,
-                    'name' => $course->courseName,
-                    'reference' => '1' . random_int(1000000000, 9999999999) . random_int(100000000, 999999999),
-                ];
-            }
-        }
-
-        session()->put('enrollmentReceipts.' . $enrollment->enrollmentCode, $paymentData);
+        session()->put('enrollmentReceipts.'.$enrollment->enrollmentCode, $paymentData);
         $request->session()->put('enrollment_success_id', $enrollment->id);
 
         return redirect()->route('enrollmentsWeb.success');
@@ -146,7 +127,7 @@ class IndexController extends Controller
             return redirect()->route('enrollmentsWeb.create');
         }
 
-        $paymentData = $request->session()->get('enrollmentReceipts.' . $enrollment->enrollmentCode);
+        $paymentData = $request->session()->get('enrollmentReceipts.'.$enrollment->enrollmentCode);
 
         abort_unless($paymentData, 404);
 
@@ -157,17 +138,27 @@ class IndexController extends Controller
     }
 
     // Descarrega o comprovativo da inscrição
-    public function downloadEnrollmentReceipt(string $enrollmentCode)
+    public function downloadEnrollmentReceipt(Request $request, string $enrollmentCode): Response
     {
-        $enrollmentId = session('enrollment_success_id');
-        abort_unless($enrollmentId, 403);
+        $enrollmentIds = array_filter([
+            $request->session()->get('enrollment_success_id'),
+            $request->session()->get('enrollment_check_id'),
+        ]);
 
-        $enrollment = Enrollment::find($enrollmentId);
-        abort_unless($enrollment && $enrollment->enrollmentCode === $enrollmentCode, 403);
+        $enrollment = Enrollment::with(['course', 'course2', 'course3', 'payment'])
+            ->where('enrollmentCode', $enrollmentCode)
+            ->whereIn('id', $enrollmentIds)
+            ->first();
 
-        $paymentData = session('enrollmentReceipts.' . $enrollment->enrollmentCode);
+        abort_unless($enrollment, 403);
 
-        abort_unless($paymentData, 404);
+        $receiptSessionKey = 'enrollmentReceipts.'.$enrollment->enrollmentCode;
+        $paymentData = $request->session()->get($receiptSessionKey);
+
+        if (! $paymentData) {
+            $paymentData = $this->buildReceiptData($enrollment);
+            $request->session()->put($receiptSessionKey, $paymentData);
+        }
 
         // Reúne os mesmos dados do comprovativo em texto para leitura offline.
         $qrCodeLines = [
@@ -205,5 +196,45 @@ class IndexController extends Controller
         ])
             ->setPaper('A4', 'portrait')
             ->download('comprovativo-inscricao.pdf');
+    }
+
+    /**
+     * @return array{
+     *     candidate: ?string,
+     *     id_card: ?string,
+     *     email: ?string,
+     *     phone: ?string,
+     *     status: string,
+     *     paymentStatus: string,
+     *     enrollment_date: string,
+     *     enrollment_code: ?string,
+     *     courses: list<array{number: int, name: string, reference: string}>
+     * }
+     */
+    private function buildReceiptData(Enrollment $enrollment): array
+    {
+        $paymentData = [
+            'candidate' => $enrollment->fullName,
+            'id_card' => $enrollment->idCard,
+            'email' => $enrollment->email,
+            'phone' => $enrollment->phone,
+            'status' => $enrollment->status ?? 'pendente',
+            'paymentStatus' => $enrollment->payment?->status ?? 'naoPago',
+            'enrollment_date' => $enrollment->created_at->format('d/m/Y H:i'),
+            'enrollment_code' => $enrollment->enrollmentCode,
+            'courses' => [],
+        ];
+
+        foreach ([$enrollment->course, $enrollment->course2, $enrollment->course3] as $course) {
+            if ($course) {
+                $paymentData['courses'][] = [
+                    'number' => count($paymentData['courses']) + 1,
+                    'name' => $course->courseName,
+                    'reference' => '1'.random_int(1000000000, 9999999999).random_int(100000000, 999999999),
+                ];
+            }
+        }
+
+        return $paymentData;
     }
 }

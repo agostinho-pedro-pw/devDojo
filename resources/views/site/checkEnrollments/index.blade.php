@@ -68,6 +68,18 @@
             line-height: 1;
         }
 
+        .enrollment-result-modal .btn-azul {
+            --bs-btn-color: #fff;
+            --bs-btn-bg: #1a3a66;
+            --bs-btn-border-color: #1a3a66;
+            --bs-btn-hover-color: #fff;
+            --bs-btn-hover-bg: #12294a;
+            --bs-btn-hover-border-color: #12294a;
+            --bs-btn-active-color: #fff;
+            --bs-btn-active-bg: #12294a;
+            --bs-btn-active-border-color: #12294a;
+        }
+
         @media (max-width: 575.98px) {
             .enrollment-result-modal .table th {
                 width: 42%;
@@ -211,6 +223,16 @@
                                     Pagamento confirmado. A sua candidatura está em análise.
                                 </div>
                             @endif
+
+                            <div class="actions d-flex flex-column flex-sm-row justify-content-center gap-2 mt-4">
+                                <a href="{{ route('enrollmentsWeb.receipt', [
+                                    'enrollmentCode' => $enrollment->enrollmentCode,
+                                ]) }}"
+                                    class="btn btn-azul">
+                                    <i class="bi bi-printer me-2" aria-hidden="true"></i>
+                                    Imprimir Comprovativo
+                                </a>
+                            </div>
                         </div>
                     </div>
                 </div>
