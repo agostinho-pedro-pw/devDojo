@@ -91,6 +91,23 @@
         .aviso-codigo {
             margin: 0;
         }
+
+        .qr-code {
+            margin-top: 10px;
+            text-align: center;
+            page-break-inside: avoid;
+        }
+
+        .qr-code img {
+            display: block;
+            width: 150px;
+            height: 150px;
+            margin: 0 auto 4px;
+        }
+
+        .qr-code p {
+            margin: 0;
+        }
     </style>
 </head>
 
@@ -169,6 +186,11 @@
         <p class="aviso-codigo">
             Guarde o código para consultar o estado da sua candidatura ou apresentar na secretaria.
         </p>
+    </div>
+
+    <div class="qr-code">
+        <img src="data:image/svg+xml;base64,{{ $qrCode }}" alt="Código QR">
+        <p>Leia o código QR para ver os dados da candidatura</p>
     </div>
 </body>
 

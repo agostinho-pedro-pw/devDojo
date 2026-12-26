@@ -10,6 +10,7 @@ use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
+use SimpleSoftwareIO\QrCode\Facades\QrCode;
 
 class IndexController extends Controller
 {
@@ -168,8 +169,39 @@ class IndexController extends Controller
 
         abort_unless($paymentData, 404);
 
+        // Reúne os mesmos dados do comprovativo em texto para leitura offline.
+        $qrCodeLines = [
+            'Código da inscrição: '.$paymentData['enrollment_code'],
+            'Nome do candidato: '.$paymentData['candidate'],
+            'Número do BI: '.$paymentData['id_card'],
+            'Email: '.$paymentData['email'],
+            'Telefone: '.$paymentData['phone'],
+        ];
+
+        foreach ($paymentData['courses'] as $course) {
+            if (! filled($course['name'] ?? null)) {
+                continue;
+            }
+
+            $qrCodeLines[] = 'Opção '.$course['number'].': '.$course['name'];
+            $qrCodeLines[] = 'Referência RUPE do curso '.$course['name'].': RUPE '
+                .$course['number'].': '.$course['reference'];
+        }
+
+        $qrCodeLines[] = 'Estado da inscrição: '.ucfirst($paymentData['status']);
+        $qrCodeLines[] = 'Pagamento: '.($paymentData['paymentStatus'] === 'pago' ? 'Pago' : 'Não pago');
+        $qrCodeLines[] = 'Data da inscrição: '.$paymentData['enrollment_date'];
+
+        $qrCode = base64_encode(
+            QrCode::format('svg')
+                ->encoding('UTF-8')
+                ->size(150)
+                ->generate(implode("\n", $qrCodeLines))
+        );
+
         return Pdf::loadView('site.paymentReceipt.index', [
             'paymentData' => $paymentData,
+            'qrCode' => $qrCode,
         ])
             ->setPaper('A4', 'portrait')
             ->download('comprovativo-inscricao.pdf');
