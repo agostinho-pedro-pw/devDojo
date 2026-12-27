@@ -7,8 +7,10 @@ use App\Http\Controllers\Admin\CourseController;
 use App\Http\Controllers\Admin\CurriculumController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\EnrollmentController;
-use App\Http\Controllers\Admin\PautaController;
+use App\Http\Controllers\Admin\GradeSheetController;
 use App\Http\Controllers\Admin\PaymentController;
+use App\Http\Controllers\Admin\Portal\ProfessorPortalController;
+use App\Http\Controllers\Admin\Portal\StudentPortalController;
 use App\Http\Controllers\Admin\ProfessorController;
 use App\Http\Controllers\Admin\RegistrationController;
 use App\Http\Controllers\Admin\ReportCardController;
@@ -20,8 +22,6 @@ use App\Http\Controllers\Admin\SubjectController;
 use App\Http\Controllers\Admin\TeachingAssignmentController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Admin\YearResultController;
-use App\Http\Controllers\ProfessorPortalController;
-use App\Http\Controllers\StudentPortalController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware('auth')->group(function (): void {
@@ -67,8 +67,8 @@ Route::middleware('auth')->group(function (): void {
     Route::middleware('role:admin,secretaria,professor')->group(function (): void {
         Route::get('/students-by-class', [StudentsByClassController::class, 'index'])
             ->name('studentsByClass.index');
-        Route::get('/pauta', [PautaController::class, 'index'])->name('pauta.index');
-        Route::get('/pauta/pdf', [PautaController::class, 'download'])->name('pauta.pdf');
+        Route::get('/grade-sheet', [GradeSheetController::class, 'index'])->name('gradeSheet.index');
+        Route::get('/grade-sheet/pdf', [GradeSheetController::class, 'download'])->name('gradeSheet.pdf');
     });
 
     Route::middleware('role:admin,professor')->group(function (): void {
@@ -84,10 +84,10 @@ Route::middleware('auth')->group(function (): void {
     Route::middleware('role:aluno')->prefix('student')->name('student.')->group(function (): void {
         Route::prefix('portal')->name('portal.')->group(function (): void {
             Route::get('/', [StudentPortalController::class, 'index'])->name('index');
-            Route::get('/data', [StudentPortalController::class, 'personalData'])->name('data');
+            Route::get('/profile', [StudentPortalController::class, 'profile'])->name('profile');
             Route::get('/scores', [StudentPortalController::class, 'scores'])->name('scores');
-            Route::get('/pauta', [StudentPortalController::class, 'pauta'])->name('pauta');
-            Route::get('/absences', [StudentPortalController::class, 'absences'])->name('absences');
+            Route::get('/grade-sheet', [StudentPortalController::class, 'gradeSheet'])->name('gradeSheet');
+            Route::get('/attendance', [StudentPortalController::class, 'attendance'])->name('attendance');
         });
         Route::get('/portal/report-card', [ReportCardController::class, 'showMine'])
             ->name('portal.reportCard');
@@ -96,17 +96,17 @@ Route::middleware('auth')->group(function (): void {
     Route::middleware('role:professor')->prefix('professor')->name('professor.')->group(function (): void {
         Route::prefix('portal')->name('portal.')->group(function (): void {
             Route::get('/', [ProfessorPortalController::class, 'index'])->name('index');
-            Route::get('/dados', [ProfessorPortalController::class, 'data'])->name('data');
-            Route::get('/turmas', [ProfessorPortalController::class, 'classes'])->name('classes');
-            Route::get('/notas', [ProfessorPortalController::class, 'scores'])->name('scores');
-            Route::post('/notas/{teachingAssignment}', [ProfessorPortalController::class, 'storeScores'])
+            Route::get('/profile', [ProfessorPortalController::class, 'profile'])->name('profile');
+            Route::get('/classes', [ProfessorPortalController::class, 'classes'])->name('classes');
+            Route::get('/scores', [ProfessorPortalController::class, 'scores'])->name('scores');
+            Route::post('/scores/{teachingAssignment}', [ProfessorPortalController::class, 'storeScores'])
                 ->name('scores.store');
-            Route::get('/faltas', [ProfessorPortalController::class, 'absences'])->name('absences');
-            Route::post('/faltas/{teachingAssignment}', [ProfessorPortalController::class, 'storeAbsences'])
-                ->name('absences.store');
-            Route::get('/pauta', [ProfessorPortalController::class, 'pauta'])->name('pauta');
-            Route::get('/pauta/pdf', [ProfessorPortalController::class, 'downloadPauta'])
-                ->name('pauta.pdf');
+            Route::get('/attendance', [ProfessorPortalController::class, 'attendance'])->name('attendance');
+            Route::post('/attendance/{teachingAssignment}', [ProfessorPortalController::class, 'storeAttendance'])
+                ->name('attendance.store');
+            Route::get('/grade-sheet', [ProfessorPortalController::class, 'gradeSheet'])->name('gradeSheet');
+            Route::get('/grade-sheet/pdf', [ProfessorPortalController::class, 'downloadGradeSheet'])
+                ->name('gradeSheet.pdf');
         });
     });
 

@@ -5,8 +5,8 @@
 @section('account-content')
     <div class="row g-4">
         <div class="col-12">
-            <section class="dashboard-card p-4" aria-labelledby="pauta-title">
-                <h1 class="h4 mb-1" id="pauta-title">Pauta</h1>
+            <section class="dashboard-card p-4" aria-labelledby="grade-sheet-title">
+                <h1 class="h4 mb-1" id="grade-sheet-title">Pauta</h1>
                 <p class="text-muted mb-0">Médias e resultado das disciplinas que lhe foram atribuídas.</p>
             </section>
         </div>
@@ -25,7 +25,7 @@
 
         <div class="col-12">
             <section class="dashboard-card p-4">
-                <form action="{{ route('professor.portal.pauta') }}" method="GET" class="row g-3 align-items-end">
+                <form action="{{ route('professor.portal.gradeSheet') }}" method="GET" class="row g-3 align-items-end">
                     <div class="col-12 col-md-5">
                         <label for="academic_year_id" class="form-label">Ano lectivo</label>
                         <select name="academic_year_id" id="academic_year_id" class="form-select" required>
@@ -66,7 +66,7 @@
                             </p>
                         </div>
                         <a class="btn btn-outline-primary flex-shrink-0"
-                            href="{{ route('professor.portal.pauta.pdf', [
+                            href="{{ route('professor.portal.gradeSheet.pdf', [
                                 'academic_year_id' => $academicYearId,
                                 'school_class_id' => $schoolClassId,
                             ]) }}">

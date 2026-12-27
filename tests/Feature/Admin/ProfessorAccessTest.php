@@ -200,12 +200,12 @@ class ProfessorAccessTest extends TestCase
         ]);
     }
 
-    public function test_professor_can_consult_only_pautas_for_own_classes(): void
+    public function test_professor_can_consult_only_grade_sheets_for_own_classes(): void
     {
         $data = $this->createProfessorData();
 
         $this->actingAs($data['user'])
-            ->get(route('pauta.index', [
+            ->get(route('gradeSheet.index', [
                 'academic_year_id' => $data['academicYear']->id,
                 'school_class_id' => $data['schoolClass']->id,
                 'period' => 1,
@@ -216,20 +216,20 @@ class ProfessorAccessTest extends TestCase
             ->assertSee('Área do Professor')
             ->assertDontSee('Utilizadores');
 
-        $this->get(route('pauta.index', [
+        $this->get(route('gradeSheet.index', [
             'academic_year_id' => $data['academicYear']->id,
             'school_class_id' => $data['otherClass']->id,
             'period' => 1,
         ]))->assertForbidden();
 
-        $this->get(route('pauta.pdf', [
+        $this->get(route('gradeSheet.pdf', [
             'academic_year_id' => $data['academicYear']->id,
             'school_class_id' => $data['otherClass']->id,
             'period' => 1,
         ]))->assertForbidden();
     }
 
-    public function test_professor_portal_shows_only_own_assignments_students_scores_and_absences(): void
+    public function test_professor_portal_shows_only_own_assignments_students_scores_and_attendance(): void
     {
         $data = $this->createProfessorData();
         $registration = Registration::query()
@@ -282,7 +282,7 @@ class ProfessorAccessTest extends TestCase
             ->assertDontSee('Aluno de Outra Turma')
             ->assertDontSee('4,50');
 
-        $this->get(route('professor.portal.absences', [
+        $this->get(route('professor.portal.attendance', [
             'teaching_assignment_id' => $data['assignment']->id,
             'date' => '2026-10-03',
         ]))
@@ -293,7 +293,7 @@ class ProfessorAccessTest extends TestCase
             ->assertDontSee('04/10/2026');
 
         $this->get(route('professor.portal.index'))
-            ->assertRedirectToRoute('professor.portal.data');
+            ->assertRedirectToRoute('professor.portal.profile');
 
         $this->get(route('student.portal.index'))->assertForbidden();
         $this->get(route('dashboard'))->assertForbidden();

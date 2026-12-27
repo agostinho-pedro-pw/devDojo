@@ -150,7 +150,7 @@ class StudentPortalTest extends TestCase
         ]);
 
         $this->actingAs($own['user'])
-            ->get(route('student.portal.data', ['registration_id' => $other['registration']->id]))
+            ->get(route('student.portal.profile', ['registration_id' => $other['registration']->id]))
             ->assertOk()
             ->assertSee('Meus dados')
             ->assertSee('Aluno do Portal')
@@ -166,7 +166,7 @@ class StudentPortalTest extends TestCase
             ->assertDontSee('5,50');
 
         $this->get(route('student.portal.index'))
-            ->assertRedirectToRoute('student.portal.data');
+            ->assertRedirectToRoute('student.portal.profile');
 
         $this->get(route('registrations.show', $other['registration']))->assertForbidden();
     }
@@ -212,10 +212,10 @@ class StudentPortalTest extends TestCase
         ]);
 
         $pages = [
-            'student.portal.data' => 'Meus dados',
+            'student.portal.profile' => 'Meus dados',
             'student.portal.scores' => 'Minhas notas',
-            'student.portal.pauta' => 'Médias finais e resultado',
-            'student.portal.absences' => 'Registos de faltas agrupados',
+            'student.portal.gradeSheet' => 'Médias finais e resultado',
+            'student.portal.attendance' => 'Registos de faltas agrupados',
         ];
 
         foreach ($pages as $routeName => $heading) {
@@ -233,7 +233,7 @@ class StudentPortalTest extends TestCase
         $this->get(route('student.portal.scores'))
             ->assertSee('Disciplina D')
             ->assertSee('17,50');
-        $this->get(route('student.portal.pauta'))
+        $this->get(route('student.portal.gradeSheet'))
             ->assertSee('Disciplina D')
             ->assertSee('Resultado anual')
             ->assertSee('Descarregar PDF')
@@ -241,7 +241,7 @@ class StudentPortalTest extends TestCase
                 'academic_year_id' => $ownData['academicYear']->id,
             ]), false);
         $this->get('/student/portal/report-cards')->assertNotFound();
-        $this->get(route('student.portal.absences'))
+        $this->get(route('student.portal.attendance'))
             ->assertSee('01/10/2026')
             ->assertSeeInOrder(['<span class="badge bg-primary">', '1', 'falta', '</span>'], false);
     }
@@ -296,7 +296,7 @@ class StudentPortalTest extends TestCase
             ->assertSee('col-12 col-lg-4', false);
     }
 
-    public function test_student_average_counts_missing_notes_as_zero_and_pauta_stays_in_course(): void
+    public function test_student_average_counts_missing_scores_as_zero_and_grade_sheet_stays_in_course(): void
     {
         $data = $this->createAcademicData('P', '2026/2027');
         $student = $this->createStudent($data, 'aluno.parcial@example.com', 'Aluno Parcial', 'AL-40126');
@@ -315,7 +315,7 @@ class StudentPortalTest extends TestCase
         ]);
 
         $this->actingAs($student['user'])
-            ->get(route('student.portal.data'))
+            ->get(route('student.portal.profile'))
             ->assertOk()
             ->assertSee('5,00');
 
@@ -325,7 +325,7 @@ class StudentPortalTest extends TestCase
             ->assertSee('NNL')
             ->assertSee('text-danger', false);
 
-        $this->get(route('student.portal.pauta'))
+        $this->get(route('student.portal.gradeSheet'))
             ->assertOk()
             ->assertSee('5,00')
             ->assertSee('0,00')
@@ -340,12 +340,12 @@ class StudentPortalTest extends TestCase
         $student = $this->createStudent($data, 'aluno.semnotas@example.com', 'Aluno Sem Notas', 'AL-50126');
 
         $this->actingAs($student['user'])
-            ->get(route('student.portal.data'))
+            ->get(route('student.portal.profile'))
             ->assertOk()
             ->assertSee('0,00')
             ->assertSee('text-danger', false);
 
-        $this->get(route('student.portal.pauta'))
+        $this->get(route('student.portal.gradeSheet'))
             ->assertOk()
             ->assertSee('0,00')
             ->assertSee('Em curso')

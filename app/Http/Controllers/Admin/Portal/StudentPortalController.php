@@ -1,7 +1,8 @@
 <?php
 
-namespace App\Http\Controllers;
+namespace App\Http\Controllers\Admin\Portal;
 
+use App\Http\Controllers\Controller;
 use App\Models\AcademicYear;
 use App\Models\Attendance;
 use App\Models\Score;
@@ -18,12 +19,12 @@ class StudentPortalController extends Controller
 {
     public function index(): RedirectResponse
     {
-        return redirect()->route('student.portal.data');
+        return redirect()->route('student.portal.profile');
     }
 
-    public function personalData(Request $request, YearResultCalculator $calculator): View
+    public function profile(Request $request, YearResultCalculator $calculator): View
     {
-        return $this->renderPortalPage($request, $calculator, 'personal-data');
+        return $this->renderPortalPage($request, $calculator, 'profile');
     }
 
     public function scores(Request $request, YearResultCalculator $calculator): View
@@ -31,14 +32,14 @@ class StudentPortalController extends Controller
         return $this->renderPortalPage($request, $calculator, 'scores');
     }
 
-    public function pauta(Request $request, YearResultCalculator $calculator): View
+    public function gradeSheet(Request $request, YearResultCalculator $calculator): View
     {
-        return $this->renderPortalPage($request, $calculator, 'pauta');
+        return $this->renderPortalPage($request, $calculator, 'grade-sheet');
     }
 
-    public function absences(Request $request, YearResultCalculator $calculator): View
+    public function attendance(Request $request, YearResultCalculator $calculator): View
     {
-        return $this->renderPortalPage($request, $calculator, 'absences');
+        return $this->renderPortalPage($request, $calculator, 'attendance');
     }
 
     private function renderPortalPage(
@@ -119,7 +120,7 @@ class StudentPortalController extends Controller
             ->with('schoolClass')
             ->get()
             ->keyBy('academic_year_id');
-        $pautas = [];
+        $gradeSheets = [];
 
         foreach ($academicYears as $academicYear) {
             $yearResult = $yearResults->get($academicYear->id);
@@ -131,7 +132,7 @@ class StudentPortalController extends Controller
             )->first();
 
             $calculatedResult = $calculation['result'] ?? YearResult::INCOMPLETE;
-            $pautas[$academicYear->id] = [
+            $gradeSheets[$academicYear->id] = [
                 'subjects' => $calculation['subjects'] ?? [],
                 'result' => $calculatedResult === YearResult::INCOMPLETE
                     ? YearResult::INCOMPLETE
@@ -139,12 +140,12 @@ class StudentPortalController extends Controller
             ];
         }
 
-        return view('student.portal.'.$page, compact(
+        return view('admin.portal.student.'.$page, compact(
             'registration',
             'scores',
             'attendances',
             'academicYears',
-            'pautas',
+            'gradeSheets',
             'average',
             'attendancesBySubject',
             'scoreCardsByTrimester'

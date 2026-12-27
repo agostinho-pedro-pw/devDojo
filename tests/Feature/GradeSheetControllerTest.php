@@ -20,7 +20,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
-class PautaControllerTest extends TestCase
+class GradeSheetControllerTest extends TestCase
 {
     use RefreshDatabase;
 
@@ -30,7 +30,7 @@ class PautaControllerTest extends TestCase
         $this->actingAs(User::factory()->create());
     }
 
-    public function test_pauta_mostra_notas_criadas_pelos_seeders(): void
+    public function test_grade_sheet_shows_scores_created_by_seeders(): void
     {
         $this->seed(DatabaseSeeder::class);
         $assignment = TeachingAssignment::query()
@@ -48,7 +48,7 @@ class PautaControllerTest extends TestCase
             ->where('trimester', 1)
             ->firstOrFail();
 
-        $this->get(route('pauta.index', [
+        $this->get(route('gradeSheet.index', [
             'academic_year_id' => $assignment->academic_year_id,
             'school_class_id' => $assignment->school_class_id,
             'period' => 1,
@@ -66,9 +66,9 @@ class PautaControllerTest extends TestCase
             ->assertSee('Média');
     }
 
-    public function test_pauta_final_usa_resultados_historicos_de_alunos_promovidos(): void
+    public function test_final_grade_sheet_uses_historical_results_for_promoted_students(): void
     {
-        $data = $this->createPautaData();
+        $data = $this->createGradeSheetData();
         $approved = $this->createRegistration($data['schoolClass'], 'AL-001', 'Ana');
         $failed = $this->createRegistration($data['schoolClass'], 'AL-002', 'Bento');
         $incomplete = $this->createRegistration($data['schoolClass'], 'AL-003', 'Carlos');
@@ -101,7 +101,7 @@ class PautaControllerTest extends TestCase
             ]);
         }
 
-        $this->get(route('pauta.index', [
+        $this->get(route('gradeSheet.index', [
             'academic_year_id' => $data['academicYear']->id,
             'school_class_id' => $data['schoolClass']->id,
             'period' => 'final',
@@ -117,9 +117,9 @@ class PautaControllerTest extends TestCase
             ->assertSee('Total de incompletos: 1');
     }
 
-    public function test_pauta_mostra_nnl_e_destaca_notas_abaixo_de_dez(): void
+    public function test_grade_sheet_shows_missing_scores_and_highlights_scores_below_ten(): void
     {
-        $data = $this->createPautaData();
+        $data = $this->createGradeSheetData();
         $studentWithScore = $this->createRegistration($data['schoolClass'], 'AL-004', 'Ana');
         $studentWithoutScore = $this->createRegistration($data['schoolClass'], 'AL-005', 'Bento');
         Score::create([
@@ -131,7 +131,7 @@ class PautaControllerTest extends TestCase
             'mac' => 9,
         ]);
 
-        $this->get(route('pauta.index', [
+        $this->get(route('gradeSheet.index', [
             'academic_year_id' => $data['academicYear']->id,
             'school_class_id' => $data['schoolClass']->id,
             'period' => 1,
@@ -143,12 +143,12 @@ class PautaControllerTest extends TestCase
             ->assertSee('text-danger', false);
     }
 
-    public function test_pauta_pode_ser_descarregada_em_pdf(): void
+    public function test_grade_sheet_can_be_downloaded_as_pdf(): void
     {
-        $data = $this->createPautaData();
+        $data = $this->createGradeSheetData();
         $this->createRegistration($data['schoolClass'], 'AL-006', 'Ana');
 
-        $this->get(route('pauta.pdf', [
+        $this->get(route('gradeSheet.pdf', [
             'academic_year_id' => $data['academicYear']->id,
             'school_class_id' => $data['schoolClass']->id,
             'period' => 'final',
@@ -165,7 +165,7 @@ class PautaControllerTest extends TestCase
      *     assignment: TeachingAssignment
      * }
      */
-    private function createPautaData(): array
+    private function createGradeSheetData(): array
     {
         $course = Course::create(['courseCode' => 'INF', 'courseName' => 'Informática']);
         $academicYear = AcademicYear::create(['designation' => '2026/2027']);

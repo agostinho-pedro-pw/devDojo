@@ -5,8 +5,8 @@
 @section('account-content')
     <div class="row g-4">
         <div class="col-12">
-            <section class="dashboard-card p-4" aria-labelledby="absences-title">
-                <h1 class="h4 mb-1" id="absences-title">Faltas</h1>
+            <section class="dashboard-card p-4" aria-labelledby="attendance-title">
+                <h1 class="h4 mb-1" id="attendance-title">Faltas</h1>
                 <p class="text-muted mb-0">Marque e consulte faltas por turma e disciplina.</p>
             </section>
         </div>
@@ -25,7 +25,7 @@
 
         <div class="col-12">
             <section class="dashboard-card p-4">
-                <form action="{{ route('professor.portal.absences') }}" method="GET" class="row g-3 align-items-end">
+                <form action="{{ route('professor.portal.attendance') }}" method="GET" class="row g-3 align-items-end">
                     <div class="col-12 col-md-7">
                         <label for="teaching_assignment_id" class="form-label">Turma e disciplina</label>
                         <select name="teaching_assignment_id" id="teaching_assignment_id" class="form-select" required>
@@ -60,7 +60,7 @@
                         Assinale os alunos ausentes em {{ \Illuminate\Support\Carbon::parse($selectedDate)->format('d/m/Y') }}.
                     </p>
 
-                    <form action="{{ route('professor.portal.absences.store', $selectedAssignment) }}" method="POST">
+                    <form action="{{ route('professor.portal.attendance.store', $selectedAssignment) }}" method="POST">
                         @csrf
                         <input type="hidden" name="date" value="{{ $selectedDate }}">
                         <div class="table-responsive">

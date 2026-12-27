@@ -1,16 +1,16 @@
 @php
     $columnsPerSubject = 4;
-    $columnCount = 3 + ($pautaSubjects->count() * $columnsPerSubject)
+    $columnCount = 3 + ($gradeSheetSubjects->count() * $columnsPerSubject)
         + ($period === 'final' ? 1 : 0);
 @endphp
 
-<table class="table table-bordered table-hover align-middle mb-0 pauta-table">
+<table class="table table-bordered table-hover align-middle mb-0 grade-sheet-table">
     <thead>
         <tr>
             <th scope="col" rowspan="2">N.º chamada</th>
             <th scope="col" rowspan="2">N.º estudante</th>
             <th scope="col" rowspan="2">Nome</th>
-            @foreach ($pautaSubjects as $subject)
+            @foreach ($gradeSheetSubjects as $subject)
                 <th scope="col" colspan="{{ $columnsPerSubject }}">{{ $subject->name }}</th>
             @endforeach
             @if ($period === 'final')
@@ -18,7 +18,7 @@
             @endif
         </tr>
         <tr>
-            @foreach ($pautaSubjects as $subject)
+            @foreach ($gradeSheetSubjects as $subject)
                 @if ($period === 'final')
                     <th scope="col">1.º tri.</th>
                     <th scope="col">2.º tri.</th>

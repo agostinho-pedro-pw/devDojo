@@ -22,27 +22,27 @@ use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 
-class PautaController extends Controller
+class GradeSheetController extends Controller
 {
     public function index(Request $request, YearResultCalculator $calculator): View
     {
-        return view('admin.pauta.index', $this->pautaData($request, $calculator));
+        return view('admin.gradeSheet.index', $this->gradeSheetData($request, $calculator));
     }
 
     public function download(Request $request, YearResultCalculator $calculator): Response
     {
-        $data = $this->pautaData($request, $calculator, true);
+        $gradeSheetData = $this->gradeSheetData($request, $calculator, true);
 
-        return Pdf::loadView('admin.pauta.pdf', $data)
+        return Pdf::loadView('admin.gradeSheet.pdf', $gradeSheetData)
             ->setPaper('A4', 'landscape')
             ->download(Str::slug(
-                'pauta-'.$data['selectedSchoolClass']->className.'-'.$data['academicYear']->designation
-                    .'-'.$data['period']
+                'grade-sheet-'.$gradeSheetData['selectedSchoolClass']->className
+                    .'-'.$gradeSheetData['academicYear']->designation.'-'.$gradeSheetData['period']
             ).'.pdf');
     }
 
     /**
-     * Prepara os mesmos dados para a pauta no ecrã e no PDF.
+     * Prepares the same data for the grade sheet page and PDF.
      *
      * @return array{
      *     academicYears: EloquentCollection<int, AcademicYear>,
@@ -53,7 +53,7 @@ class PautaController extends Controller
      *     schoolClassId: string,
      *     period: string,
      *     periodLabel: string,
-     *     pautaSubjects: Collection<int, Subject>,
+     *     gradeSheetSubjects: Collection<int, Subject>,
      *     rows: Collection<int, array{
      *         registration: Registration,
      *         subjects: Collection<int, array{
@@ -69,7 +69,7 @@ class PautaController extends Controller
      *     schoolName: string
      * }
      */
-    private function pautaData(
+    private function gradeSheetData(
         Request $request,
         YearResultCalculator $calculator,
         bool $required = false
@@ -158,7 +158,7 @@ class PautaController extends Controller
             ]);
         }
 
-        $pautaSubjects = collect();
+        $gradeSheetSubjects = collect();
         $rows = collect();
         $summary = [
             YearResult::APPROVED => 0,
@@ -175,7 +175,7 @@ class PautaController extends Controller
                 ->get()
                 ->filter(fn (Curriculum $curriculum): bool => $curriculum->subject !== null)
                 ->values();
-            $pautaSubjects = $curriculums->pluck('subject');
+            $gradeSheetSubjects = $curriculums->pluck('subject');
             $assignmentsBySubject = TeachingAssignment::query()
                 ->where('academic_year_id', $academicYear->id)
                 ->where('school_class_id', $selectedSchoolClass->id)
@@ -288,7 +288,7 @@ class PautaController extends Controller
                 '3' => '3.º trimestre',
                 'final' => 'Pauta final',
             ][$period] ?? '',
-            'pautaSubjects' => $pautaSubjects,
+            'gradeSheetSubjects' => $gradeSheetSubjects,
             'rows' => $rows,
             'summary' => $summary,
             'resultLabels' => [

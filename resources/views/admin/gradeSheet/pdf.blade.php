@@ -88,7 +88,7 @@
         Turma: {{ $selectedSchoolClass->className }}
     </p>
 
-    @include('admin.pauta._table')
+    @include('admin.gradeSheet._table')
 
     @if ($period === 'final')
         <div class="totais">

@@ -5,19 +5,19 @@
 @section('account-content')
     <div class="row g-4">
         <div class="col-12">
-            <section class="dashboard-card p-4" aria-labelledby="pauta-title">
-                <h1 class="h4 mb-1" id="pauta-title">
+            <section class="dashboard-card p-4" aria-labelledby="grade-sheet-title">
+                <h1 class="h4 mb-1" id="grade-sheet-title">
                     <i class="bi bi-table text-primary me-2" aria-hidden="true"></i>Pauta
                 </h1>
                 <p class="text-muted mb-0">Médias finais e resultado por ano lectivo.</p>
             </section>
         </div>
         @forelse ($academicYears as $academicYear)
-            @php($pauta = $pautas[$academicYear->id] ?? ['subjects' => [], 'result' => 'incompleto'])
+            @php($gradeSheet = $gradeSheets[$academicYear->id] ?? ['subjects' => [], 'result' => 'incompleto'])
             <div class="col-12">
-                <section class="dashboard-card p-4" aria-labelledby="pauta-year-{{ $academicYear->id }}">
+                <section class="dashboard-card p-4" aria-labelledby="grade-sheet-year-{{ $academicYear->id }}">
                     <div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3 mb-3">
-                        <h2 class="h5 mb-0" id="pauta-year-{{ $academicYear->id }}">
+                        <h2 class="h5 mb-0" id="grade-sheet-year-{{ $academicYear->id }}">
                             Ano lectivo {{ $academicYear->designation }}
                         </h2>
                         <a class="btn btn-outline-primary flex-shrink-0"
@@ -37,7 +37,7 @@
                                 </tr>
                             </thead>
                             <tbody>
-                                @forelse ($pauta['subjects'] as $subjectResult)
+                                @forelse ($gradeSheet['subjects'] as $subjectResult)
                                     <tr>
                                         <td>{{ $subjectResult['subject']->name }}</td>
                                         @foreach ([1, 2, 3] as $trimester)
@@ -66,7 +66,7 @@
                     <p class="mb-0">
                         Resultado anual:
                         <strong>
-                            {{ ['aprovado' => 'Aprovado', 'reprovado' => 'Reprovado', 'incompleto' => 'Em curso'][$pauta['result']] }}
+                            {{ ['aprovado' => 'Aprovado', 'reprovado' => 'Reprovado', 'incompleto' => 'Em curso'][$gradeSheet['result']] }}
                         </strong>
                     </p>
                 </section>

@@ -15,7 +15,7 @@
 
     <div class="row g-3">
         <div class="col-12">
-            <section class="dashboard-card p-3" aria-labelledby="personal-data-title">
+            <section class="dashboard-card p-3" aria-labelledby="profile-title">
                 <div class="d-flex flex-column flex-md-row align-items-center gap-3">
                     {{-- Sem foto da matrícula, o círculo apresenta as iniciais do aluno. --}}
                     @if (filled($registration->photoPath))
@@ -38,7 +38,7 @@
 
                     <div class="flex-grow-1 w-100">
                         <p class="text-muted small mb-1">Perfil do aluno</p>
-                        <h1 class="h4 mb-2 text-center text-md-start" id="personal-data-title">Meus dados</h1>
+                        <h1 class="h4 mb-2 text-center text-md-start" id="profile-title">Meus dados</h1>
                         <h2 class="h3 mb-2 text-center text-md-start">
                             {{ filled($registration->fullName) ? $registration->fullName : 'Não informado' }}
                         </h2>

@@ -1,7 +1,8 @@
 <?php
 
-namespace App\Http\Controllers;
+namespace App\Http\Controllers\Admin\Portal;
 
+use App\Http\Controllers\Controller;
 use App\Models\AcademicYear;
 use App\Models\Attendance;
 use App\Models\Professor;
@@ -25,10 +26,10 @@ class ProfessorPortalController extends Controller
 {
     public function index(Request $request): RedirectResponse
     {
-        return redirect()->route('professor.portal.data');
+        return redirect()->route('professor.portal.profile');
     }
 
-    public function data(Request $request): View
+    public function profile(Request $request): View
     {
         $professor = $this->professor($request);
         $assignments = $this->assignments($professor);
@@ -41,7 +42,7 @@ class ProfessorPortalController extends Controller
         $subjects = $assignments->pluck('subject')->unique('id')->values();
         $schoolClasses = $assignments->pluck('schoolClass')->unique('id')->values();
 
-        return view('professor.portal.data', [
+        return view('admin.portal.professor.profile', [
             'professor' => $professor,
             'assignments' => $assignments,
             'subjects' => $subjects,
@@ -70,7 +71,7 @@ class ProfessorPortalController extends Controller
                 ),
             ]);
 
-        return view('professor.portal.classes', compact('classCards'));
+        return view('admin.portal.professor.classes', compact('classCards'));
     }
 
     public function scores(Request $request): View
@@ -100,7 +101,7 @@ class ProfessorPortalController extends Controller
                 ->orderBy('studentId')
                 ->get();
 
-        return view('professor.portal.scores', compact(
+        return view('admin.portal.professor.scores', compact(
             'assignments',
             'selectedAssignment',
             'trimester',
@@ -170,7 +171,7 @@ class ProfessorPortalController extends Controller
             ->with('status', 'Notas guardadas com sucesso.');
     }
 
-    public function absences(Request $request): View
+    public function attendance(Request $request): View
     {
         $assignments = $this->assignments($this->professor($request));
         $filters = $request->validate([
@@ -206,7 +207,7 @@ class ProfessorPortalController extends Controller
                 ->orderByDesc('id')
                 ->get();
 
-        return view('professor.portal.absences', compact(
+        return view('admin.portal.professor.attendance', compact(
             'assignments',
             'selectedAssignment',
             'selectedDate',
@@ -216,7 +217,7 @@ class ProfessorPortalController extends Controller
         ));
     }
 
-    public function storeAbsences(Request $request, TeachingAssignment $teachingAssignment): RedirectResponse
+    public function storeAttendance(Request $request, TeachingAssignment $teachingAssignment): RedirectResponse
     {
         $this->authorizeAssignment($request, $teachingAssignment);
         $validated = $request->validate([
@@ -251,26 +252,27 @@ class ProfessorPortalController extends Controller
         });
 
         return redirect()
-            ->route('professor.portal.absences', [
+            ->route('professor.portal.attendance', [
                 'teaching_assignment_id' => $teachingAssignment->id,
                 'date' => $validated['date'],
             ])
             ->with('status', 'Faltas guardadas com sucesso.');
     }
 
-    public function pauta(Request $request): View
+    public function gradeSheet(Request $request): View
     {
-        return view('professor.portal.pauta', $this->pautaData($request));
+        return view('admin.portal.professor.grade-sheet', $this->gradeSheetData($request));
     }
 
-    public function downloadPauta(Request $request): Response
+    public function downloadGradeSheet(Request $request): Response
     {
-        $data = $this->pautaData($request, true);
+        $gradeSheetData = $this->gradeSheetData($request, true);
 
-        return Pdf::loadView('professor.portal.pauta-pdf', $data)
+        return Pdf::loadView('admin.portal.professor.grade-sheet-pdf', $gradeSheetData)
             ->setPaper('A4', 'landscape')
             ->download(Str::slug(
-                'pauta-'.$data['selectedSchoolClass']->className.'-'.$data['academicYear']->designation
+                'grade-sheet-'.$gradeSheetData['selectedSchoolClass']->className
+                    .'-'.$gradeSheetData['academicYear']->designation
             ).'.pdf');
     }
 
@@ -310,7 +312,7 @@ class ProfessorPortalController extends Controller
     /**
      * @return array<string, mixed>
      */
-    private function pautaData(Request $request, bool $required = false): array
+    private function gradeSheetData(Request $request, bool $required = false): array
     {
         $assignments = $this->assignments($this->professor($request));
         $requiredOrNullable = $required ? 'required' : 'nullable';
@@ -402,7 +404,7 @@ class ProfessorPortalController extends Controller
                     $finalAverage = round(array_sum($trimesterAverages) / 3, 2);
                     $subjectAttendances = $attendances
                         ->where('teaching_assignment_id', $assignment->id);
-                    $unexcusedAbsences = $subjectAttendances
+                    $unexcusedAttendance = $subjectAttendances
                         ->where('justified', false)
                         ->count();
 
@@ -410,7 +412,7 @@ class ProfessorPortalController extends Controller
                         $allSubjectsComplete = false;
                     } elseif (
                         $finalAverage < 10
-                        || $unexcusedAbsences > Attendance::ABSENCE_LIMIT
+                        || $unexcusedAttendance > Attendance::ABSENCE_LIMIT
                     ) {
                         $allSubjectsPassed = false;
                     }

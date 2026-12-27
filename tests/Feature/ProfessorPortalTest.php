@@ -24,7 +24,7 @@ class ProfessorPortalTest extends TestCase
         $data = $this->createPortalData();
 
         $this->actingAs($data['professorUser'])
-            ->get(route('professor.portal.data'))
+            ->get(route('professor.portal.profile'))
             ->assertOk()
             ->assertSee('Professor do Portal')
             ->assertSee('923100900')
@@ -33,8 +33,8 @@ class ProfessorPortalTest extends TestCase
             ->assertSee('Turma do Professor')
             ->assertSee(route('professor.portal.classes'), false)
             ->assertSee(route('professor.portal.scores'), false)
-            ->assertSee(route('professor.portal.absences'), false)
-            ->assertSee(route('professor.portal.pauta'), false)
+            ->assertSee(route('professor.portal.attendance'), false)
+            ->assertSee(route('professor.portal.gradeSheet'), false)
             ->assertDontSee('Disciplina Alheia')
             ->assertDontSee('Turma Alheia');
     }
@@ -127,7 +127,7 @@ class ProfessorPortalTest extends TestCase
         $data = $this->createPortalData();
 
         $this->actingAs($data['professorUser'])
-            ->get(route('professor.portal.absences', [
+            ->get(route('professor.portal.attendance', [
                 'teaching_assignment_id' => $data['otherAssignment']->id,
                 'date' => '2026-10-20',
             ]))
@@ -176,17 +176,17 @@ class ProfessorPortalTest extends TestCase
         $this->assertDatabaseCount('scores', 0);
     }
 
-    public function test_professor_can_mark_and_consult_absences_for_an_owned_assignment(): void
+    public function test_professor_can_mark_and_consult_attendance_for_an_owned_assignment(): void
     {
         $data = $this->createPortalData();
 
         $this->actingAs($data['professorUser'])
-            ->post(route('professor.portal.absences.store', $data['assignment']), [
+            ->post(route('professor.portal.attendance.store', $data['assignment']), [
                 'date' => '2026-10-20',
                 'absent_registration_ids' => [$data['registration']->id],
                 'justified' => [$data['registration']->id => '1'],
             ])
-            ->assertRedirect(route('professor.portal.absences', [
+            ->assertRedirect(route('professor.portal.attendance', [
                 'teaching_assignment_id' => $data['assignment']->id,
                 'date' => '2026-10-20',
             ]));
@@ -199,7 +199,7 @@ class ProfessorPortalTest extends TestCase
         $this->assertModelExists($attendance);
         $this->assertTrue($attendance->justified);
 
-        $this->get(route('professor.portal.absences', [
+        $this->get(route('professor.portal.attendance', [
             'teaching_assignment_id' => $data['assignment']->id,
             'date' => '2026-10-20',
         ]))
@@ -210,12 +210,12 @@ class ProfessorPortalTest extends TestCase
             ->assertDontSee('Aluno Alheio');
     }
 
-    public function test_professor_cannot_mark_an_absence_for_a_student_in_another_class(): void
+    public function test_professor_cannot_mark_attendance_for_a_student_in_another_class(): void
     {
         $data = $this->createPortalData();
 
         $this->actingAs($data['professorUser'])
-            ->post(route('professor.portal.absences.store', $data['assignment']), [
+            ->post(route('professor.portal.attendance.store', $data['assignment']), [
                 'date' => '2026-10-20',
                 'absent_registration_ids' => [$data['otherRegistration']->id],
             ])
@@ -224,35 +224,35 @@ class ProfessorPortalTest extends TestCase
         $this->assertDatabaseCount('attendances', 0);
     }
 
-    public function test_professor_can_download_a_pauta_only_for_an_owned_class(): void
+    public function test_professor_can_download_a_grade_sheet_only_for_an_owned_class(): void
     {
         $data = $this->createPortalData();
 
         $this->actingAs($data['professorUser'])
-            ->get(route('professor.portal.pauta.pdf', [
+            ->get(route('professor.portal.gradeSheet.pdf', [
                 'academic_year_id' => $data['academicYear']->id,
                 'school_class_id' => $data['schoolClass']->id,
             ]))
             ->assertOk()
             ->assertHeader('content-type', 'application/pdf');
 
-        $this->get(route('professor.portal.pauta.pdf', [
+        $this->get(route('professor.portal.gradeSheet.pdf', [
             'academic_year_id' => $data['academicYear']->id,
             'school_class_id' => $data['otherClass']->id,
         ]))->assertNotFound();
     }
 
-    public function test_professor_pauta_page_shows_only_owned_subjects_and_class_results(): void
+    public function test_professor_grade_sheet_page_shows_only_owned_subjects_and_class_results(): void
     {
         $data = $this->createPortalData();
 
         $this->actingAs($data['professorUser'])
-            ->get(route('professor.portal.pauta'))
+            ->get(route('professor.portal.gradeSheet'))
             ->assertOk()
             ->assertSee('Turma do Professor')
             ->assertDontSee('Turma Alheia');
 
-        $this->get(route('professor.portal.pauta', [
+        $this->get(route('professor.portal.gradeSheet', [
             'academic_year_id' => $data['academicYear']->id,
             'school_class_id' => $data['schoolClass']->id,
         ]))

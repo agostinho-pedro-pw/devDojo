@@ -36,7 +36,7 @@
                 box-shadow: none !important;
             }
 
-            .pauta-table {
+            .grade-sheet-table {
                 font-size: 9px;
             }
         }
@@ -69,7 +69,7 @@
 
                 <div class="dashboard-card mb-3 no-print">
                     <div class="dashboard-card-body">
-                        <form action="{{ route('pauta.index') }}" method="GET" class="row g-3 align-items-end">
+                        <form action="{{ route('gradeSheet.index') }}" method="GET" class="row g-3 align-items-end">
                             <div class="col-lg-3">
                                 <label for="academic_year_id" class="form-label">Ano letivo</label>
                                 <select name="academic_year_id" id="academic_year_id" class="form-select" required>
@@ -129,7 +129,7 @@
                                 Imprimir
                             </button>
                             <a class="btn btn-primary"
-                                href="{{ route('pauta.pdf', [
+                                href="{{ route('gradeSheet.pdf', [
                                     'academic_year_id' => $academicYearId,
                                     'school_class_id' => $schoolClassId,
                                     'period' => $period,
@@ -141,7 +141,7 @@
 
                     <div class="dashboard-card">
                         <div class="table-responsive">
-                            @include('admin.pauta._table')
+                            @include('admin.gradeSheet._table')
                         </div>
                     </div>
 

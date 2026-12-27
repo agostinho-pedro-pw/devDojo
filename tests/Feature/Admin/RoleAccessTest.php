@@ -40,7 +40,7 @@ class RoleAccessTest extends TestCase
             'registrations.index',
             'payments.index',
             'studentsByClass.index',
-            'pauta.index',
+            'gradeSheet.index',
         ] as $routeName) {
             $this->get(route($routeName))->assertOk();
         }
@@ -61,6 +61,8 @@ class RoleAccessTest extends TestCase
             ->assertForbidden();
 
         $this->get(route('enrollments.index'))->assertForbidden();
+        $this->get(route('dashboard'))->assertForbidden();
+        $this->get(route('users.index'))->assertForbidden();
 
         if ($role === 'aluno') {
             $this->get(route('admin.profile'))->assertOk();

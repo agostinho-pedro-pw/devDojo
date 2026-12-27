@@ -81,7 +81,7 @@ class AuthAccessTest extends TestCase
         $this->post(route('login.store'), [
             'email' => 'aluno@sgschool.com',
             'password' => 'Aluno@2026',
-        ])->assertRedirect(route('student.portal.data'));
+        ])->assertRedirect(route('student.portal.profile'));
     }
 
     public function test_admin_seeder_creates_the_requested_credentials(): void

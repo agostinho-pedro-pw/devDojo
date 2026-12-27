@@ -6,8 +6,8 @@
     @php($initials = collect(explode(' ', trim($professor->fullName)))->filter()->take(2)->map(fn (string $name): string => mb_strtoupper(mb_substr($name, 0, 1)))->implode(''))
     <div class="row g-4">
         <div class="col-12">
-            <section class="dashboard-card p-4" aria-labelledby="professor-data-title">
-                <h1 class="h4 mb-4" id="professor-data-title">Meus dados</h1>
+            <section class="dashboard-card p-4" aria-labelledby="professor-profile-title">
+                <h1 class="h4 mb-4" id="professor-profile-title">Meus dados</h1>
                 <div class="d-flex flex-column flex-sm-row align-items-sm-center gap-3 mb-4">
                     @if ($professor->photoPath)
                         <img class="rounded-circle object-fit-cover" width="88" height="88"

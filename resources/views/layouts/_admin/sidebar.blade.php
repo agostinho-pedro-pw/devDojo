@@ -126,8 +126,8 @@
             <div class="menu-section-title">Área do Professor</div>
             <ul class="nav flex-column">
                 <li class="nav-item">
-                    <a class="nav-link {{ request()->routeIs('professor.portal.data') ? 'active' : '' }}"
-                        href="{{ route('professor.portal.data') }}">
+                    <a class="nav-link {{ request()->routeIs('professor.portal.profile') ? 'active' : '' }}"
+                        href="{{ route('professor.portal.profile') }}">
                         <i class="bi bi-person-vcard"></i>
                         <span>Meus dados</span>
                     </a>
@@ -147,15 +147,15 @@
                     </a>
                 </li>
                 <li class="nav-item">
-                    <a class="nav-link {{ request()->routeIs('professor.portal.absences*') ? 'active' : '' }}"
-                        href="{{ route('professor.portal.absences') }}">
+                    <a class="nav-link {{ request()->routeIs('professor.portal.attendance*') ? 'active' : '' }}"
+                        href="{{ route('professor.portal.attendance') }}">
                         <i class="bi bi-calendar2-check"></i>
                         <span>Faltas</span>
                     </a>
                 </li>
                 <li class="nav-item">
-                    <a class="nav-link {{ request()->routeIs('professor.portal.pauta*') ? 'active' : '' }}"
-                        href="{{ route('professor.portal.pauta') }}">
+                    <a class="nav-link {{ request()->routeIs('professor.portal.gradeSheet*') ? 'active' : '' }}"
+                        href="{{ route('professor.portal.gradeSheet') }}">
                         <i class="bi bi-table"></i>
                         <span>Pauta</span>
                     </a>
@@ -169,8 +169,8 @@
             <div class="menu-section-title">Área do Aluno</div>
             <ul class="nav flex-column">
                 <li class="nav-item">
-                    <a class="nav-link {{ request()->routeIs('student.portal.data') ? 'active' : '' }}"
-                        href="{{ route('student.portal.data') }}">
+                    <a class="nav-link {{ request()->routeIs('student.portal.profile') ? 'active' : '' }}"
+                        href="{{ route('student.portal.profile') }}">
                         <i class="bi bi-person-vcard"></i>
                         <span>Meus dados</span>
                     </a>
@@ -183,15 +183,15 @@
                     </a>
                 </li>
                 <li class="nav-item">
-                    <a class="nav-link {{ request()->routeIs('student.portal.pauta') ? 'active' : '' }}"
-                        href="{{ route('student.portal.pauta') }}">
+                    <a class="nav-link {{ request()->routeIs('student.portal.gradeSheet') ? 'active' : '' }}"
+                        href="{{ route('student.portal.gradeSheet') }}">
                         <i class="bi bi-table"></i>
                         <span>Pauta</span>
                     </a>
                 </li>
                 <li class="nav-item">
-                    <a class="nav-link {{ request()->routeIs('student.portal.absences') ? 'active' : '' }}"
-                        href="{{ route('student.portal.absences') }}">
+                    <a class="nav-link {{ request()->routeIs('student.portal.attendance') ? 'active' : '' }}"
+                        href="{{ route('student.portal.attendance') }}">
                         <i class="bi bi-calendar2-x"></i>
                         <span>Faltas</span>
                     </a>
@@ -385,8 +385,8 @@
                 @endif
 
                 <li class="nav-item">
-                    <a class="nav-link {{ request()->routeIs('pauta.*') ? 'active' : '' }}"
-                        href="{{ route('pauta.index') }}">
+                    <a class="nav-link {{ request()->routeIs('gradeSheet.*') ? 'active' : '' }}"
+                        href="{{ route('gradeSheet.index') }}">
                         <i class="bi bi-table"></i>
                         <span>Pauta virtual</span>
                     </a>
