@@ -12,11 +12,12 @@ class ClassLevelSeeder extends Seeder
      */
     public function run(): void
     {
-        foreach ([10, 11, 12] as $level) {
-            ClassLevel::factory()->create([
-                'classLevelName' => $level.'.ª Classe',
+        ClassLevel::query()->updateOrCreate(
+            ['classLevelName' => '10.ª Classe'],
+            ClassLevel::factory()->make([
+                'classLevelName' => '10.ª Classe',
                 'description' => 'Classe escolar do ensino médio.',
-            ]);
-        }
+            ])->getAttributes()
+        );
     }
 }

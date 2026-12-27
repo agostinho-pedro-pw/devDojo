@@ -12,11 +12,13 @@ class SecretaryUserSeeder extends Seeder
      */
     public function run(): void
     {
-        User::factory()->create([
-            'name' => 'Secretaria',
-            'username' => 'secretaria@sgschool.com',
-            'role' => 'secretaria',
-            'password' => 'Secretaria@2026',
-        ]);
+        User::query()->updateOrCreate(
+            ['username' => 'secretaria@sgschool.com'],
+            [
+                'name' => 'Secretaria',
+                'role' => 'secretaria',
+                'password' => 'Secretaria@2026',
+            ]
+        );
     }
 }

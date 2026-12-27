@@ -47,7 +47,7 @@ class AuthController extends Controller
         $destination = match ($user->role) {
             'admin' => 'dashboard',
             'secretaria' => 'enrollments.index',
-            'professor' => 'studentsByClass.index',
+            'professor' => 'professor.portal.index',
             'aluno' => 'student.portal.index',
             default => 'admin.profile',
         };

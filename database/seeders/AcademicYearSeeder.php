@@ -12,8 +12,9 @@ class AcademicYearSeeder extends Seeder
      */
     public function run(): void
     {
-        foreach (['2025/2026', '2026/2027'] as $designation) {
-            AcademicYear::factory()->create(['designation' => $designation]);
-        }
+        AcademicYear::query()->updateOrCreate(
+            ['designation' => '2026/2027'],
+            AcademicYear::factory()->make(['designation' => '2026/2027'])->getAttributes()
+        );
     }
 }

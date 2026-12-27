@@ -1,0 +1,76 @@
+@extends('layouts._admin.account')
+
+@section('title', 'Pauta - sgSchool')
+
+@section('account-content')
+    <div class="row g-4">
+        <div class="col-12">
+            <section class="dashboard-card p-4" aria-labelledby="pauta-title">
+                <h1 class="h4 mb-1" id="pauta-title">
+                    <i class="bi bi-table text-primary me-2" aria-hidden="true"></i>Pauta
+                </h1>
+                <p class="text-muted mb-0">Médias finais e resultado por ano lectivo.</p>
+            </section>
+        </div>
+        @forelse ($academicYears as $academicYear)
+            @php($pauta = $pautas[$academicYear->id] ?? ['subjects' => [], 'result' => 'incompleto'])
+            <div class="col-12">
+                <section class="dashboard-card p-4" aria-labelledby="pauta-year-{{ $academicYear->id }}">
+                    <h2 class="h5 mb-3" id="pauta-year-{{ $academicYear->id }}">
+                        Ano lectivo {{ $academicYear->designation }}
+                    </h2>
+                    <div class="table-responsive">
+                        <table class="table table-striped table-hover align-middle mb-3">
+                            <thead>
+                                <tr>
+                                    <th scope="col">Disciplina</th>
+                                    <th scope="col">1.º trimestre</th>
+                                    <th scope="col">2.º trimestre</th>
+                                    <th scope="col">3.º trimestre</th>
+                                    <th scope="col">Média final</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @forelse ($pauta['subjects'] as $subjectResult)
+                                    <tr>
+                                        <td>{{ $subjectResult['subject']->name }}</td>
+                                        @foreach ([1, 2, 3] as $trimester)
+                                            <td>
+                                                {{ $subjectResult['trimester_averages'][$trimester] === null
+                                                    ? '—'
+                                                    : number_format($subjectResult['trimester_averages'][$trimester], 2, ',', '.') }}
+                                            </td>
+                                        @endforeach
+                                        <td class="fw-semibold">
+                                            {{ $subjectResult['final_average'] === null
+                                                ? '—'
+                                                : number_format($subjectResult['final_average'], 2, ',', '.') }}
+                                        </td>
+                                    </tr>
+                                @empty
+                                    <tr>
+                                        <td colspan="5" class="text-center text-muted py-4">
+                                            Ainda não existem notas na pauta.
+                                        </td>
+                                    </tr>
+                                @endforelse
+                            </tbody>
+                        </table>
+                    </div>
+                    <p class="mb-0">
+                        Resultado anual:
+                        <strong>
+                            {{ ['aprovado' => 'Aprovado', 'reprovado' => 'Reprovado', 'incompleto' => 'Incompleto'][$pauta['result']] }}
+                        </strong>
+                    </p>
+                </section>
+            </div>
+        @empty
+            <div class="col-12">
+                <section class="dashboard-card p-4">
+                    <p class="text-muted mb-0">Ainda não existem pautas disponíveis.</p>
+                </section>
+            </div>
+        @endforelse
+    </div>
+@endsection

@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Models\AcademicYear;
 use App\Models\Registration;
 use App\Models\Score;
 use App\Models\TeachingAssignment;
@@ -14,22 +15,31 @@ class ScoreSeeder extends Seeder
      */
     public function run(): void
     {
-        foreach (Registration::query()->orderBy('id')->get() as $registration) {
-            $assignments = TeachingAssignment::query()
-                ->where('school_class_id', $registration->schoolClassId)
-                ->orderBy('id')
-                ->get();
+        $registration = Registration::query()->where('studentId', 'AL-00126')->firstOrFail();
+        $assignments = TeachingAssignment::query()
+            ->where('school_class_id', $registration->schoolClassId)
+            ->where('academic_year_id', AcademicYear::query()
+                ->where('designation', '2026/2027')
+                ->value('id'))
+            ->orderBy('subject_id')
+            ->get();
 
-            foreach ($assignments as $assignment) {
-                foreach ([1, 2, 3] as $trimester) {
-                    Score::factory()->create([
+        foreach ($assignments as $assignmentIndex => $assignment) {
+            foreach ([1, 2, 3] as $trimester) {
+                Score::query()->firstOrCreate(
+                    [
                         'registration_id' => $registration->id,
                         'teaching_assignment_id' => $assignment->id,
                         'trimester' => $trimester,
-                        'mac' => fake()->numberBetween(5, 20),
-                        'npt' => fake()->numberBetween(5, 20),
-                    ]);
-                }
+                    ],
+                    Score::factory()->make([
+                        'registration_id' => $registration->id,
+                        'teaching_assignment_id' => $assignment->id,
+                        'trimester' => $trimester,
+                        'mac' => 14 + (($assignmentIndex + $trimester) % 4),
+                        'npt' => 15 + (($assignmentIndex + $trimester) % 4),
+                    ])->getAttributes()
+                );
             }
         }
     }

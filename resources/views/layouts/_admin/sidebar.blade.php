@@ -162,10 +162,45 @@
             <div class="menu-section-title">Área do Aluno</div>
             <ul class="nav flex-column">
                 <li class="nav-item">
-                    <a class="nav-link {{ request()->routeIs('student.portal.*') ? 'active' : '' }}"
+                    <a class="nav-link {{ request()->routeIs('student.portal.index') ? 'active' : '' }}"
                         href="{{ route('student.portal.index') }}">
-                        <i class="bi bi-mortarboard"></i>
-                        <span>Meu portal</span>
+                        <i class="bi bi-house-door"></i>
+                        <span>Início</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link {{ request()->routeIs('student.portal.data') ? 'active' : '' }}"
+                        href="{{ route('student.portal.data') }}">
+                        <i class="bi bi-person-vcard"></i>
+                        <span>Meus dados</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link {{ request()->routeIs('student.portal.scores') ? 'active' : '' }}"
+                        href="{{ route('student.portal.scores') }}">
+                        <i class="bi bi-journal-text"></i>
+                        <span>Minhas notas</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link {{ request()->routeIs('student.portal.pauta') ? 'active' : '' }}"
+                        href="{{ route('student.portal.pauta') }}">
+                        <i class="bi bi-table"></i>
+                        <span>Pauta</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link {{ request()->routeIs('student.portal.report_cards') ? 'active' : '' }}"
+                        href="{{ route('student.portal.report_cards') }}">
+                        <i class="bi bi-file-earmark-medical"></i>
+                        <span>Boletim</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link {{ request()->routeIs('student.portal.absences') ? 'active' : '' }}"
+                        href="{{ route('student.portal.absences') }}">
+                        <i class="bi bi-calendar2-x"></i>
+                        <span>Faltas</span>
                     </a>
                 </li>
                 <li class="nav-item">

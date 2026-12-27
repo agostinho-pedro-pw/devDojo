@@ -67,7 +67,7 @@ class AuthAccessTest extends TestCase
         $this->post(route('login.store'), [
             'email' => 'professor@sgschool.com',
             'password' => 'Professor@2026',
-        ])->assertRedirect(route('studentsByClass.index'));
+        ])->assertRedirect(route('professor.portal.index'));
     }
 
     public function test_student_sign_in_redirects_to_the_student_portal(): void

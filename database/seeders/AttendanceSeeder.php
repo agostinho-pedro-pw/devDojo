@@ -2,7 +2,6 @@
 
 namespace Database\Seeders;
 
-use App\Models\AcademicYear;
 use App\Models\Attendance;
 use App\Models\Registration;
 use App\Models\TeachingAssignment;
@@ -15,39 +14,27 @@ class AttendanceSeeder extends Seeder
      */
     public function run(): void
     {
-        $academicYear = AcademicYear::query()
-            ->where('designation', '2026/2027')
-            ->firstOrFail();
+        $registration = Registration::query()->where('studentId', 'AL-00126')->firstOrFail();
         $assignments = TeachingAssignment::query()
-            ->where('academic_year_id', $academicYear->id)
-            ->orderBy('id')
+            ->where('school_class_id', $registration->schoolClassId)
+            ->orderBy('subject_id')
+            ->limit(2)
             ->get();
-        $registrationsByClass = Registration::query()
-            ->whereIn('schoolClassId', $assignments->pluck('school_class_id'))
-            ->get()
-            ->groupBy('schoolClassId');
 
-        foreach ($assignments as $assignment) {
-            $registrations = $registrationsByClass->get($assignment->school_class_id, collect());
+        foreach ($assignments as $index => $assignment) {
+            $date = sprintf('2026-10-%02d', 12 + $index);
+            $attendanceQuery = Attendance::query()
+                ->where('registration_id', $registration->id)
+                ->where('teaching_assignment_id', $assignment->id)
+                ->whereDate('date', $date);
 
-            foreach ($registrations as $registration) {
-                $absenceCount = ($registration->id + $assignment->id) % 3;
-
-                for ($index = 0; $index < $absenceCount; $index++) {
-                    $day = 1 + (($registration->id + $assignment->id + $index) % 28);
-                    $date = sprintf('2026-10-%02d', $day);
-
-                    Attendance::query()->firstOrCreate(
-                        [
-                            'registration_id' => $registration->id,
-                            'teaching_assignment_id' => $assignment->id,
-                            'date' => $date,
-                        ],
-                        [
-                            'justified' => ($registration->id + $assignment->id + $index) % 2 === 0,
-                        ]
-                    );
-                }
+            if (! $attendanceQuery->exists()) {
+                Attendance::create([
+                    'registration_id' => $registration->id,
+                    'teaching_assignment_id' => $assignment->id,
+                    'date' => $date,
+                    'justified' => $index === 0,
+                ]);
             }
         }
     }

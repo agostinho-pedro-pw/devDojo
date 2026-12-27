@@ -12,11 +12,12 @@ class RoomSeeder extends Seeder
      */
     public function run(): void
     {
-        for ($number = 1; $number <= 15; $number++) {
-            Room::factory()->create([
-                'designation' => sprintf('Sala %02d', $number),
+        Room::query()->updateOrCreate(
+            ['designation' => 'Sala 01'],
+            Room::factory()->make([
+                'designation' => 'Sala 01',
                 'capacity' => 35,
-            ]);
-        }
+            ])->getAttributes()
+        );
     }
 }

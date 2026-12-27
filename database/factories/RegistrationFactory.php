@@ -49,7 +49,7 @@ class RegistrationFactory extends Factory
             'fatherName' => fake()->randomElement(['Manuel António', 'João Domingos', 'Pedro Afonso']),
             'motherName' => fake()->randomElement(['Maria Manuel', 'Ana Domingos', 'Rosa Afonso']),
             'guardianPhone' => fake()->numerify('9########'),
-            'period' => fake()->randomElement(array_keys(Registration::SHIFTS)),
+            'period' => $schoolClass->period,
         ];
     }
 }

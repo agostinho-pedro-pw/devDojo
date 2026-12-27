@@ -1,0 +1,51 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\Registration;
+use App\Models\Score;
+use App\Models\User;
+use App\Models\YearResult;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Hash;
+use Tests\TestCase;
+
+class DatabaseSeederTest extends TestCase
+{
+    use RefreshDatabase;
+
+    public function test_demo_data_is_linked_and_can_be_seeded_twice_without_duplicates(): void
+    {
+        $this->seed();
+        $this->seed();
+
+        $student = User::query()->where('username', 'aluno@sgschool.com')->firstOrFail();
+        $professor = User::query()->where('username', 'professor@sgschool.com')->firstOrFail();
+        $registration = Registration::query()->where('studentId', 'AL-00126')->firstOrFail();
+
+        $this->assertSame($student->id, $registration->user_id);
+        $this->assertSame($registration->courseId, $registration->schoolClass->course_id);
+        $this->assertSame('professor', $professor->role);
+        $this->assertTrue($professor->professor->teachingAssignments()->exists());
+        $this->assertSame('aluno', $student->role);
+        $this->assertTrue(Hash::check('Aluno@2026', $student->password));
+        $this->assertTrue(Hash::check('Professor@2026', $professor->password));
+        $this->assertSame(9, Score::query()->count());
+        $this->assertSame(1, YearResult::query()->count());
+        $this->assertSame(
+            $registration->schoolClassId,
+            YearResult::factory()->make([
+                'registration_id' => $registration->id,
+                'academic_year_id' => $registration->schoolClass->yearResults()->value('academic_year_id'),
+            ])->school_class_id
+        );
+        $this->assertSame(1, Registration::query()->count());
+        $this->assertDatabaseCount('courses', 1);
+        $this->assertDatabaseCount('school_classes', 1);
+        $this->assertDatabaseCount('rooms', 1);
+        $this->assertDatabaseCount('professors', 1);
+        $this->assertDatabaseCount('enrollments', 1);
+        $this->assertDatabaseCount('payments', 1);
+        $this->assertDatabaseCount('attendances', 2);
+    }
+}

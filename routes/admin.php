@@ -20,6 +20,7 @@ use App\Http\Controllers\Admin\SubjectController;
 use App\Http\Controllers\Admin\TeachingAssignmentController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Admin\YearResultController;
+use App\Http\Controllers\ProfessorPortalController;
 use App\Http\Controllers\StudentPortalController;
 use Illuminate\Support\Facades\Route;
 
@@ -81,9 +82,21 @@ Route::middleware('auth')->group(function (): void {
     });
 
     Route::middleware('role:aluno')->prefix('student')->name('student.')->group(function (): void {
-        Route::get('/portal', [StudentPortalController::class, 'index'])->name('portal.index');
+        Route::prefix('portal')->name('portal.')->group(function (): void {
+            Route::get('/', [StudentPortalController::class, 'index'])->name('index');
+            Route::get('/data', [StudentPortalController::class, 'personalData'])->name('data');
+            Route::get('/scores', [StudentPortalController::class, 'scores'])->name('scores');
+            Route::get('/pauta', [StudentPortalController::class, 'pauta'])->name('pauta');
+            Route::get('/report-cards', [StudentPortalController::class, 'reportCards'])
+                ->name('report_cards');
+            Route::get('/absences', [StudentPortalController::class, 'absences'])->name('absences');
+        });
         Route::get('/portal/report-card', [ReportCardController::class, 'showMine'])
             ->name('portal.reportCard');
+    });
+
+    Route::middleware('role:professor')->prefix('professor')->name('professor.')->group(function (): void {
+        Route::get('/portal', [ProfessorPortalController::class, 'index'])->name('portal.index');
     });
 
     Route::middleware('role:admin')->group(function (): void {

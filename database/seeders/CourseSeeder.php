@@ -12,20 +12,13 @@ class CourseSeeder extends Seeder
      */
     public function run(): void
     {
-        $courses = [
-            'INF' => 'Informática',
-            'CG' => 'Contabilidade e Gestão',
-            'ENF' => 'Enfermagem',
-            'AC' => 'Análises Clínicas',
-            'ELE' => 'Electricidade',
-        ];
-
-        foreach ($courses as $courseCode => $courseName) {
-            Course::factory()->create([
-                'courseCode' => $courseCode,
-                'courseName' => $courseName,
+        Course::query()->updateOrCreate(
+            ['courseCode' => 'INF'],
+            Course::factory()->make([
+                'courseCode' => 'INF',
+                'courseName' => 'Informática',
                 'courseDescription' => 'Curso técnico-profissional leccionado em Angola.',
-            ]);
-        }
+            ])->getAttributes()
+        );
     }
 }

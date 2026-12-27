@@ -15,23 +15,22 @@ class CurriculumSeeder extends Seeder
      */
     public function run(): void
     {
-        $classLevels = ClassLevel::query()->orderBy('classLevelId')->get();
+        $course = Course::query()->where('courseCode', 'INF')->firstOrFail();
+        $classLevel = ClassLevel::query()->where('classLevelName', '10.ª Classe')->firstOrFail();
 
-        foreach (Course::query()->orderBy('id')->get() as $course) {
-            $subjects = Subject::query()
-                ->where('code', 'like', $course->courseCode.'-%')
-                ->orderBy('id')
-                ->get();
-
-            foreach ($classLevels as $classLevel) {
-                foreach ($subjects as $subject) {
-                    Curriculum::factory()->create([
-                        'course_id' => $course->id,
-                        'class_level_id' => $classLevel->classLevelId,
-                        'subject_id' => $subject->id,
-                    ]);
-                }
-            }
+        foreach (Subject::query()->where('code', 'like', 'INF-%')->orderBy('code')->get() as $subject) {
+            Curriculum::query()->updateOrCreate(
+                [
+                    'course_id' => $course->id,
+                    'class_level_id' => $classLevel->classLevelId,
+                    'subject_id' => $subject->id,
+                ],
+                Curriculum::factory()->make([
+                    'course_id' => $course->id,
+                    'class_level_id' => $classLevel->classLevelId,
+                    'subject_id' => $subject->id,
+                ])->getAttributes()
+            );
         }
     }
 }

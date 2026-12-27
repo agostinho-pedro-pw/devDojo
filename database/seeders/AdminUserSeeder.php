@@ -12,11 +12,13 @@ class AdminUserSeeder extends Seeder
      */
     public function run(): void
     {
-        User::factory()->create([
-            'name' => 'Administrador',
-            'username' => 'admin@sgschool.com',
-            'role' => 'admin',
-            'password' => 'Admin@2026',
-        ]);
+        User::query()->updateOrCreate(
+            ['username' => 'admin@sgschool.com'],
+            [
+                'name' => 'Administrador',
+                'role' => 'admin',
+                'password' => 'Admin@2026',
+            ]
+        );
     }
 }

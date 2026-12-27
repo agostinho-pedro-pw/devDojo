@@ -15,25 +15,19 @@ class SchoolClassSeeder extends Seeder
      */
     public function run(): void
     {
-        $courses = Course::query()->orderBy('id')->get();
-        $classLevels = ClassLevel::query()->orderBy('classLevelId')->get();
-        $rooms = Room::query()->orderBy('room_id')->get();
-        $periods = ['manhã', 'tarde', 'noite'];
-        $roomIndex = 0;
+        $course = Course::query()->where('courseCode', 'INF')->firstOrFail();
+        $classLevel = ClassLevel::query()->where('classLevelName', '10.ª Classe')->firstOrFail();
+        $room = Room::query()->where('designation', 'Sala 01')->firstOrFail();
 
-        foreach ($courses as $course) {
-            foreach ($classLevels as $classLevel) {
-                SchoolClass::factory()->create([
-                    'className' => str_replace(' Classe', '', $classLevel->classLevelName)
-                        .' - '.$course->courseCode,
-                    'course_id' => $course->id,
-                    'period' => $periods[$roomIndex % count($periods)],
-                    'room_id' => $rooms[$roomIndex]->room_id,
-                    'class_level_id' => $classLevel->classLevelId,
-                ]);
-
-                $roomIndex++;
-            }
-        }
+        SchoolClass::query()->updateOrCreate(
+            ['className' => '10.ª A'],
+            SchoolClass::factory()->make([
+                'className' => '10.ª A',
+                'course_id' => $course->id,
+                'period' => 'manha',
+                'room_id' => $room->room_id,
+                'class_level_id' => $classLevel->classLevelId,
+            ])->getAttributes()
+        );
     }
 }

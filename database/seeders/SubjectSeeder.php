@@ -13,41 +13,20 @@ class SubjectSeeder extends Seeder
     public function run(): void
     {
         $subjects = [
-            'INF' => [
-                ['PROG', 'Programação'],
-                ['BD', 'Bases de Dados'],
-                ['RED', 'Redes de Computadores'],
-            ],
-            'CG' => [
-                ['CONT', 'Contabilidade Geral'],
-                ['GF', 'Gestão Financeira'],
-                ['FISC', 'Fiscalidade'],
-            ],
-            'ENF' => [
-                ['ANAT', 'Anatomia e Fisiologia'],
-                ['ENFG', 'Enfermagem Geral'],
-                ['SP', 'Saúde Pública'],
-            ],
-            'AC' => [
-                ['HEM', 'Hematologia'],
-                ['BIOQ', 'Bioquímica'],
-                ['MICRO', 'Microbiologia'],
-            ],
-            'ELE' => [
-                ['CIRC', 'Circuitos Eléctricos'],
-                ['INST', 'Instalações Eléctricas'],
-                ['MAQ', 'Máquinas Eléctricas'],
-            ],
+            ['INF-PROG', 'Programação'],
+            ['INF-BD', 'Bases de Dados'],
+            ['INF-RED', 'Redes de Computadores'],
         ];
 
-        foreach ($subjects as $courseCode => $courseSubjects) {
-            foreach ($courseSubjects as [$subjectCode, $name]) {
-                Subject::factory()->create([
+        foreach ($subjects as [$code, $name]) {
+            Subject::query()->updateOrCreate(
+                ['code' => $code],
+                Subject::factory()->make([
+                    'code' => $code,
                     'name' => $name,
-                    'code' => $courseCode.'-'.$subjectCode,
-                    'description' => 'Disciplina do curso de '.$courseCode.'.',
-                ]);
-            }
+                    'description' => 'Disciplina do curso de Informática.',
+                ])->getAttributes()
+            );
         }
     }
 }

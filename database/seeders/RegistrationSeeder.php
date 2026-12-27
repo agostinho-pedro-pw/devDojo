@@ -2,12 +2,12 @@
 
 namespace Database\Seeders;
 
+use App\Models\AcademicYear;
+use App\Models\Course;
 use App\Models\Enrollment;
 use App\Models\Registration;
 use App\Models\SchoolClass;
-use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Seeder;
-use RuntimeException;
 
 class RegistrationSeeder extends Seeder
 {
@@ -16,64 +16,34 @@ class RegistrationSeeder extends Seeder
      */
     public function run(): void
     {
-        $approvedEnrollments = Enrollment::query()
+        $enrollment = Enrollment::query()
+            ->where('email', 'aluno@sgschool.com')
             ->where('status', Enrollment::APPROVED_STATUS)
-            ->whereHas('payment', fn (Builder $query): Builder => $query->where('status', 'pago'))
-            ->orderBy('id')
-            ->get();
-        $classesByCourse = [];
-        $classIndexByCourse = [];
-        $periods = [
-            'manhã' => 'manha',
-            'tarde' => 'tarde',
-            'noite' => 'noite',
-        ];
+            ->whereHas('payment', fn ($query) => $query->where('status', 'pago'))
+            ->firstOrFail();
+        $schoolClass = SchoolClass::query()->where('className', '10.ª A')->firstOrFail();
+        $course = Course::query()->where('courseCode', 'INF')->firstOrFail();
+        $academicYear = AcademicYear::query()->where('designation', '2026/2027')->firstOrFail();
+        $registration = Registration::withTrashed()->firstOrNew(['studentId' => 'AL-00126']);
+        $registration->fill([
+            'fullName' => $enrollment->fullName,
+            'dateOfBirth' => $enrollment->dateOfBirth,
+            'idCard' => $enrollment->idCard,
+            'gender' => $enrollment->gender,
+            'phone' => $enrollment->phone,
+            'email' => $enrollment->email,
+            'courseId' => $course->id,
+            'schoolClassId' => $schoolClass->id,
+            'period' => $schoolClass->period,
+            'fatherName' => 'Manuel António',
+            'motherName' => 'Maria Manuel',
+            'guardianPhone' => '923000002',
+        ]);
 
-        foreach ($approvedEnrollments as $index => $enrollment) {
-            $courseId = $enrollment->course_id;
-
-            if (! isset($classesByCourse[$courseId])) {
-                $classesByCourse[$courseId] = SchoolClass::query()
-                    ->where('course_id', $courseId)
-                    ->orderBy('class_level_id')
-                    ->get();
-            }
-
-            $classes = $classesByCourse[$courseId];
-
-            if ($classes->isEmpty()) {
-                throw new RuntimeException('É necessário existir uma turma para cada curso aprovado.');
-            }
-
-            $classIndex = $classIndexByCourse[$courseId] ?? 0;
-            $schoolClass = $classes[$classIndex % $classes->count()];
-            $classIndexByCourse[$courseId] = $classIndex + 1;
-
-            Registration::factory()->create([
-                'fullName' => $enrollment->fullName,
-                'studentId' => sprintf('AL-%03d%s', 111 + $index, now()->format('y')),
-                'courseId' => $courseId,
-                'schoolClassId' => $schoolClass->id,
-                'dateOfBirth' => $enrollment->dateOfBirth,
-                'idCard' => $enrollment->idCard,
-                'gender' => $enrollment->gender,
-                'phone' => $enrollment->phone,
-                'email' => $enrollment->email,
-                'fatherName' => fake()->randomElement([
-                    'Manuel António',
-                    'João Domingos',
-                    'Pedro Afonso',
-                    'José Joaquim',
-                ]),
-                'motherName' => fake()->randomElement([
-                    'Maria Manuel',
-                    'Ana Domingos',
-                    'Rosa Afonso',
-                    'Teresa Joaquim',
-                ]),
-                'guardianPhone' => fake()->numerify('9########'),
-                'period' => $periods[$schoolClass->period],
-            ]);
+        if ($registration->trashed()) {
+            $registration->restore();
+        } else {
+            $registration->save();
         }
     }
 }

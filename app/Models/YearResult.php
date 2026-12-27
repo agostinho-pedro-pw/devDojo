@@ -2,11 +2,16 @@
 
 namespace App\Models;
 
+use Database\Factories\YearResultFactory;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class YearResult extends Model
 {
+    /** @use HasFactory<YearResultFactory> */
+    use HasFactory;
+
     public const APPROVED = 'aprovado';
 
     public const FAILED = 'reprovado';

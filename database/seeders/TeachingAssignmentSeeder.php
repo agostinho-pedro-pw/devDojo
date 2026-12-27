@@ -16,20 +16,16 @@ class TeachingAssignmentSeeder extends Seeder
      */
     public function run(): void
     {
-        $academicYear = AcademicYear::query()
-            ->where('designation', '2026/2027')
-            ->firstOrFail();
+        $academicYear = AcademicYear::query()->where('designation', '2026/2027')->firstOrFail();
+        $schoolClass = SchoolClass::query()->where('className', '10.ª A')->firstOrFail();
+        $professor = Professor::query()->where('idCard', 'PROF-TESTE-001')->firstOrFail();
 
-        foreach (Curriculum::query()->orderBy('id')->get() as $curriculum) {
-            $schoolClass = SchoolClass::query()
-                ->where('course_id', $curriculum->course_id)
-                ->where('class_level_id', $curriculum->class_level_id)
-                ->firstOrFail();
-            $professor = Professor::query()
-                ->where('subject_id', $curriculum->subject_id)
-                ->firstOrFail();
-
-            TeachingAssignment::factory()->create([
+        foreach (Curriculum::query()
+            ->where('course_id', $schoolClass->course_id)
+            ->where('class_level_id', $schoolClass->class_level_id)
+            ->orderBy('subject_id')
+            ->get() as $curriculum) {
+            TeachingAssignment::query()->updateOrCreate([
                 'professor_id' => $professor->id,
                 'subject_id' => $curriculum->subject_id,
                 'school_class_id' => $schoolClass->id,

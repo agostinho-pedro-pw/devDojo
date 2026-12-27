@@ -10,6 +10,7 @@ use App\Models\Curriculum;
 use App\Models\Enrollment;
 use App\Models\Professor;
 use App\Models\Registration;
+use App\Models\Room;
 use App\Models\SchoolClass;
 use App\Models\Score;
 use App\Models\Subject;
@@ -149,13 +150,89 @@ class StudentPortalTest extends TestCase
             ->get(route('student.portal.index', ['registration_id' => $other['registration']->id]))
             ->assertOk()
             ->assertSee('Aluno do Portal')
-            ->assertSee('Disciplina D')
+            ->assertSee('Sala D')
+            ->assertSee('Manhã')
             ->assertSee('17,50')
             ->assertDontSee('Aluno de Outra Turma')
             ->assertDontSee('Disciplina E')
             ->assertDontSee('5,50');
 
         $this->get(route('registrations.show', $other['registration']))->assertForbidden();
+    }
+
+    public function test_student_portal_sections_are_separate_and_show_only_their_own_data(): void
+    {
+        $ownData = $this->createAcademicData('D', '2026/2027');
+        $otherData = $this->createAcademicData('E', '2027/2028');
+        $own = $this->createStudent($ownData, 'aluno.seccoes@example.com', 'Aluno das Secções', 'AL-20126');
+        $other = $this->createStudent(
+            $otherData,
+            'outro.seccoes@example.com',
+            'Aluno de Outra Turma',
+            'AL-20226'
+        );
+        Score::create([
+            'registration_id' => $own['registration']->id,
+            'teaching_assignment_id' => $ownData['assignment']->id,
+            'trimester' => 1,
+            'mac' => 17,
+            'npt' => 18,
+        ]);
+        Score::create([
+            'registration_id' => $other['registration']->id,
+            'teaching_assignment_id' => $otherData['assignment']->id,
+            'trimester' => 1,
+            'mac' => 5,
+            'npt' => 6,
+        ]);
+        Attendance::create([
+            'registration_id' => $own['registration']->id,
+            'teaching_assignment_id' => $ownData['assignment']->id,
+            'date' => '2026-10-01',
+            'justified' => false,
+        ]);
+        Attendance::create([
+            'registration_id' => $other['registration']->id,
+            'teaching_assignment_id' => $otherData['assignment']->id,
+            'date' => '2026-10-02',
+            'justified' => false,
+        ]);
+
+        $pages = [
+            'student.portal.index' => 'Resumo do aluno',
+            'student.portal.data' => 'Dados pessoais',
+            'student.portal.scores' => 'Notas organizadas por disciplina',
+            'student.portal.pauta' => 'Médias finais e resultado',
+            'student.portal.report_cards' => 'Pré-visualização das notas',
+            'student.portal.absences' => 'Registos de faltas agrupados',
+        ];
+
+        foreach ($pages as $routeName => $heading) {
+            $this->actingAs($own['user'])
+                ->get(route($routeName, ['registration_id' => $other['registration']->id]))
+                ->assertOk()
+                ->assertSee($heading)
+                ->assertSee('class="nav-link active"', false)
+                ->assertSee('href="'.route($routeName).'"', false)
+                ->assertDontSee('Aluno de Outra Turma')
+                ->assertDontSee('Disciplina E')
+                ->assertDontSee('5,50');
+        }
+
+        $this->get(route('student.portal.scores'))
+            ->assertSee('Disciplina D')
+            ->assertSee('17,50');
+        $this->get(route('student.portal.pauta'))
+            ->assertSee('Disciplina D')
+            ->assertSee('Resultado anual');
+        $this->get(route('student.portal.report_cards'))
+            ->assertSee('Descarregar PDF')
+            ->assertSee(route('student.portal.reportCard', [
+                'academic_year_id' => $ownData['academicYear']->id,
+            ]), false);
+        $this->get(route('student.portal.absences'))
+            ->assertSee('01/10/2026')
+            ->assertSeeInOrder(['<span class="badge bg-primary">', '1', 'falta', '</span>'], false);
     }
 
     public function test_student_can_download_only_their_own_report_card(): void
@@ -211,6 +288,7 @@ class StudentPortalTest extends TestCase
         $this->get(route('admin.help'))->assertForbidden();
         $this->get(route('dashboard'))->assertForbidden();
         $this->get(route('registrations.index'))->assertForbidden();
+        $this->get(route('professor.portal.index'))->assertForbidden();
 
         $this->post(route('admin.settings.password'), [
             'current_password' => 'Aluno@2026',
@@ -226,9 +304,9 @@ class StudentPortalTest extends TestCase
         $data = $this->createAcademicData('H', '2026/2027');
         $student = $this->createStudent(
             $data,
-            'aluno.inicial@example.com',
+            'aluno@sgschool.com',
             'Aluno Semeado',
-            'AL-10526'
+            'AL-00126'
         );
         Score::create([
             'registration_id' => $student['registration']->id,
@@ -273,6 +351,10 @@ class StudentPortalTest extends TestCase
             'course_id' => $course->id,
             'class_level_id' => $classLevel->classLevelId,
             'period' => 'manha',
+            'room_id' => Room::create([
+                'designation' => 'Sala '.$suffix,
+                'capacity' => 30,
+            ])->room_id,
         ]);
         $professor = Professor::create([
             'subject_id' => $subject->id,

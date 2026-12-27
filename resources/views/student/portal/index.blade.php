@@ -1,104 +1,109 @@
 @extends('layouts._admin.account')
 
-@section('title', 'Portal do aluno - sgSchool')
+@section('title', 'Início - sgSchool')
 
 @section('account-content')
     <div class="row g-4">
         <div class="col-12">
-            <section class="dashboard-card p-4" aria-labelledby="student-title">
-                <h1 class="h4 mb-3" id="student-title">Portal do aluno</h1>
-                <dl class="row mb-0">
-                    <dt class="col-sm-3">Nome</dt>
-                    <dd class="col-sm-9">{{ $registration->fullName }}</dd>
-                    <dt class="col-sm-3">Número de estudante</dt>
-                    <dd class="col-sm-9">{{ $registration->studentId }}</dd>
-                    <dt class="col-sm-3">Curso</dt>
-                    <dd class="col-sm-9">{{ $registration->course?->courseName ?? '—' }}</dd>
-                    <dt class="col-sm-3">Turma</dt>
-                    <dd class="col-sm-9">{{ $registration->schoolClass?->className ?? '—' }}</dd>
-                    <dt class="col-sm-3">Email</dt>
-                    <dd class="col-sm-9">{{ $registration->email }}</dd>
-                </dl>
+            <section class="dashboard-card p-4" aria-labelledby="student-home-title">
+                <h1 class="h4 mb-1" id="student-home-title">Resumo do aluno</h1>
+                <p class="text-muted mb-0">Bem-vindo(a), {{ $registration->fullName }}.</p>
             </section>
         </div>
 
-        <div class="col-12">
-            <section class="dashboard-card p-4" aria-labelledby="scores-title">
-                <h2 class="h5 mb-3" id="scores-title">As minhas notas</h2>
-                <div class="table-responsive">
-                    <table class="table table-striped align-middle">
-                        <thead>
-                            <tr>
-                                <th>Disciplina</th>
-                                <th>Ano letivo</th>
-                                <th>Trimestre</th>
-                                <th>MAC</th>
-                                <th>NPT</th>
-                                <th>Média</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            @forelse ($scores as $score)
-                                <tr>
-                                    <td>{{ $score->teachingAssignment?->subject?->name ?? '—' }}</td>
-                                    <td>{{ $score->teachingAssignment?->academicYear?->designation ?? '—' }}</td>
-                                    <td>{{ $score->trimester }}.º</td>
-                                    <td>{{ number_format((float) $score->mac, 2, ',', '.') }}</td>
-                                    <td>{{ number_format((float) $score->npt, 2, ',', '.') }}</td>
-                                    <td>{{ number_format($score->trimesterAverage(), 2, ',', '.') }}</td>
-                                </tr>
-                            @empty
-                                <tr>
-                                    <td colspan="6" class="text-center text-muted">Ainda não existem notas.</td>
-                                </tr>
-                            @endforelse
-                        </tbody>
-                    </table>
+        <div class="col-12 col-sm-6 col-xl-3">
+            <section class="dashboard-card p-3 h-100" aria-label="Nome">
+                <div class="d-flex align-items-center gap-3">
+                    <i class="bi bi-person-circle fs-3 text-primary" aria-hidden="true"></i>
+                    <div class="text-break">
+                        <p class="text-muted small mb-1">Nome</p>
+                        <p class="fw-semibold mb-0">{{ $registration->fullName }}</p>
+                    </div>
                 </div>
             </section>
         </div>
-
-        <div class="col-12">
-            <section class="dashboard-card p-4" aria-labelledby="attendance-title">
-                <h2 class="h5 mb-3" id="attendance-title">As minhas faltas</h2>
-                <div class="table-responsive">
-                    <table class="table table-striped align-middle">
-                        <thead>
-                            <tr>
-                                <th>Data</th>
-                                <th>Disciplina</th>
-                                <th>Justificação</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            @forelse ($attendances as $attendance)
-                                <tr>
-                                    <td>{{ $attendance->date->format('d/m/Y') }}</td>
-                                    <td>{{ $attendance->teachingAssignment?->subject?->name ?? '—' }}</td>
-                                    <td>{{ $attendance->justified ? 'Justificada' : 'Não justificada' }}</td>
-                                </tr>
-                            @empty
-                                <tr>
-                                    <td colspan="3" class="text-center text-muted">Não existem faltas registadas.</td>
-                                </tr>
-                            @endforelse
-                        </tbody>
-                    </table>
+        <div class="col-12 col-sm-6 col-xl-3">
+            <section class="dashboard-card p-3 h-100" aria-label="Curso">
+                <div class="d-flex align-items-center gap-3">
+                    <i class="bi bi-mortarboard fs-3 text-primary" aria-hidden="true"></i>
+                    <div>
+                        <p class="text-muted small mb-1">Curso</p>
+                        <p class="fw-semibold mb-0">{{ $registration->course?->courseName ?? '—' }}</p>
+                    </div>
                 </div>
             </section>
         </div>
-
-        <div class="col-12">
-            <section class="dashboard-card p-4" aria-labelledby="report-card-title">
-                <h2 class="h5 mb-3" id="report-card-title">Boletins</h2>
-                @forelse ($academicYears as $academicYear)
-                    <a class="btn btn-outline-primary me-2 mb-2"
-                        href="{{ route('student.portal.reportCard', ['academic_year_id' => $academicYear->id]) }}">
-                        Baixar boletim {{ $academicYear->designation }}
-                    </a>
-                @empty
-                    <p class="text-muted mb-0">Ainda não existem boletins disponíveis.</p>
-                @endforelse
+        <div class="col-12 col-sm-6 col-xl-3">
+            <section class="dashboard-card p-3 h-100" aria-label="Classe">
+                <div class="d-flex align-items-center gap-3">
+                    <i class="bi bi-journal-bookmark fs-3 text-primary" aria-hidden="true"></i>
+                    <div>
+                        <p class="text-muted small mb-1">Classe</p>
+                        <p class="fw-semibold mb-0">
+                            {{ $registration->schoolClass->classLevel?->classLevelName ?? '—' }}
+                        </p>
+                    </div>
+                </div>
+            </section>
+        </div>
+        <div class="col-12 col-sm-6 col-xl-3">
+            <section class="dashboard-card p-3 h-100" aria-label="Turma">
+                <div class="d-flex align-items-center gap-3">
+                    <i class="bi bi-people fs-3 text-primary" aria-hidden="true"></i>
+                    <div>
+                        <p class="text-muted small mb-1">Turma</p>
+                        <p class="fw-semibold mb-0">{{ $registration->schoolClass->className }}</p>
+                    </div>
+                </div>
+            </section>
+        </div>
+        <div class="col-12 col-sm-6 col-xl-3">
+            <section class="dashboard-card p-3 h-100" aria-label="Sala">
+                <div class="d-flex align-items-center gap-3">
+                    <i class="bi bi-door-open fs-3 text-primary" aria-hidden="true"></i>
+                    <div>
+                        <p class="text-muted small mb-1">Sala</p>
+                        <p class="fw-semibold mb-0">{{ $registration->schoolClass->room?->designation ?? '—' }}</p>
+                    </div>
+                </div>
+            </section>
+        </div>
+        <div class="col-12 col-sm-6 col-xl-3">
+            <section class="dashboard-card p-3 h-100" aria-label="Turno">
+                <div class="d-flex align-items-center gap-3">
+                    <i class="bi bi-clock fs-3 text-primary" aria-hidden="true"></i>
+                    <div>
+                        <p class="text-muted small mb-1">Turno</p>
+                        <p class="fw-semibold mb-0">
+                            {{ \App\Models\Registration::SHIFTS[$registration->schoolClass->period]
+                                ?? $registration->schoolClass->period }}
+                        </p>
+                    </div>
+                </div>
+            </section>
+        </div>
+        <div class="col-12 col-sm-6 col-xl-3">
+            <section class="dashboard-card p-3 h-100" aria-label="Média">
+                <div class="d-flex align-items-center gap-3">
+                    <i class="bi bi-graph-up-arrow fs-3 text-primary" aria-hidden="true"></i>
+                    <div>
+                        <p class="text-muted small mb-1">Média</p>
+                        <p class="fw-semibold mb-0">
+                            {{ $average === null ? '—' : number_format($average, 2, ',', '.') }}
+                        </p>
+                    </div>
+                </div>
+            </section>
+        </div>
+        <div class="col-12 col-sm-6 col-xl-3">
+            <section class="dashboard-card p-3 h-100" aria-label="Total de faltas">
+                <div class="d-flex align-items-center gap-3">
+                    <i class="bi bi-calendar2-x fs-3 text-primary" aria-hidden="true"></i>
+                    <div>
+                        <p class="text-muted small mb-1">Total de faltas</p>
+                        <p class="fw-semibold mb-0">{{ $attendances->count() }}</p>
+                    </div>
+                </div>
             </section>
         </div>
     </div>

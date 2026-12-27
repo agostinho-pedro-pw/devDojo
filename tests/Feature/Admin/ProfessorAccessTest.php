@@ -3,6 +3,7 @@
 namespace Tests\Feature\Admin;
 
 use App\Models\AcademicYear;
+use App\Models\Attendance;
 use App\Models\ClassLevel;
 use App\Models\Course;
 use App\Models\Curriculum;
@@ -221,6 +222,56 @@ class ProfessorAccessTest extends TestCase
             'school_class_id' => $data['otherClass']->id,
             'period' => 1,
         ]))->assertForbidden();
+    }
+
+    public function test_professor_portal_shows_only_own_assignments_students_scores_and_absences(): void
+    {
+        $data = $this->createProfessorData();
+        $registration = Registration::query()
+            ->where('schoolClassId', $data['schoolClass']->id)
+            ->firstOrFail();
+        Score::create([
+            'registration_id' => $registration->id,
+            'teaching_assignment_id' => $data['assignment']->id,
+            'trimester' => 1,
+            'mac' => 17,
+            'npt' => 18,
+        ]);
+        Score::create([
+            'registration_id' => $data['otherRegistration']->id,
+            'teaching_assignment_id' => $data['otherAssignment']->id,
+            'trimester' => 1,
+            'mac' => 4,
+            'npt' => 5,
+        ]);
+        Attendance::create([
+            'registration_id' => $registration->id,
+            'teaching_assignment_id' => $data['assignment']->id,
+            'date' => '2026-10-03',
+            'justified' => false,
+        ]);
+        Attendance::create([
+            'registration_id' => $data['otherRegistration']->id,
+            'teaching_assignment_id' => $data['otherAssignment']->id,
+            'date' => '2026-10-04',
+            'justified' => false,
+        ]);
+
+        $this->actingAs($data['user'])
+            ->get(route('professor.portal.index'))
+            ->assertOk()
+            ->assertSee('Professor da Turma')
+            ->assertSee('Matemática')
+            ->assertSee('Aluno da Turma')
+            ->assertSee('17,50')
+            ->assertSee('03/10/2026')
+            ->assertDontSee('Aluno de Outra Turma')
+            ->assertDontSee('Professor de Outra Turma')
+            ->assertDontSee('4,50')
+            ->assertDontSee('04/10/2026');
+
+        $this->get(route('student.portal.index'))->assertForbidden();
+        $this->get(route('dashboard'))->assertForbidden();
     }
 
     /**

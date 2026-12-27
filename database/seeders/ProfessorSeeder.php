@@ -13,12 +13,17 @@ class ProfessorSeeder extends Seeder
      */
     public function run(): void
     {
-        $subjects = Subject::query()->orderBy('id')->get();
+        $subject = Subject::query()->where('code', 'INF-PROG')->firstOrFail();
 
-        foreach ($subjects as $subject) {
-            Professor::factory()->create([
+        Professor::query()->firstOrCreate(
+            ['idCard' => 'PROF-TESTE-001'],
+            Professor::factory()->make([
                 'subject_id' => $subject->id,
-            ]);
-        }
+                'fullName' => 'Professor de Informática',
+                'employeeNumber' => 'PROF-TESTE-001',
+                'idCard' => 'PROF-TESTE-001',
+                'email' => 'professor@sgschool.com',
+            ])->getAttributes()
+        );
     }
 }

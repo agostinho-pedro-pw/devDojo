@@ -9,22 +9,15 @@ use Illuminate\Database\Seeder;
 class PaymentSeeder extends Seeder
 {
     /**
-     * Confirma os pagamentos das quarenta candidaturas aprovadas.
+     * Confirma o pagamento da inscrição de demonstração.
      */
     public function run(): void
     {
-        foreach (Enrollment::query()->orderBy('id')->get() as $index => $enrollment) {
-            $payment = Payment::query()->firstOrCreate(
-                ['enrollment_id' => $enrollment->id],
-                ['status' => 'naoPago']
-            );
+        $enrollment = Enrollment::query()->where('email', 'aluno@sgschool.com')->firstOrFail();
 
-            $isPaid = $index < 40 && $enrollment->status === Enrollment::APPROVED_STATUS;
-
-            $payment->update([
-                'status' => $isPaid ? 'pago' : 'naoPago',
-                'paidAt' => $isPaid ? now()->subDays($index + 1) : null,
-            ]);
-        }
+        Payment::query()->updateOrCreate(
+            ['enrollment_id' => $enrollment->id],
+            ['status' => 'pago', 'paidAt' => now()->startOfDay()]
+        );
     }
 }
