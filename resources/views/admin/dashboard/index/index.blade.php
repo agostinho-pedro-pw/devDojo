@@ -1,76 +1,43 @@
 @extends('layouts._admin.main')
 
-@section('title', 'Dashboard Principal')
+@section('title', 'Painel principal')
 
 @section('language', 'pt-PT')
 
 @section('head')
-
-    <!-- Pré-conexão a domínios externos -->
-    <link rel="preconnect" href="https://images.unsplash.com" crossorigin>
-    <link rel="preconnect" href="https://ui-avatars.com" crossorigin>
-    <link rel="dns-prefetch" href="https://flagcdn.com">
-    {{-- Usei o include, para dinamizar a nomeação de nomes nas páginas --}}
-
-    <!-- Favicon -->
-    <link rel="icon" type="image/x-icon" href="{{ asset('favicon.ico') }}">
-
-    <!-- Scripts e estilos compilados do painel (os mesmos das outras páginas):
-                menu hambúrguer, pesquisa, Bootstrap e ícones -->
     <script type="module" crossorigin src="{{ asset('dashboard/assets/dist/assets/main-ZZRh_wak.js') }}"></script>
+    <script type="module" crossorigin src="{{ asset('dashboard/assets/dist/assets/chart-runtime-BMJJQUfu.js') }}"></script>
     <link rel="stylesheet" crossorigin href="{{ asset('dashboard/assets/dist/assets/main-BV-wpnXD.css') }}">
     <link rel="stylesheet" crossorigin href="{{ asset('dashboard/assets/dist/assets/main-DVYj-QCH.css') }}">
-
-    <!-- Responsividade do dashboard (só ajusta as colunas e alturas por tamanho de ecrã) -->
+    <link rel="stylesheet" crossorigin href="{{ asset('dashboard/assets/dist/assets/charts-layout-C732DjRu.css') }}">
     <style>
-        /* Cartões de estatísticas: 4 colunas */
-        .dashboard-grid.grid-cols-4 {
-            grid-template-columns: repeat(4, 1fr);
+        .dashboard-grid.dashboard-stats-grid {
+            grid-template-columns: repeat(5, minmax(0, 1fr));
         }
 
-        /* Gráficos de receitas e matrículas com dimensões iguais */
-        .dashboard-grid.charts-grid {
+        .dashboard-grid.dashboard-charts-grid,
+        .dashboard-grid.dashboard-lists-grid {
             grid-template-columns: repeat(2, minmax(0, 1fr));
-            align-items: stretch;
         }
 
-        .charts-grid>.chart-wrapper,
-        .charts-grid>.dashboard-card {
-            min-width: 0;
-            height: 100%;
-        }
-
-        .charts-grid .chart-container-main {
+        .dashboard-charts-grid .chart-container-main {
             position: relative;
-            height: 320px;
+            height: 300px;
         }
 
-        /* Alturas dos gráficos (o Chart.js precisa de uma altura definida) */
-        .chart-container-main {
-            position: relative;
-            height: 320px;
-        }
-
-        .chart-container-small {
-            position: relative;
-            height: 60px;
-        }
-
-        /* Tablets: 2 colunas nos cartões; gráficos empilhados */
         @media (max-width: 991.98px) {
-            .dashboard-grid.grid-cols-4 {
-                grid-template-columns: repeat(2, 1fr);
+            .dashboard-grid.dashboard-stats-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
             }
 
-            .dashboard-grid.charts-grid,
-            .dashboard-grid.grid-cols-2 {
+            .dashboard-grid.dashboard-charts-grid,
+            .dashboard-grid.dashboard-lists-grid {
                 grid-template-columns: 1fr;
             }
         }
 
-        /* Telemóveis: 1 coluna, menos espaço e gráfico mais baixo */
         @media (max-width: 575.98px) {
-            .dashboard-grid.grid-cols-4 {
+            .dashboard-grid.dashboard-stats-grid {
                 grid-template-columns: 1fr;
             }
 
@@ -78,7 +45,7 @@
                 padding: 16px;
             }
 
-            .chart-container-main {
+            .dashboard-charts-grid .chart-container-main {
                 height: 240px;
             }
         }
@@ -86,199 +53,224 @@
 @endsection
 
 @section('content')
-
-    <!-- Saltar para o conteúdo principal (acessibilidade) -->
     <a href="#main-content" class="visually-hidden-focusable">Saltar para o conteúdo principal</a>
-
-    <!-- Elementos necessários para o dashboard.js -->
     <div class="search-backdrop" id="searchBackdrop"></div>
     <div class="sidebar-overlay" id="sidebarOverlay"></div>
-    <!-- Sidebar -->
     @include('layouts._admin.sidebar')
 
-    <!-- Contentor principal -->
     <div class="main-wrapper" id="mainWrapper">
-        <!-- Cabeçalho -->
         @include('layouts._admin.header')
 
-        <!-- Conteúdo principal -->
         <main class="dashboard-content" id="main-content">
             <div class="container-fluid">
-                <!-- Cabeçalho da página -->
-                <div class="mb-3">
-                    <h1 class="h3 fw-bold"></h1>
-                    <p class="text-muted small">
+                <div class="mb-4">
+                    <h1 class="h3 fw-bold">Painel de Gestão Académica</h1>
+                    <p class="text-muted mb-0">
+                        Ano lectivo: {{ $currentAcademicYear?->designation ?? 'Sem dados' }}
                     </p>
                 </div>
 
-                <!-- Linha de cartões de estatísticas -->
-                <!-- Cartões dee visualização com dados em tempo real -->
                 <div class="dashboard-row">
-                    <div class="dashboard-grid grid-cols-4">
-                        <div class="dashboard-card">
-                            <div class="dashboard-card-body text-center">
-                                <div class="mb-3">
-                                    <div class="stat-icon-large bg-warning bg-opacity-10 rounded-circle d-flex align-items-center justify-content-center mx-auto"
-                                        style="width: 60px; height: 60px;">
-                                        <i class="bi bi-person-badge" style="font-size: 24px; color: #ffc107;"></i>
+                    <div class="dashboard-grid dashboard-stats-grid">
+                        @foreach ([
+                            ['label' => 'Total de inscrições', 'value' => $totalEnrollments, 'icon' => 'bi-person-plus', 'color' => 'warning'],
+                            ['label' => 'Matriculados', 'value' => $totalRegistrations, 'icon' => 'bi-people-fill', 'color' => 'primary'],
+                            ['label' => 'Cursos', 'value' => $totalCourses, 'icon' => 'bi-book-half', 'color' => 'success'],
+                            ['label' => 'Turmas', 'value' => $totalSchoolClasses, 'icon' => 'bi-award', 'color' => 'info'],
+                            ['label' => 'Professores', 'value' => $totalProfessors, 'icon' => 'bi-person-badge', 'color' => 'secondary'],
+                        ] as $statistic)
+                            <div class="dashboard-card">
+                                <div class="dashboard-card-body text-center">
+                                    <div class="mb-3">
+                                        <div class="stat-icon-large bg-{{ $statistic['color'] }} bg-opacity-10 rounded-circle d-flex align-items-center justify-content-center mx-auto"
+                                            style="width: 60px; height: 60px;">
+                                            <i class="bi {{ $statistic['icon'] }}" style="font-size: 24px;"></i>
+                                        </div>
                                     </div>
+                                    <div class="stat-value text-{{ $statistic['color'] }} fw-bold mb-1" style="font-size: 2rem;">
+                                        {{ $statistic['value'] > 0 ? $statistic['value'] : 'Sem dados' }}
+                                    </div>
+                                    <div class="stat-label text-muted">{{ $statistic['label'] }}</div>
                                 </div>
-                                <div class="stat-value text-warning fw-bold mb-1" style="font-size: 2rem;">
-                                    {{ $totalEnrollments }}</div> <!-- Total de inscritos no sistema-->
-                                <div class="stat-label text-muted mb-2">Total de inscrições</div>
-                                <div class="stat-change text-success small fw-semibold">
-                                    <!--<i class="bi bi-arrow-up" style="font-size: 12px;"></i> +3-->
-                                </div>
-                                <div class="text-muted" style="font-size: 0.75rem;"></div>
+                            </div>
+                        @endforeach
+                    </div>
+                </div>
+
+                <div class="dashboard-row">
+                    <div class="dashboard-grid dashboard-charts-grid">
+                        <div class="dashboard-card">
+                            <div class="dashboard-card-header">
+                                <h5 class="dashboard-card-title mb-0">Desempenho dos cursos</h5>
+                            </div>
+                            <div class="dashboard-card-body">
+                                @if (count($coursePerformanceData['labels']) > 0)
+                                    <div class="chart-container-main">
+                                        <canvas id="coursePerformanceChart"></canvas>
+                                    </div>
+                                @else
+                                    <p class="text-muted mb-0">Sem dados</p>
+                                @endif
                             </div>
                         </div>
+
                         <div class="dashboard-card">
-                            <div class="dashboard-card-body text-center">
-                                <div class="mb-3">
-                                    <div class="stat-icon-large bg-primary bg-opacity-10 rounded-circle d-flex align-items-center justify-content-center mx-auto"
-                                        style="width: 60px; height: 60px;">
-                                        <i class="bi bi-people-fill" style="font-size: 24px; color: #0d6efd;"></i>
+                            <div class="dashboard-card-header">
+                                <h5 class="dashboard-card-title mb-0">Progresso dos alunos</h5>
+                            </div>
+                            <div class="dashboard-card-body">
+                                @if ($studentProgressData['hasData'])
+                                    <div class="chart-container-main">
+                                        <canvas id="studentProgressChart"></canvas>
                                     </div>
-                                </div>
-                                <div class="stat-value text-primary fw-bold mb-1" style="font-size: 2rem;">
-                                    {{ $totalRegistration }}</div>
-                                <!-- Total de inscritos no sistema-->
-                                <div class="stat-label text-muted mb-2">Matriculados</div>
-                                <div class="stat-change text-success small fw-semibold">
-                                    <!--<i class="bi bi-arrow-up" style="font-size: 12px;"></i> +412-->
-                                </div>
-                                <div class="text-muted" style="font-size: 0.75rem;"></div>
+                                @else
+                                    <p class="text-muted mb-0">Sem dados</p>
+                                @endif
                             </div>
                         </div>
+
                         <div class="dashboard-card">
-                            <div class="dashboard-card-body text-center">
-                                <div class="mb-3">
-                                    <div class="stat-icon-large bg-success bg-opacity-10 rounded-circle d-flex align-items-center justify-content-center mx-auto"
-                                        style="width: 60px; height: 60px;">
-                                        <i class="bi bi-book-half" style="font-size: 24px; color: #198754;"></i>
+                            <div class="dashboard-card-header">
+                                <h5 class="dashboard-card-title mb-0">Inscrições por curso</h5>
+                            </div>
+                            <div class="dashboard-card-body">
+                                @if (count($enrollmentsByCourseData['labels']) > 0)
+                                    <div class="chart-container-main">
+                                        <canvas id="enrollmentsByCourseChart"></canvas>
                                     </div>
-                                </div>
-                                <div class="stat-value text-success fw-bold mb-1" style="font-size: 2rem;">
-                                    {{ $totalCourses }}</div><!-- Total de inscritos no sistema-->
-                                <div class="stat-label text-muted mb-2">Total de Cursos</div>
-                                <div class="stat-change text-success small fw-semibold">
-                                    <!--<i class="bi bi-arrow-up" style="font-size: 12px;"></i> +8-->
-                                </div>
-                                <div class="text-muted" style="font-size: 0.75rem;"></div>
+                                @else
+                                    <p class="text-muted mb-0">Sem dados</p>
+                                @endif
                             </div>
                         </div>
+
                         <div class="dashboard-card">
-                            <div class="dashboard-card-body text-center">
-                                <div class="mb-3">
-                                    <div class="stat-icon-large bg-info bg-opacity-10 rounded-circle d-flex align-items-center justify-content-center mx-auto"
-                                        style="width: 60px; height: 60px;">
-                                        <i class="bi bi-award" style="font-size: 24px; color: #0dcaf0;"></i>
+                            <div class="dashboard-card-header">
+                                <h5 class="dashboard-card-title mb-0">Alunos por classe</h5>
+                            </div>
+                            <div class="dashboard-card-body">
+                                @if (count($registrationsByClassData['labels']) > 0)
+                                    <div class="chart-container-main">
+                                        <canvas id="registrationsByClassChart"></canvas>
                                     </div>
-                                </div>
-                                <div class="stat-value text-info fw-bold mb-1" style="font-size: 2rem;">
-                                    {{ $totalSchoolClass }}</div><!-- Total de inscritos no sistema-->
-                                <div class="stat-label text-muted mb-2">Total de Turmas</div>
-                                <div class="stat-change text-success small fw-semibold">
-                                    <!--<i class="bi bi-arrow-up" style="font-size: 12px;"></i> +0.3-->
-                                </div>
-                                <div class="text-muted" style="font-size: 0.75rem;"></div>
+                                @else
+                                    <p class="text-muted mb-0">Sem dados</p>
+                                @endif
                             </div>
                         </div>
                     </div>
                 </div>
 
-
-                <!-- Linha de gráficos -->
-                {{-- <div class="dashboard-row">
-                    <div class="dashboard-grid charts-grid">
-                        <!-- Gráfico principal -->
-                        <div class="chart-wrapper">
-                            <div class="dashboard-card-header">
-                                <h5 class="dashboard-card-title">Receitas da Instituição</h5>
-                            </div>
-                            <div class="chart-container-main">
-                                <canvas id="earningsChart"></canvas>
-                            </div>
-                        </div>
+                <div class="dashboard-row">
+                    <div class="dashboard-grid dashboard-lists-grid">
                         <div class="dashboard-card">
-                            <div class="dashboard-card-header d-flex justify-content-between align-items-center">
-                                <h5 class="dashboard-card-title mb-0">Student Enrollment</h5>
-                                <span class="text-muted small">{{ $totalRegistration }} matriculados</span>
+                            <div class="dashboard-card-header">
+                                <h5 class="dashboard-card-title mb-0">Últimas 5 candidaturas</h5>
                             </div>
                             <div class="dashboard-card-body">
-                                <div class="chart-container-main">
-                                    <canvas id="enrollmentChart" width="400" height="200"></canvas>
+                                <div class="list-group list-group-flush">
+                                    @forelse ($recentEnrollments as $enrollment)
+                                        <div class="list-group-item d-flex align-items-center justify-content-between gap-3 px-0 py-3">
+                                            <div class="min-w-0">
+                                                <h6 class="mb-1 text-break">{{ $enrollment['name'] }}</h6>
+                                                <small class="text-muted">{{ $enrollment['code'] }} · {{ $enrollment['course'] }}</small>
+                                                <div class="small text-muted">{{ $enrollment['createdAt'] }}</div>
+                                            </div>
+                                            <span class="badge bg-{{ $enrollment['statusClass'] }} text-nowrap">{{ $enrollment['status'] }}</span>
+                                        </div>
+                                    @empty
+                                        <p class="text-muted mb-0">Sem dados</p>
+                                    @endforelse
                                 </div>
                             </div>
                         </div>
-                    </div>
-                </div> --}}
-                <!-- Atividade recente -->
-                <div class="dashboard-grid grid-cols-2">
-                    <!-- Estudantes recentes -->
-                    <div class="dashboard-card">
-                        <div class="dashboard-card-header d-flex justify-content-between align-items-center">
-                            <h5 class="dashboard-card-title mb-0">Estudantes Recentes</h5>
-                            <a href="{{ route('registrations.index') }}" class="btn btn-outline-primary btn-sm">Ver
-                                Todos</a>
-                        </div>
-                        <div class="dashboard-card-body">
-                            <div class="list-group list-group-flush">
-                                @forelse ($recentRegistrations as $registration)
-                                    @php
-                                        $nameParts = preg_split(
-                                            '/\s+/',
-                                            trim($registration->fullName ?? ''),
-                                            -1,
-                                            PREG_SPLIT_NO_EMPTY,
-                                        );
-                                        $initials = collect($nameParts)
-                                            ->take(2)
-                                            ->map(fn($part) => mb_substr($part, 0, 1))
-                                            ->implode('');
-                                    @endphp
-                                    <div class="list-group-item d-flex align-items-center px-0 py-3">
-                                        <div class="rounded-circle me-3 d-flex align-items-center justify-content-center bg-primary text-white flex-shrink-0"
-                                            style="width: 40px; height: 40px;">
-                                            <span class="small fw-semibold">{{ mb_strtoupper($initials ?: 'E') }}</span>
-                                        </div>
-                                        <div class="flex-grow-1">
-                                            <h6 class="mb-1">{{ $registration->fullName ?: '—' }}</h6>
-                                            <small
-                                                class="text-muted">{{ $registration->course?->courseName ?? '—' }}</small>
-                                            <div class="small text-muted">
-                                                {{ $registration->created_at->locale('pt')->diffForHumans() }}
+
+                        <div class="dashboard-card">
+                            <div class="dashboard-card-header">
+                                <h5 class="dashboard-card-title mb-0">Turmas quase cheias</h5>
+                            </div>
+                            <div class="dashboard-card-body">
+                                @forelse ($nearlyFullClasses as $schoolClass)
+                                    <div class="mb-4">
+                                        <div class="d-flex justify-content-between align-items-start gap-3 mb-2">
+                                            <div>
+                                                <h6 class="mb-1">{{ $schoolClass['name'] }}</h6>
+                                                <small class="text-muted">{{ $schoolClass['course'] }} · {{ $schoolClass['room'] }}</small>
                                             </div>
+                                            <span class="small text-nowrap">{{ $schoolClass['registrations'] }}/{{ $schoolClass['capacity'] }}</span>
+                                        </div>
+                                        <div class="progress" role="progressbar" aria-label="Ocupação da turma"
+                                            aria-valuenow="{{ $schoolClass['occupancyPercentage'] }}" aria-valuemin="0" aria-valuemax="100">
+                                            <div class="progress-bar bg-warning" style="width: {{ $schoolClass['occupancyPercentage'] }}%"></div>
                                         </div>
                                     </div>
                                 @empty
-                                    <div class="list-group-item px-0 py-3 text-muted">Ainda não há matrículas.</div>
+                                    <p class="text-muted mb-0">Sem dados</p>
                                 @endforelse
                             </div>
                         </div>
-                    </div>
 
-                    <!-- Cursos populares -->
-                    <div class="dashboard-card">
-                        <div class="dashboard-card-header d-flex justify-content-between align-items-center">
-                            <h5 class="dashboard-card-title mb-0">Cursos</h5>
-                            <a href="{{ route('courses.index') }}" class="btn btn-outline-primary btn-sm">Ver Todos</a>
-                        </div>
-                        <div class="dashboard-card-body">
-                            <div class="list-group list-group-flush">
-                                @forelse ($popularCourses as $course)
-                                    <div class="list-group-item d-flex align-items-center px-0 py-3">
-                                        <div class="bg-primary bg-opacity-10 text-primary rounded-circle d-flex align-items-center justify-content-center me-3 flex-shrink-0"
-                                            style="width: 40px; height: 40px;">
-                                            <i class="bi bi-book-half" style="color: #0d6efd;"></i>
-                                        </div>
-                                        <div class="flex-grow-1">
-                                            <h6 class="mb-1">{{ $course->courseName ?? '—' }}</h6>
+                        <div class="dashboard-card">
+                            <div class="dashboard-card-header">
+                                <h5 class="dashboard-card-title mb-0">Candidaturas e pagamentos pendentes</h5>
+                            </div>
+                            <div class="dashboard-card-body">
+                                <div class="row g-4">
+                                    <div class="col-12 col-xl-6">
+                                        <h6 class="d-flex justify-content-between align-items-center mb-2">
+                                            Candidaturas
+                                            <span class="badge bg-warning text-dark">{{ $pendingEnrollmentCount }}</span>
+                                        </h6>
+                                        <div class="list-group list-group-flush">
+                                            @forelse ($pendingEnrollments as $enrollment)
+                                                <div class="list-group-item px-0 py-2">
+                                                    <div class="fw-semibold">{{ $enrollment['name'] }}</div>
+                                                    <small class="text-muted">{{ $enrollment['code'] }} · {{ $enrollment['course'] }}</small>
+                                                </div>
+                                            @empty
+                                                <p class="text-muted mb-0">Sem dados</p>
+                                            @endforelse
                                         </div>
                                     </div>
-                                @empty
-                                    <div class="list-group-item px-0 py-3 text-muted">Ainda não há cursos.</div>
-                                @endforelse
+
+                                    <div class="col-12 col-xl-6">
+                                        <h6 class="d-flex justify-content-between align-items-center mb-2">
+                                            Pagamentos
+                                            <span class="badge bg-warning text-dark">{{ $pendingPaymentCount }}</span>
+                                        </h6>
+                                        <div class="list-group list-group-flush">
+                                            @forelse ($pendingPayments as $payment)
+                                                <div class="list-group-item d-flex justify-content-between align-items-start gap-2 px-0 py-2">
+                                                    <div>
+                                                        <div class="fw-semibold">{{ $payment['name'] }}</div>
+                                                        <small class="text-muted">{{ $payment['code'] }} · {{ $payment['course'] }}</small>
+                                                    </div>
+                                                    <span class="badge bg-{{ $payment['status']['class'] }} text-nowrap">{{ $payment['status']['label'] }}</span>
+                                                </div>
+                                            @empty
+                                                <p class="text-muted mb-0">Sem dados</p>
+                                            @endforelse
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="dashboard-card">
+                            <div class="dashboard-card-header">
+                                <h5 class="dashboard-card-title mb-0">Alunos por género</h5>
+                            </div>
+                            <div class="dashboard-card-body">
+                                <div class="list-group list-group-flush">
+                                    @forelse ($registrationsByGender as $genderCount)
+                                        <div class="list-group-item d-flex justify-content-between align-items-center px-0 py-3">
+                                            <span>{{ $genderCount['gender'] }}</span>
+                                            <strong>{{ $genderCount['total'] }}</strong>
+                                        </div>
+                                    @empty
+                                        <p class="text-muted mb-0">Sem dados</p>
+                                    @endforelse
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -286,101 +278,118 @@
             </div>
         </main>
 
-        {{-- Rodapé --}}
         @include('layouts._admin.footer')
+    </div>
 
-        <!-- Chart.js: biblioteca dos gráficos -->
-        <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const coursePerformanceData = {
+                labels: {{ Illuminate\Support\Js::from($coursePerformanceData['labels']) }},
+                values: {{ Illuminate\Support\Js::from($coursePerformanceData['values']) }}
+            };
+            const studentProgressData = {
+                labels: {{ Illuminate\Support\Js::from($studentProgressData['labels']) }},
+                values: {{ Illuminate\Support\Js::from($studentProgressData['values']) }}
+            };
+            const enrollmentsByCourseData = {
+                labels: {{ Illuminate\Support\Js::from($enrollmentsByCourseData['labels']) }},
+                values: {{ Illuminate\Support\Js::from($enrollmentsByCourseData['values']) }}
+            };
+            const registrationsByClassData = {
+                labels: {{ Illuminate\Support\Js::from($registrationsByClassData['labels']) }},
+                values: {{ Illuminate\Support\Js::from($registrationsByClassData['values']) }}
+            };
 
-        <!-- Gráfico SparkLine refeito no layout p«rincipal-->
-        <script>
-            // Desenha um sparkline (mini gráfico de linha, sem eixos)
-            function sparkline(id, dados, cor) {
-                new Chart(document.getElementById(id), {
-                    type: 'line',
+            if (document.getElementById('coursePerformanceChart')) {
+                new Chart(document.getElementById('coursePerformanceChart'), {
+                    type: 'bar',
                     data: {
-                        labels: dados.map((_, i) => i),
+                        labels: coursePerformanceData.labels,
                         datasets: [{
-                            data: dados,
-                            borderColor: cor,
-                            borderWidth: 2,
-                            pointRadius: 0,
-                            tension: 0.4
+                            label: 'Média das notas',
+                            data: coursePerformanceData.values,
+                            backgroundColor: 'rgba(25, 135, 84, 0.75)',
+                            borderRadius: 6
                         }]
                     },
                     options: {
+                        responsive: true,
                         maintainAspectRatio: false,
-                        plugins: {
-                            legend: {
-                                display: false
-                            },
-                            tooltip: {
-                                enabled: false
-                            }
-                        },
+                        plugins: { legend: { display: false } },
                         scales: {
-                            x: {
-                                display: false
-                            },
-                            y: {
-                                display: false
-                            }
+                            y: { beginAtZero: true, max: 20, title: { display: true, text: 'Média (0–20)' } }
                         }
                     }
                 });
             }
 
-            // Gráfico de estudantes matriculados
-            new Chart(document.getElementById('enrollmentChart'), {
-                type: 'bar',
-                data: {
-                    labels: ['Matriculados'],
-                    datasets: [{
-                        label: 'Estudantes',
-                        data: [{{ $totalRegistration }}],
-                        backgroundColor: 'rgba(13,110,253,.75)'
-                    }]
-                },
-                options: {
-                    maintainAspectRatio: false,
-                    plugins: {
-                        legend: {
-                            display: false
-                        }
+            if (document.getElementById('studentProgressChart')) {
+                new Chart(document.getElementById('studentProgressChart'), {
+                    type: 'line',
+                    data: {
+                        labels: studentProgressData.labels,
+                        datasets: [{
+                            label: 'Média das notas',
+                            data: studentProgressData.values,
+                            borderColor: '#0d6efd',
+                            backgroundColor: 'rgba(13, 110, 253, 0.12)',
+                            tension: 0.35,
+                            fill: true,
+                            spanGaps: false
+                        }]
                     },
-                    scales: {
-                        y: {
-                            beginAtZero: true,
-                            ticks: {
-                                precision: 0
-                            }
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: { legend: { position: 'bottom' } },
+                        scales: {
+                            y: { beginAtZero: true, max: 20, title: { display: true, text: 'Média (0–20)' } }
                         }
                     }
-                }
-            });
+                });
+            }
 
-            // Gráfico principal (valores de exemplo)
-            new Chart(document.getElementById('earningsChart'), {
-                type: 'line',
-                data: {
-                    labels: ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'],
-                    datasets: [{
-                        data: [12, 19, 14, 22, 18, 26, 24, 30, 27, 33, 31, 38],
-                        borderColor: '#0d6efd',
-                        backgroundColor: 'rgba(13,110,253,.1)',
-                        fill: true,
-                        tension: 0.4
-                    }]
-                },
-                options: {
-                    maintainAspectRatio: false,
-                    plugins: {
-                        legend: {
-                            display: false
-                        }
+            if (document.getElementById('enrollmentsByCourseChart')) {
+                new Chart(document.getElementById('enrollmentsByCourseChart'), {
+                    type: 'bar',
+                    data: {
+                        labels: enrollmentsByCourseData.labels,
+                        datasets: [{
+                            label: 'Candidaturas',
+                            data: enrollmentsByCourseData.values,
+                            backgroundColor: 'rgba(13, 110, 253, 0.75)',
+                            borderRadius: 6
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: { legend: { display: false } },
+                        scales: { y: { beginAtZero: true, ticks: { precision: 0 } } }
                     }
-                }
-            });
-        </script>
+                });
+            }
 
-    @endsection
+            if (document.getElementById('registrationsByClassChart')) {
+                new Chart(document.getElementById('registrationsByClassChart'), {
+                    type: 'bar',
+                    data: {
+                        labels: registrationsByClassData.labels,
+                        datasets: [{
+                            label: 'Alunos matriculados',
+                            data: registrationsByClassData.values,
+                            backgroundColor: 'rgba(13, 110, 253, 0.75)',
+                            borderRadius: 6
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: { legend: { display: false } },
+                        scales: { y: { beginAtZero: true, ticks: { precision: 0 } } }
+                    }
+                });
+            }
+        });
+    </script>
+@endsection
