@@ -93,13 +93,19 @@ class ScoreController extends Controller
                     ->where('trimester', $request->input('trimester')),
             ],
             'trimester' => ['required', 'integer', Rule::in([1, 2, 3])],
-            'mac' => ['required', 'numeric', 'min:0', 'max:20'],
-            'npt' => ['required', 'numeric', 'min:0', 'max:20'],
+            'p1' => ['nullable', 'numeric', 'min:0', 'max:20', 'required_without_all:p2,mac'],
+            'p2' => ['nullable', 'numeric', 'min:0', 'max:20', 'required_without_all:p1,mac'],
+            'mac' => ['nullable', 'numeric', 'min:0', 'max:20', 'required_without_all:p1,p2'],
         ], [
+            'p1.min' => 'A P1 não pode ser inferior a 0.',
+            'p1.max' => 'A P1 não pode ser superior a 20.',
+            'p2.min' => 'A P2 não pode ser inferior a 0.',
+            'p2.max' => 'A P2 não pode ser superior a 20.',
             'mac.min' => 'A MAC não pode ser inferior a 0.',
             'mac.max' => 'A MAC não pode ser superior a 20.',
-            'npt.min' => 'A NPT não pode ser inferior a 0.',
-            'npt.max' => 'A NPT não pode ser superior a 20.',
+            'p1.required_without_all' => 'Introduza pelo menos uma das notas P1, P2 ou MAC.',
+            'p2.required_without_all' => 'Introduza pelo menos uma das notas P1, P2 ou MAC.',
+            'mac.required_without_all' => 'Introduza pelo menos uma das notas P1, P2 ou MAC.',
             'registration_id.unique' => 'Este aluno já tem nota lançada neste trimestre.',
         ]);
 
@@ -118,7 +124,7 @@ class ScoreController extends Controller
             ->with('success', 'Nota guardada com sucesso.');
     }
 
-    // Atualiza as notas de uma linha da tabela.
+    // Atualiza as notas de um aluno num trimestre.
     public function update(Request $request, Score $score): RedirectResponse
     {
         $professorId = $this->professorId($request);
@@ -130,13 +136,19 @@ class ScoreController extends Controller
         }
 
         $validated = $request->validate([
-            'mac' => ['required', 'numeric', 'min:0', 'max:20'],
-            'npt' => ['required', 'numeric', 'min:0', 'max:20'],
+            'p1' => ['nullable', 'numeric', 'min:0', 'max:20', 'required_without_all:p2,mac'],
+            'p2' => ['nullable', 'numeric', 'min:0', 'max:20', 'required_without_all:p1,mac'],
+            'mac' => ['nullable', 'numeric', 'min:0', 'max:20', 'required_without_all:p1,p2'],
         ], [
+            'p1.min' => 'A P1 não pode ser inferior a 0.',
+            'p1.max' => 'A P1 não pode ser superior a 20.',
+            'p2.min' => 'A P2 não pode ser inferior a 0.',
+            'p2.max' => 'A P2 não pode ser superior a 20.',
             'mac.min' => 'A MAC não pode ser inferior a 0.',
             'mac.max' => 'A MAC não pode ser superior a 20.',
-            'npt.min' => 'A NPT não pode ser inferior a 0.',
-            'npt.max' => 'A NPT não pode ser superior a 20.',
+            'p1.required_without_all' => 'Introduza pelo menos uma das notas P1, P2 ou MAC.',
+            'p2.required_without_all' => 'Introduza pelo menos uma das notas P1, P2 ou MAC.',
+            'mac.required_without_all' => 'Introduza pelo menos uma das notas P1, P2 ou MAC.',
         ]);
 
         $score->update($validated);

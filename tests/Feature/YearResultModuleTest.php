@@ -32,8 +32,8 @@ class YearResultModuleTest extends TestCase
         $data = $this->createAcademicData();
         $completeStudent = $this->createRegistration($data['classes'][1], 'AL-201');
         $incompleteStudent = $this->createRegistration($data['classes'][1], 'AL-202');
-        $this->createScores($completeStudent, $data['assignments'][1], 12, 14);
-        $this->createScores($incompleteStudent, $data['assignments'][1], 12, 14, [
+        $this->createScores($completeStudent, $data['assignments'][1], 12, 14, 13);
+        $this->createScores($incompleteStudent, $data['assignments'][1], 12, 14, 13, [
             $data['assignments'][1][0]->id => [3],
         ]);
 
@@ -233,8 +233,9 @@ class YearResultModuleTest extends TestCase
     private function createScores(
         Registration $registration,
         array $assignments,
+        int $p1 = 12,
+        int $p2 = 12,
         int $mac = 12,
-        int $npt = 12,
         array $missingTrimesters = []
     ): void {
         foreach ($assignments as $assignment) {
@@ -247,8 +248,9 @@ class YearResultModuleTest extends TestCase
                     'registration_id' => $registration->id,
                     'teaching_assignment_id' => $assignment->id,
                     'trimester' => $trimester,
+                    'p1' => $p1,
+                    'p2' => $p2,
                     'mac' => $mac,
-                    'npt' => $npt,
                 ]);
             }
         }

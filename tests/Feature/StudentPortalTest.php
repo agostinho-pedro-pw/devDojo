@@ -123,15 +123,17 @@ class StudentPortalTest extends TestCase
             'registration_id' => $own['registration']->id,
             'teaching_assignment_id' => $ownData['assignment']->id,
             'trimester' => 1,
-            'mac' => 17,
-            'npt' => 18,
+            'p1' => 17,
+            'p2' => 18,
+            'mac' => 17.5,
         ]);
         Score::create([
             'registration_id' => $other['registration']->id,
             'teaching_assignment_id' => $otherData['assignment']->id,
             'trimester' => 1,
-            'mac' => 5,
-            'npt' => 6,
+            'p1' => 5,
+            'p2' => 6,
+            'mac' => 5.5,
         ]);
         Attendance::create([
             'registration_id' => $own['registration']->id,
@@ -175,15 +177,17 @@ class StudentPortalTest extends TestCase
             'registration_id' => $own['registration']->id,
             'teaching_assignment_id' => $ownData['assignment']->id,
             'trimester' => 1,
-            'mac' => 17,
-            'npt' => 18,
+            'p1' => 17,
+            'p2' => 18,
+            'mac' => 17.5,
         ]);
         Score::create([
             'registration_id' => $other['registration']->id,
             'teaching_assignment_id' => $otherData['assignment']->id,
             'trimester' => 1,
-            'mac' => 5,
-            'npt' => 6,
+            'p1' => 5,
+            'p2' => 6,
+            'mac' => 5.5,
         ]);
         Attendance::create([
             'registration_id' => $own['registration']->id,
@@ -201,7 +205,7 @@ class StudentPortalTest extends TestCase
         $pages = [
             'student.portal.index' => 'Resumo do aluno',
             'student.portal.data' => 'Dados pessoais',
-            'student.portal.scores' => 'Notas organizadas por disciplina',
+            'student.portal.scores' => 'Minhas notas',
             'student.portal.pauta' => 'Médias finais e resultado',
             'student.portal.report_cards' => 'Pré-visualização das notas',
             'student.portal.absences' => 'Registos de faltas agrupados',
@@ -233,6 +237,54 @@ class StudentPortalTest extends TestCase
         $this->get(route('student.portal.absences'))
             ->assertSee('01/10/2026')
             ->assertSeeInOrder(['<span class="badge bg-primary">', '1', 'falta', '</span>'], false);
+    }
+
+    public function test_student_scores_show_three_trimester_card_groups_and_nnl_for_missing_notes(): void
+    {
+        $data = $this->createAcademicData('N', '2026/2027');
+        $student = $this->createStudent($data, 'aluno.notas@example.com', 'Aluno das Notas', 'AL-30126');
+        Score::create([
+            'registration_id' => $student['registration']->id,
+            'teaching_assignment_id' => $data['assignment']->id,
+            'trimester' => 1,
+            'p1' => 11,
+            'mac' => 13,
+        ]);
+        Score::create([
+            'registration_id' => $student['registration']->id,
+            'teaching_assignment_id' => $data['assignment']->id,
+            'trimester' => 2,
+            'p1' => 12,
+            'p2' => 14,
+            'mac' => 13,
+        ]);
+        Score::create([
+            'registration_id' => $student['registration']->id,
+            'teaching_assignment_id' => $data['assignment']->id,
+            'trimester' => 3,
+            'p1' => 8,
+            'p2' => 8,
+            'mac' => 8,
+        ]);
+
+        $this->actingAs($student['user'])
+            ->get(route('student.portal.scores'))
+            ->assertOk()
+            ->assertSee('Aluno das Notas')
+            ->assertSee('AL-30126')
+            ->assertSee('NNL')
+            ->assertSee('Nota Não Lançada')
+            ->assertSee('P1')
+            ->assertSee('P2')
+            ->assertSee('MAC')
+            ->assertSee('Média')
+            ->assertSee('I Trimestre')
+            ->assertSee('II Trimestre')
+            ->assertSee('III Trimestre')
+            ->assertSee('13,00')
+            ->assertSee('text-success', false)
+            ->assertSee('text-danger', false)
+            ->assertSee('col-12 col-lg-4', false);
     }
 
     public function test_student_can_download_only_their_own_report_card(): void
@@ -312,8 +364,9 @@ class StudentPortalTest extends TestCase
             'registration_id' => $student['registration']->id,
             'teaching_assignment_id' => $data['assignment']->id,
             'trimester' => 1,
-            'mac' => 13,
-            'npt' => 15,
+            'p1' => 13,
+            'p2' => 15,
+            'mac' => 14,
         ]);
 
         $this->seed(StudentUserSeeder::class);

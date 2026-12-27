@@ -14,8 +14,9 @@ class Score extends Model
         'registration_id',
         'teaching_assignment_id',
         'trimester',
+        'p1',
+        'p2',
         'mac',
-        'npt',
     ];
 
     public function registration(): BelongsTo
@@ -28,9 +29,12 @@ class Score extends Model
         return $this->belongsTo(TeachingAssignment::class);
     }
 
-    // Fórmula trimestral: confirmar com a escola se a média é (MAC + NPT) / 2.
-    public function trimesterAverage(): float
+    public function trimesterAverage(): ?float
     {
-        return ((float) $this->mac + (float) $this->npt) / 2;
+        if ($this->p1 === null || $this->p2 === null || $this->mac === null) {
+            return null;
+        }
+
+        return ((float) $this->p1 + (float) $this->p2 + (float) $this->mac) / 3;
     }
 }

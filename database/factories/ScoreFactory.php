@@ -42,8 +42,9 @@ class ScoreFactory extends Factory
             'registration_id' => $registration->id,
             'teaching_assignment_id' => $assignmentId,
             'trimester' => fake()->numberBetween(1, 3),
+            'p1' => fake()->numberBetween(5, 20),
+            'p2' => fake()->numberBetween(5, 20),
             'mac' => fake()->numberBetween(5, 20),
-            'npt' => fake()->numberBetween(5, 20),
         ];
     }
 }

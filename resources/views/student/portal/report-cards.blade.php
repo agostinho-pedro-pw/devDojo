@@ -49,13 +49,13 @@
                                         @foreach ([1, 2, 3] as $trimester)
                                             <td>
                                                 {{ $subjectResult['trimester_averages'][$trimester] === null
-                                                    ? '—'
+                                                    ? 'NNL'
                                                     : number_format($subjectResult['trimester_averages'][$trimester], 2, ',', '.') }}
                                             </td>
                                         @endforeach
                                         <td>
                                             {{ $subjectResult['final_average'] === null
-                                                ? 'Incompleto'
+                                                ? 'NNL'
                                                 : number_format($subjectResult['final_average'], 2, ',', '.') }}
                                         </td>
                                         <td>{{ $subjectResult['total_absences'] }}</td>

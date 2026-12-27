@@ -8,6 +8,7 @@ use App\Models\Score;
 use App\Models\TeachingAssignment;
 use App\Models\YearResult;
 use App\Services\YearResultCalculator;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -62,9 +63,41 @@ class StudentPortalController extends Controller
             ->orderBy('teaching_assignment_id')
             ->get();
 
-        $average = $scores->isEmpty()
+        $completeScores = $scores
+            ->map(fn (Score $score): ?float => $score->trimesterAverage())
+            ->filter(fn (?float $average): bool => $average !== null);
+        $average = $completeScores->isEmpty()
             ? null
-            : round($scores->avg(fn (Score $score): float => $score->trimesterAverage()), 2);
+            : round($completeScores->avg(), 2);
+
+        $scoreCardsByTrimester = collect();
+
+        if ($page === 'scores') {
+            $teachingAssignments = TeachingAssignment::query()
+                ->with(['subject', 'academicYear'])
+                ->where(function (Builder $query) use ($registration, $scores): void {
+                    $query->where('school_class_id', $registration->schoolClassId)
+                        ->orWhereIn('id', $scores->pluck('teaching_assignment_id'));
+                })
+                ->orderBy('academic_year_id')
+                ->orderBy('subject_id')
+                ->get();
+            $scoresByAssignmentAndTrimester = $scores->keyBy(
+                fn (Score $score): string => $score->teaching_assignment_id.'-'.$score->trimester
+            );
+            $scoreCardsByTrimester = collect([1, 2, 3])->mapWithKeys(
+                fn (int $trimester): array => [
+                    $trimester => $teachingAssignments->map(
+                        fn (TeachingAssignment $assignment): array => [
+                            'assignment' => $assignment,
+                            'score' => $scoresByAssignmentAndTrimester->get(
+                                $assignment->id.'-'.$trimester
+                            ),
+                        ]
+                    ),
+                ]
+            );
+        }
 
         $attendances = Attendance::query()
             ->with('teachingAssignment.subject')
@@ -114,7 +147,8 @@ class StudentPortalController extends Controller
             'academicYears',
             'pautas',
             'average',
-            'attendancesBySubject'
+            'attendancesBySubject',
+            'scoreCardsByTrimester'
         ));
     }
 }

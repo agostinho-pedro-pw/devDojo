@@ -121,7 +121,7 @@
                                                             <strong>{{ $subjectResult['subject']->name }}:</strong>
                                                             @foreach ($subjectResult['trimester_averages'] as $trimester => $average)
                                                                 T{{ $trimester }}
-                                                                {{ $average === null ? '—' : number_format($average, 2, ',', '.') }}
+                                                                {{ $average === null ? 'NNL' : number_format($average, 2, ',', '.') }}
                                                                 @if (! $loop->last)
                                                                     ·
                                                                 @endif
@@ -129,7 +129,7 @@
                                                             <span class="fw-semibold">
                                                                 — Final:
                                                                 {{ $subjectResult['final_average'] === null
-                                                                    ? 'incompleto'
+                                                                    ? 'NNL'
                                                                     : number_format($subjectResult['final_average'], 2, ',', '.') }}
                                                             </span>
                                                             <span class="text-muted d-block small">

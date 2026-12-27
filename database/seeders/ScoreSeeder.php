@@ -26,20 +26,34 @@ class ScoreSeeder extends Seeder
 
         foreach ($assignments as $assignmentIndex => $assignment) {
             foreach ([1, 2, 3] as $trimester) {
-                Score::query()->firstOrCreate(
+                $score = Score::query()->firstOrNew(
                     [
                         'registration_id' => $registration->id,
                         'teaching_assignment_id' => $assignment->id,
                         'trimester' => $trimester,
-                    ],
-                    Score::factory()->make([
-                        'registration_id' => $registration->id,
-                        'teaching_assignment_id' => $assignment->id,
-                        'trimester' => $trimester,
-                        'mac' => 14 + (($assignmentIndex + $trimester) % 4),
-                        'npt' => 15 + (($assignmentIndex + $trimester) % 4),
-                    ])->getAttributes()
+                    ]
                 );
+                $attributes = Score::factory()->make([
+                    'registration_id' => $registration->id,
+                    'teaching_assignment_id' => $assignment->id,
+                    'trimester' => $trimester,
+                    'p1' => $assignmentIndex === 0 && $trimester === 1
+                        ? null
+                        : 14 + (($assignmentIndex + $trimester) % 4),
+                    'p2' => $assignmentIndex === 0 && $trimester === 2
+                        ? null
+                        : 15 + (($assignmentIndex + $trimester) % 4),
+                    'mac' => 14 + (($assignmentIndex + $trimester) % 4),
+                ])->getAttributes();
+
+                // Completa apenas as colunas novas, sem substituir MAC ou NPT já existentes.
+                foreach (['p1', 'p2', 'mac'] as $field) {
+                    if (! $score->exists || $score->{$field} === null) {
+                        $score->{$field} = $attributes[$field];
+                    }
+                }
+
+                $score->save();
             }
         }
     }

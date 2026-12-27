@@ -56,12 +56,14 @@ class PautaControllerTest extends TestCase
             ->assertOk()
             ->assertSee($registration->studentId)
             ->assertSee($registration->fullName)
+            ->assertSee('NNL')
+            ->assertSee(number_format((float) $score->p2, 2, ',', '.'))
             ->assertSee(number_format((float) $score->mac, 2, ',', '.'))
-            ->assertSee(number_format((float) $score->npt, 2, ',', '.'))
             ->assertSee('sgSchool')
             ->assertSee('MAC')
-            ->assertSee('NPT')
-            ->assertSee('MT');
+            ->assertSee('P1')
+            ->assertSee('P2')
+            ->assertSee('Média');
     }
 
     public function test_pauta_final_usa_resultados_historicos_de_alunos_promovidos(): void
@@ -72,9 +74,9 @@ class PautaControllerTest extends TestCase
         $incomplete = $this->createRegistration($data['schoolClass'], 'AL-003', 'Carlos');
         $approved->update(['schoolClassId' => $data['nextClass']->id]);
 
-        $this->createScores($approved, $data['assignment'], 12, 14);
-        $this->createScores($failed, $data['assignment'], 12, 14);
-        $this->createScores($incomplete, $data['assignment'], 12, 14, [3]);
+        $this->createScores($approved, $data['assignment'], 12, 14, 13);
+        $this->createScores($failed, $data['assignment'], 12, 14, 13);
+        $this->createScores($incomplete, $data['assignment'], 12, 14, 13, [3]);
 
         foreach (range(1, 16) as $day) {
             Attendance::create([
@@ -115,7 +117,7 @@ class PautaControllerTest extends TestCase
             ->assertSee('Total de incompletos: 1');
     }
 
-    public function test_pauta_mostra_traco_e_destaca_notas_abaixo_de_dez(): void
+    public function test_pauta_mostra_nnl_e_destaca_notas_abaixo_de_dez(): void
     {
         $data = $this->createPautaData();
         $studentWithScore = $this->createRegistration($data['schoolClass'], 'AL-004', 'Ana');
@@ -124,8 +126,9 @@ class PautaControllerTest extends TestCase
             'registration_id' => $studentWithScore->id,
             'teaching_assignment_id' => $data['assignment']->id,
             'trimester' => 1,
-            'mac' => 8,
-            'npt' => 10,
+            'p1' => 8,
+            'p2' => 10,
+            'mac' => 9,
         ]);
 
         $this->get(route('pauta.index', [
@@ -136,7 +139,7 @@ class PautaControllerTest extends TestCase
             ->assertOk()
             ->assertSee('9,00')
             ->assertSee('8,00')
-            ->assertSee('—')
+            ->assertSee('NNL')
             ->assertSee('text-danger', false);
     }
 
@@ -219,8 +222,9 @@ class PautaControllerTest extends TestCase
     private function createScores(
         Registration $registration,
         TeachingAssignment $assignment,
+        int $p1,
+        int $p2,
         int $mac,
-        int $npt,
         array $missingTrimesters = []
     ): void {
         foreach ([1, 2, 3] as $trimester) {
@@ -232,8 +236,9 @@ class PautaControllerTest extends TestCase
                 'registration_id' => $registration->id,
                 'teaching_assignment_id' => $assignment->id,
                 'trimester' => $trimester,
+                'p1' => $p1,
+                'p2' => $p2,
                 'mac' => $mac,
-                'npt' => $npt,
             ]);
         }
     }

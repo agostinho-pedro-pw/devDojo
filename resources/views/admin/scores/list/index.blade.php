@@ -85,8 +85,9 @@
                                 <tr>
                                     <th scope="col">N.º estudante</th>
                                     <th scope="col">Nome</th>
+                                    <th scope="col">P1</th>
+                                    <th scope="col">P2</th>
                                     <th scope="col">MAC</th>
-                                    <th scope="col">NPT</th>
                                     <th scope="col">Média trimestral</th>
                                     <th scope="col" class="text-center">Ações</th>
                                 </tr>
@@ -99,24 +100,31 @@
                                         <td>{{ $registration->studentId }}</td>
                                         <td>{{ $registration->fullName }}</td>
                                         <td>
+                                            <input form="score-form-{{ $registration->id }}" type="number" name="p1"
+                                                min="0" max="20" step="0.01" class="form-control"
+                                                value="{{ (string) $oldRegistrationId === (string) $registration->id ? old('p1', $score?->p1) : $score?->p1 }}"
+                                                placeholder="0 a 20">
+                                        </td>
+                                        <td>
+                                            <input form="score-form-{{ $registration->id }}" type="number" name="p2"
+                                                min="0" max="20" step="0.01" class="form-control"
+                                                value="{{ (string) $oldRegistrationId === (string) $registration->id ? old('p2', $score?->p2) : $score?->p2 }}"
+                                                placeholder="0 a 20">
+                                        </td>
+                                        <td>
                                             <input form="score-form-{{ $registration->id }}" type="number" name="mac"
                                                 min="0" max="20" step="0.01" class="form-control"
                                                 value="{{ (string) $oldRegistrationId === (string) $registration->id ? old('mac', $score?->mac) : $score?->mac }}"
-                                                placeholder="0 a 20" required>
-                                        </td>
-                                        <td>
-                                            <input form="score-form-{{ $registration->id }}" type="number" name="npt"
-                                                min="0" max="20" step="0.01" class="form-control"
-                                                value="{{ (string) $oldRegistrationId === (string) $registration->id ? old('npt', $score?->npt) : $score?->npt }}"
-                                                placeholder="0 a 20" required>
+                                                placeholder="0 a 20">
                                         </td>
                                         <td>
                                             @if ($score)
-                                                <span class="{{ $score->trimesterAverage() >= 10 ? 'text-success' : 'text-danger' }} fw-bold">
-                                                    {{ number_format($score->trimesterAverage(), 2, ',', '.') }}
+                                                @php($average = $score->trimesterAverage())
+                                                <span class="{{ $average === null ? 'text-muted' : ($average >= 10 ? 'text-success' : 'text-danger') }} fw-bold">
+                                                    {{ $average === null ? 'NNL' : number_format($average, 2, ',', '.') }}
                                                 </span>
                                             @else
-                                                <span class="text-muted">—</span>
+                                                <span class="text-muted">NNL</span>
                                             @endif
                                         </td>
                                         <td class="text-center text-nowrap">

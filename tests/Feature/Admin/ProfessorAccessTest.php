@@ -132,8 +132,9 @@ class ProfessorAccessTest extends TestCase
                 'registration_id' => $newRegistration->id,
                 'teaching_assignment_id' => $data['assignment']->id,
                 'trimester' => 1,
+                'p1' => 14,
+                'p2' => 12,
                 'mac' => 14,
-                'npt' => 12,
             ])
             ->assertRedirect();
 
@@ -146,8 +147,9 @@ class ProfessorAccessTest extends TestCase
             'registration_id' => $data['otherRegistration']->id,
             'teaching_assignment_id' => $data['otherAssignment']->id,
             'trimester' => 1,
+            'p1' => 14,
+            'p2' => 12,
             'mac' => 14,
-            'npt' => 12,
         ])->assertForbidden();
 
         $this->post(route('attendances.store'), [
@@ -175,14 +177,16 @@ class ProfessorAccessTest extends TestCase
             'registration_id' => $data['otherRegistration']->id,
             'teaching_assignment_id' => $data['otherAssignment']->id,
             'trimester' => 1,
+            'p1' => 10,
+            'p2' => 10,
             'mac' => 10,
-            'npt' => 10,
         ]);
 
         $this->actingAs($data['user'])
             ->patch(route('scores.update', $otherScore), [
+                'p1' => 16,
+                'p2' => 17,
                 'mac' => 16,
-                'npt' => 17,
             ])
             ->assertForbidden();
 
@@ -190,8 +194,9 @@ class ProfessorAccessTest extends TestCase
 
         $this->assertDatabaseHas('scores', [
             'id' => $otherScore->id,
+            'p1' => 10,
+            'p2' => 10,
             'mac' => 10,
-            'npt' => 10,
         ]);
     }
 
@@ -234,15 +239,17 @@ class ProfessorAccessTest extends TestCase
             'registration_id' => $registration->id,
             'teaching_assignment_id' => $data['assignment']->id,
             'trimester' => 1,
-            'mac' => 17,
-            'npt' => 18,
+            'p1' => 17,
+            'p2' => 18,
+            'mac' => 17.5,
         ]);
         Score::create([
             'registration_id' => $data['otherRegistration']->id,
             'teaching_assignment_id' => $data['otherAssignment']->id,
             'trimester' => 1,
-            'mac' => 4,
-            'npt' => 5,
+            'p1' => 4,
+            'p2' => 5,
+            'mac' => 4.5,
         ]);
         Attendance::create([
             'registration_id' => $registration->id,

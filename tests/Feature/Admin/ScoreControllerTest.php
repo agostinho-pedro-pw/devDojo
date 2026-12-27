@@ -34,8 +34,9 @@ class ScoreControllerTest extends TestCase
             'registration_id' => $registration->id,
             'teaching_assignment_id' => $data['teachingAssignment']->id,
             'trimester' => 1,
-            'mac' => 14,
-            'npt' => 10,
+            'p1' => 14,
+            'p2' => 10,
+            'mac' => 12,
         ]);
 
         $response->assertRedirect(route('scores.index', [
@@ -46,16 +47,18 @@ class ScoreControllerTest extends TestCase
             'registration_id' => $registration->id,
             'teaching_assignment_id' => $data['teachingAssignment']->id,
             'trimester' => 1,
-            'mac' => 14,
-            'npt' => 10,
+            'p1' => 14,
+            'p2' => 10,
+            'mac' => 12,
         ]);
 
         $score = Score::firstOrFail();
         $this->assertSame(12.0, $score->trimesterAverage());
 
         $this->patch(route('scores.update', $score), [
-            'mac' => 12,
-            'npt' => 18,
+            'p1' => 12,
+            'p2' => 18,
+            'mac' => 15,
         ])->assertRedirect(route('scores.index', [
             'teaching_assignment_id' => $data['teachingAssignment']->id,
             'trimester' => 1,
@@ -79,11 +82,12 @@ class ScoreControllerTest extends TestCase
             'registration_id' => $registration->id,
             'teaching_assignment_id' => $data['teachingAssignment']->id,
             'trimester' => 1,
+            'p1' => 20.01,
+            'p2' => 10,
             'mac' => 20.01,
-            'npt' => 10,
         ]);
 
-        $response->assertSessionHasErrors('mac');
+        $response->assertSessionHasErrors('p1');
         $this->assertDatabaseCount('scores', 0);
     }
 
@@ -95,16 +99,18 @@ class ScoreControllerTest extends TestCase
             'registration_id' => $registration->id,
             'teaching_assignment_id' => $data['teachingAssignment']->id,
             'trimester' => 1,
+            'p1' => 10,
+            'p2' => 10,
             'mac' => 10,
-            'npt' => 10,
         ]);
 
         $response = $this->from(route('scores.index'))->post(route('scores.store'), [
             'registration_id' => $registration->id,
             'teaching_assignment_id' => $data['teachingAssignment']->id,
             'trimester' => 1,
+            'p1' => 12,
+            'p2' => 12,
             'mac' => 12,
-            'npt' => 12,
         ]);
 
         $response->assertSessionHasErrors('registration_id');
@@ -120,15 +126,17 @@ class ScoreControllerTest extends TestCase
             'registration_id' => $registration->id,
             'teaching_assignment_id' => $data['teachingAssignment']->id,
             'trimester' => 1,
-            'mac' => 14,
-            'npt' => 10,
+            'p1' => 14,
+            'p2' => 10,
+            'mac' => 12,
         ]);
         Score::create([
             'registration_id' => $otherRegistration->id,
             'teaching_assignment_id' => $data['teachingAssignment']->id,
             'trimester' => 1,
-            'mac' => 8,
-            'npt' => 10,
+            'p1' => 8,
+            'p2' => 10,
+            'mac' => 9,
         ]);
 
         $response = $this->get(route('scores.index', [
@@ -144,7 +152,43 @@ class ScoreControllerTest extends TestCase
             ->assertSee('text-success', false)
             ->assertSee('text-danger', false)
             ->assertSee('Guardar')
-            ->assertSee('Apagar');
+            ->assertSee('Eliminar notas');
+    }
+
+    public function test_score_can_be_saved_with_a_missing_note_and_has_no_average(): void
+    {
+        $data = $this->createAssignmentData();
+        $registration = $this->createRegistration($data['schoolClass'], 'AL-006', 'Aluno');
+
+        $this->post(route('scores.store'), [
+            'registration_id' => $registration->id,
+            'teaching_assignment_id' => $data['teachingAssignment']->id,
+            'trimester' => 1,
+            'p1' => 12,
+            'p2' => 14,
+            'mac' => '',
+        ])->assertRedirect();
+
+        $score = Score::firstOrFail();
+        $this->assertNull($score->mac);
+        $this->assertNull($score->trimesterAverage());
+    }
+
+    public function test_score_requires_at_least_one_note(): void
+    {
+        $data = $this->createAssignmentData();
+        $registration = $this->createRegistration($data['schoolClass'], 'AL-007', 'Aluno');
+
+        $this->from(route('scores.index'))->post(route('scores.store'), [
+            'registration_id' => $registration->id,
+            'teaching_assignment_id' => $data['teachingAssignment']->id,
+            'trimester' => 1,
+            'p1' => '',
+            'p2' => '',
+            'mac' => '',
+        ])->assertSessionHasErrors('p1');
+
+        $this->assertDatabaseCount('scores', 0);
     }
 
     /**

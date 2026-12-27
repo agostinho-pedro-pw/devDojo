@@ -1,5 +1,5 @@
 @php
-    $columnsPerSubject = $period === 'final' ? 4 : 3;
+    $columnsPerSubject = 4;
     $columnCount = 3 + ($pautaSubjects->count() * $columnsPerSubject)
         + ($period === 'final' ? 1 : 0);
 @endphp
@@ -25,9 +25,10 @@
                     <th scope="col">3.º tri.</th>
                     <th scope="col">Média final</th>
                 @else
+                    <th scope="col">P1</th>
+                    <th scope="col">P2</th>
                     <th scope="col">MAC</th>
-                    <th scope="col">NPT</th>
-                    <th scope="col">MT</th>
+                    <th scope="col">Média</th>
                 @endif
             @endforeach
         </tr>
@@ -43,26 +44,30 @@
                         @foreach ([1, 2, 3] as $trimester)
                             @php($average = $subjectRow['trimester_averages'][$trimester] ?? null)
                             <td class="{{ $average !== null && $average < 10 ? 'text-danger' : '' }}">
-                                {{ $average === null ? '—' : number_format($average, 2, ',', '.') }}
+                                {{ $average === null ? 'NNL' : number_format($average, 2, ',', '.') }}
                             </td>
                         @endforeach
                         @php($finalAverage = $subjectRow['final_average'])
                         <td class="{{ $finalAverage !== null && $finalAverage < 10 ? 'text-danger' : '' }}">
-                            {{ $finalAverage === null ? '—' : number_format($finalAverage, 2, ',', '.') }}
+                            {{ $finalAverage === null ? 'NNL' : number_format($finalAverage, 2, ',', '.') }}
                         </td>
                     @else
                         @php($score = $subjectRow['score'])
+                        @php($p1 = $score?->p1)
+                        @php($p2 = $score?->p2)
                         @php($mac = $score?->mac)
-                        @php($npt = $score?->npt)
                         @php($trimesterAverage = $score?->trimesterAverage())
-                        <td class="{{ $mac !== null && (float) $mac < 10 ? 'text-danger' : '' }}">
-                            {{ $mac === null ? '—' : number_format((float) $mac, 2, ',', '.') }}
+                        <td class="{{ $p1 !== null && (float) $p1 < 10 ? 'text-danger' : '' }}">
+                            {{ $p1 === null ? 'NNL' : number_format((float) $p1, 2, ',', '.') }}
                         </td>
-                        <td class="{{ $npt !== null && (float) $npt < 10 ? 'text-danger' : '' }}">
-                            {{ $npt === null ? '—' : number_format((float) $npt, 2, ',', '.') }}
+                        <td class="{{ $p2 !== null && (float) $p2 < 10 ? 'text-danger' : '' }}">
+                            {{ $p2 === null ? 'NNL' : number_format((float) $p2, 2, ',', '.') }}
+                        </td>
+                        <td class="{{ $mac !== null && (float) $mac < 10 ? 'text-danger' : '' }}">
+                            {{ $mac === null ? 'NNL' : number_format((float) $mac, 2, ',', '.') }}
                         </td>
                         <td class="{{ $trimesterAverage !== null && $trimesterAverage < 10 ? 'text-danger' : '' }}">
-                            {{ $trimesterAverage === null ? '—' : number_format($trimesterAverage, 2, ',', '.') }}
+                            {{ $trimesterAverage === null ? 'NNL' : number_format($trimesterAverage, 2, ',', '.') }}
                         </td>
                     @endif
                 @endforeach

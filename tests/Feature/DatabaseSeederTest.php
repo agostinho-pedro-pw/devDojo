@@ -31,6 +31,14 @@ class DatabaseSeederTest extends TestCase
         $this->assertTrue(Hash::check('Aluno@2026', $student->password));
         $this->assertTrue(Hash::check('Professor@2026', $professor->password));
         $this->assertSame(9, Score::query()->count());
+        $this->assertSame(1, Score::query()
+            ->where('registration_id', $registration->id)
+            ->whereNull('p1')
+            ->count());
+        $this->assertSame(1, Score::query()
+            ->where('registration_id', $registration->id)
+            ->whereNull('p2')
+            ->count());
         $this->assertSame(1, YearResult::query()->count());
         $this->assertSame(
             $registration->schoolClassId,
