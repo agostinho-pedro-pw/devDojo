@@ -24,7 +24,10 @@ class RegistrationSeeder extends Seeder
         $schoolClass = SchoolClass::query()->where('className', '10.ª A')->firstOrFail();
         $course = Course::query()->where('courseCode', 'INF')->firstOrFail();
         $academicYear = AcademicYear::query()->where('designation', '2026/2027')->firstOrFail();
-        $registration = Registration::withTrashed()->firstOrNew(['studentId' => 'AL-00126']);
+        $registration = Registration::withTrashed()
+            ->where('email', $enrollment->email)
+            ->first()
+            ?? Registration::withTrashed()->firstOrNew(['studentId' => 'AL-00126']);
         $registration->fill([
             'fullName' => $enrollment->fullName,
             'dateOfBirth' => $enrollment->dateOfBirth,

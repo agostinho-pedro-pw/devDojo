@@ -265,17 +265,35 @@ class ProfessorAccessTest extends TestCase
         ]);
 
         $this->actingAs($data['user'])
-            ->get(route('professor.portal.index'))
+            ->get(route('professor.portal.classes'))
             ->assertOk()
-            ->assertSee('Professor da Turma')
-            ->assertSee('Matemática')
+            ->assertSee('Turma do Professor')
+            ->assertSee('Aluno da Turma')
+            ->assertDontSee('Aluno de Outra Turma')
+            ->assertDontSee('Turma de Outro Professor');
+
+        $this->get(route('professor.portal.scores', [
+            'teaching_assignment_id' => $data['assignment']->id,
+            'trimester' => 1,
+        ]))
+            ->assertOk()
             ->assertSee('Aluno da Turma')
             ->assertSee('17,50')
+            ->assertDontSee('Aluno de Outra Turma')
+            ->assertDontSee('4,50');
+
+        $this->get(route('professor.portal.absences', [
+            'teaching_assignment_id' => $data['assignment']->id,
+            'date' => '2026-10-03',
+        ]))
+            ->assertOk()
+            ->assertSee('Aluno da Turma')
             ->assertSee('03/10/2026')
             ->assertDontSee('Aluno de Outra Turma')
-            ->assertDontSee('Professor de Outra Turma')
-            ->assertDontSee('4,50')
             ->assertDontSee('04/10/2026');
+
+        $this->get(route('professor.portal.index'))
+            ->assertRedirectToRoute('professor.portal.data');
 
         $this->get(route('student.portal.index'))->assertForbidden();
         $this->get(route('dashboard'))->assertForbidden();

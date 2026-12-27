@@ -28,6 +28,7 @@ class DatabaseSeeder extends Seeder
             EnrollmentSeeder::class,
             PaymentSeeder::class,
             RegistrationSeeder::class,
+            ProfessorPortalDemoSeeder::class,
             ScoreSeeder::class,
             AttendanceSeeder::class,
             YearResultSeeder::class,

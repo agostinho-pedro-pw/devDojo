@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\Registration;
+use App\Models\SchoolClass;
 use App\Models\Score;
 use App\Models\User;
 use App\Models\YearResult;
@@ -27,10 +28,12 @@ class DatabaseSeederTest extends TestCase
         $this->assertSame($registration->courseId, $registration->schoolClass->course_id);
         $this->assertSame('professor', $professor->role);
         $this->assertTrue($professor->professor->teachingAssignments()->exists());
+        $this->assertSame('António Manuel', $professor->professor->fullName);
+        $this->assertSame('PROF-TESTE-001', $professor->professor->employeeNumber);
         $this->assertSame('aluno', $student->role);
         $this->assertTrue(Hash::check('Aluno@2026', $student->password));
         $this->assertTrue(Hash::check('Professor@2026', $professor->password));
-        $this->assertSame(9, Score::query()->count());
+        $this->assertSame(11, Score::query()->count());
         $this->assertSame(1, Score::query()
             ->where('registration_id', $registration->id)
             ->whereNull('p1')
@@ -47,13 +50,23 @@ class DatabaseSeederTest extends TestCase
                 'academic_year_id' => $registration->schoolClass->yearResults()->value('academic_year_id'),
             ])->school_class_id
         );
-        $this->assertSame(1, Registration::query()->count());
+        $this->assertSame(20, Registration::query()->count());
+        $this->assertSame('10.ª A', $registration->schoolClass->className);
+        $this->assertSame(3, $professor->professor->teachingAssignments()
+            ->where('school_class_id', $registration->schoolClassId)
+            ->count());
+        $this->assertSame(10, Registration::query()
+            ->where('schoolClassId', $registration->schoolClassId)
+            ->count());
+        $this->assertSame(10, Registration::query()
+            ->where('schoolClassId', SchoolClass::query()->where('className', '10.ª B')->value('id'))
+            ->count());
         $this->assertDatabaseCount('courses', 1);
-        $this->assertDatabaseCount('school_classes', 1);
+        $this->assertDatabaseCount('school_classes', 2);
         $this->assertDatabaseCount('rooms', 1);
         $this->assertDatabaseCount('professors', 1);
         $this->assertDatabaseCount('enrollments', 1);
         $this->assertDatabaseCount('payments', 1);
-        $this->assertDatabaseCount('attendances', 2);
+        $this->assertDatabaseCount('attendances', 3);
     }
 }

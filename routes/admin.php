@@ -94,7 +94,20 @@ Route::middleware('auth')->group(function (): void {
     });
 
     Route::middleware('role:professor')->prefix('professor')->name('professor.')->group(function (): void {
-        Route::get('/portal', [ProfessorPortalController::class, 'index'])->name('portal.index');
+        Route::prefix('portal')->name('portal.')->group(function (): void {
+            Route::get('/', [ProfessorPortalController::class, 'index'])->name('index');
+            Route::get('/dados', [ProfessorPortalController::class, 'data'])->name('data');
+            Route::get('/turmas', [ProfessorPortalController::class, 'classes'])->name('classes');
+            Route::get('/notas', [ProfessorPortalController::class, 'scores'])->name('scores');
+            Route::post('/notas/{teachingAssignment}', [ProfessorPortalController::class, 'storeScores'])
+                ->name('scores.store');
+            Route::get('/faltas', [ProfessorPortalController::class, 'absences'])->name('absences');
+            Route::post('/faltas/{teachingAssignment}', [ProfessorPortalController::class, 'storeAbsences'])
+                ->name('absences.store');
+            Route::get('/pauta', [ProfessorPortalController::class, 'pauta'])->name('pauta');
+            Route::get('/pauta/pdf', [ProfessorPortalController::class, 'downloadPauta'])
+                ->name('pauta.pdf');
+        });
     });
 
     Route::middleware('role:admin')->group(function (): void {

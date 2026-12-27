@@ -15,14 +15,15 @@ class ProfessorUserSeeder extends Seeder
         $professor = Professor::query()
             ->where('idCard', 'PROF-TESTE-001')
             ->first();
-
-        if ($professor === null) {
-            $professor = TeachingAssignment::query()
-                ->with('professor')
-                ->orderBy('id')
-                ->firstOrFail()
-                ->professor;
-        }
+        $professor ??= User::query()
+            ->where('username', 'professor@sgschool.com')
+            ->first()
+            ?->professor;
+        $professor ??= TeachingAssignment::query()
+            ->with('professor')
+            ->orderBy('id')
+            ->firstOrFail()
+            ->professor;
 
         $user = User::query()->updateOrCreate(
             ['username' => 'professor@sgschool.com'],

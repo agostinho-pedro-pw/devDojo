@@ -14,7 +14,10 @@ class AttendanceSeeder extends Seeder
      */
     public function run(): void
     {
-        $registration = Registration::query()->where('studentId', 'AL-00126')->firstOrFail();
+        $registration = Registration::query()
+            ->where('email', 'aluno@sgschool.com')
+            ->first()
+            ?? Registration::query()->where('studentId', 'AL-00126')->firstOrFail();
         $assignments = TeachingAssignment::query()
             ->where('school_class_id', $registration->schoolClassId)
             ->orderBy('subject_id')

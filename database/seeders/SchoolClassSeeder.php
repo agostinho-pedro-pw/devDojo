@@ -19,15 +19,19 @@ class SchoolClassSeeder extends Seeder
         $classLevel = ClassLevel::query()->where('classLevelName', '10.ª Classe')->firstOrFail();
         $room = Room::query()->where('designation', 'Sala 01')->firstOrFail();
 
-        SchoolClass::query()->updateOrCreate(
-            ['className' => '10.ª A'],
-            SchoolClass::factory()->make([
-                'className' => '10.ª A',
-                'course_id' => $course->id,
-                'period' => 'manha',
-                'room_id' => $room->room_id,
-                'class_level_id' => $classLevel->classLevelId,
-            ])->getAttributes()
-        );
+        foreach ([
+            ['className' => '10.ª A', 'period' => 'manha'],
+            ['className' => '10.ª B', 'period' => 'tarde'],
+        ] as $classData) {
+            SchoolClass::query()->updateOrCreate(
+                ['className' => $classData['className']],
+                SchoolClass::factory()->make([
+                    ...$classData,
+                    'course_id' => $course->id,
+                    'room_id' => $room->room_id,
+                    'class_level_id' => $classLevel->classLevelId,
+                ])->getAttributes()
+            );
+        }
     }
 }

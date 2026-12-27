@@ -126,29 +126,36 @@
             <div class="menu-section-title">Área do Professor</div>
             <ul class="nav flex-column">
                 <li class="nav-item">
-                    <a class="nav-link {{ request()->routeIs('studentsByClass.*') ? 'active' : '' }}"
-                        href="{{ route('studentsByClass.index') }}">
+                    <a class="nav-link {{ request()->routeIs('professor.portal.data') ? 'active' : '' }}"
+                        href="{{ route('professor.portal.data') }}">
+                        <i class="bi bi-person-vcard"></i>
+                        <span>Meus dados</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link {{ request()->routeIs('professor.portal.classes') ? 'active' : '' }}"
+                        href="{{ route('professor.portal.classes') }}">
                         <i class="bi bi-people"></i>
-                        <span>As minhas turmas</span>
+                        <span>Minhas turmas</span>
                     </a>
                 </li>
                 <li class="nav-item">
-                    <a class="nav-link {{ request()->routeIs('scores.*') ? 'active' : '' }}"
-                        href="{{ route('scores.index') }}">
+                    <a class="nav-link {{ request()->routeIs('professor.portal.scores*') ? 'active' : '' }}"
+                        href="{{ route('professor.portal.scores') }}">
                         <i class="bi bi-journal-check"></i>
-                        <span>Notas</span>
+                        <span>Lançar notas</span>
                     </a>
                 </li>
                 <li class="nav-item">
-                    <a class="nav-link {{ request()->routeIs('attendances.*') ? 'active' : '' }}"
-                        href="{{ route('attendances.index') }}">
+                    <a class="nav-link {{ request()->routeIs('professor.portal.absences*') ? 'active' : '' }}"
+                        href="{{ route('professor.portal.absences') }}">
                         <i class="bi bi-calendar2-check"></i>
                         <span>Faltas</span>
                     </a>
                 </li>
                 <li class="nav-item">
-                    <a class="nav-link {{ request()->routeIs('pauta.*') ? 'active' : '' }}"
-                        href="{{ route('pauta.index') }}">
+                    <a class="nav-link {{ request()->routeIs('professor.portal.pauta*') ? 'active' : '' }}"
+                        href="{{ route('professor.portal.pauta') }}">
                         <i class="bi bi-table"></i>
                         <span>Pauta</span>
                     </a>

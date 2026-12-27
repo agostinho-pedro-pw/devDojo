@@ -13,7 +13,10 @@ class YearResultSeeder extends Seeder
 {
     public function run(YearResultCalculator $calculator): void
     {
-        $registration = Registration::query()->where('studentId', 'AL-00126')->firstOrFail();
+        $registration = Registration::query()
+            ->where('email', 'aluno@sgschool.com')
+            ->first()
+            ?? Registration::query()->where('studentId', 'AL-00126')->firstOrFail();
         $academicYear = AcademicYear::query()->where('designation', '2026/2027')->firstOrFail();
         $schoolClass = $registration->schoolClass()->firstOrFail();
         $calculation = $calculator->calculateForClass(
