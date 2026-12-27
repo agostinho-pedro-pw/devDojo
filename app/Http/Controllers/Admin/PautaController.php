@@ -59,8 +59,8 @@ class PautaController extends Controller
      *         subjects: Collection<int, array{
      *             subject: Subject,
      *             score: Score|null,
-     *             trimester_averages: array<int, float|null>,
-     *             final_average: float|null
+     *             trimester_averages: array<int, float>,
+     *             final_average: float
      *         }>,
      *         result: string
      *     }>,
@@ -250,8 +250,8 @@ class PautaController extends Controller
                         'subject' => $curriculum->subject,
                         'score' => $score,
                         'trimester_averages' => $subjectCalculation['trimester_averages']
-                            ?? [1 => null, 2 => null, 3 => null],
-                        'final_average' => $subjectCalculation['final_average'] ?? null,
+                            ?? [1 => 0.0, 2 => 0.0, 3 => 0.0],
+                        'final_average' => $subjectCalculation['final_average'] ?? 0.0,
                     ];
                 });
                 $result = $yearResultsByRegistration->get($registration->id)?->result

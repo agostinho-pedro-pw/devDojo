@@ -13,10 +13,10 @@
         $shift = $registration->schoolClass->period;
     @endphp
 
-    <div class="row g-4">
+    <div class="row g-3">
         <div class="col-12">
-            <section class="dashboard-card p-4" aria-labelledby="personal-data-title">
-                <div class="d-flex flex-column flex-md-row align-items-center align-items-md-start gap-4">
+            <section class="dashboard-card p-3" aria-labelledby="personal-data-title">
+                <div class="d-flex flex-column flex-md-row align-items-center gap-3">
                     {{-- Sem foto da matrícula, o círculo apresenta as iniciais do aluno. --}}
                     @if (filled($registration->photoPath))
                         <img
@@ -38,65 +38,103 @@
 
                     <div class="flex-grow-1 w-100">
                         <p class="text-muted small mb-1">Perfil do aluno</p>
-                        <h1 class="h3 mb-3 text-center text-md-start" id="personal-data-title">
+                        <h1 class="h4 mb-2 text-center text-md-start" id="personal-data-title">Meus dados</h1>
+                        <h2 class="h3 mb-2 text-center text-md-start">
                             {{ filled($registration->fullName) ? $registration->fullName : 'Não informado' }}
-                        </h1>
+                        </h2>
 
-                        <div class="row row-cols-1 row-cols-sm-2 row-cols-xl-5 g-3">
-                            <div class="col">
-                                <div class="d-flex align-items-start gap-2">
-                                    <i class="bi bi-person-vcard text-primary mt-1" aria-hidden="true"></i>
-                                    <div class="text-break">
-                                        <p class="text-muted small mb-1">Número de estudante</p>
-                                        <p class="fw-semibold mb-0">
-                                            {{ filled($registration->studentId) ? $registration->studentId : 'Não informado' }}
-                                        </p>
-                                    </div>
-                                </div>
+                        <div class="d-flex align-items-start gap-2">
+                            <i class="bi bi-person-vcard text-primary mt-1" aria-hidden="true"></i>
+                            <div class="text-break">
+                                <p class="text-muted small mb-1">Número de estudante</p>
+                                <p class="fw-semibold mb-0">
+                                    {{ filled($registration->studentId) ? $registration->studentId : 'Não informado' }}
+                                </p>
                             </div>
-                            <div class="col">
-                                <div class="d-flex align-items-start gap-2">
-                                    <i class="bi bi-mortarboard text-primary mt-1" aria-hidden="true"></i>
-                                    <div class="text-break">
-                                        <p class="text-muted small mb-1">Curso</p>
-                                        <p class="fw-semibold mb-0">
-                                            {{ filled($registration->course?->courseName) ? $registration->course->courseName : 'Não informado' }}
-                                        </p>
-                                    </div>
-                                </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <div class="col-12">
+            <section class="dashboard-card p-3" aria-labelledby="academic-info-title">
+                <h2 class="h5 mb-3" id="academic-info-title">
+                    <i class="bi bi-mortarboard text-primary me-2" aria-hidden="true"></i>Dados académicos
+                </h2>
+                <div class="row row-cols-1 row-cols-sm-2 row-cols-xl-4 g-3">
+                    <div class="col">
+                        <div class="d-flex align-items-start gap-2">
+                            <i class="bi bi-mortarboard text-primary mt-1" aria-hidden="true"></i>
+                            <div class="text-break">
+                                <p class="text-muted small mb-1">Curso</p>
+                                <p class="fw-semibold mb-0">
+                                    {{ filled($registration->course?->courseName) ? $registration->course->courseName : 'Não informado' }}
+                                </p>
                             </div>
-                            <div class="col">
-                                <div class="d-flex align-items-start gap-2">
-                                    <i class="bi bi-journal-bookmark text-primary mt-1" aria-hidden="true"></i>
-                                    <div class="text-break">
-                                        <p class="text-muted small mb-1">Classe</p>
-                                        <p class="fw-semibold mb-0">
-                                            {{ filled($registration->schoolClass->classLevel?->classLevelName) ? $registration->schoolClass->classLevel->classLevelName : 'Não informado' }}
-                                        </p>
-                                    </div>
-                                </div>
+                        </div>
+                    </div>
+                    <div class="col">
+                        <div class="d-flex align-items-start gap-2">
+                            <i class="bi bi-journal-bookmark text-primary mt-1" aria-hidden="true"></i>
+                            <div class="text-break">
+                                <p class="text-muted small mb-1">Classe</p>
+                                <p class="fw-semibold mb-0">
+                                    {{ filled($registration->schoolClass->classLevel?->classLevelName) ? $registration->schoolClass->classLevel->classLevelName : 'Não informado' }}
+                                </p>
                             </div>
-                            <div class="col">
-                                <div class="d-flex align-items-start gap-2">
-                                    <i class="bi bi-people text-primary mt-1" aria-hidden="true"></i>
-                                    <div class="text-break">
-                                        <p class="text-muted small mb-1">Turma</p>
-                                        <p class="fw-semibold mb-0">
-                                            {{ filled($registration->schoolClass->className) ? $registration->schoolClass->className : 'Não informado' }}
-                                        </p>
-                                    </div>
-                                </div>
+                        </div>
+                    </div>
+                    <div class="col">
+                        <div class="d-flex align-items-start gap-2">
+                            <i class="bi bi-people text-primary mt-1" aria-hidden="true"></i>
+                            <div class="text-break">
+                                <p class="text-muted small mb-1">Turma</p>
+                                <p class="fw-semibold mb-0">
+                                    {{ filled($registration->schoolClass->className) ? $registration->schoolClass->className : 'Não informado' }}
+                                </p>
                             </div>
-                            <div class="col">
-                                <div class="d-flex align-items-start gap-2">
-                                    <i class="bi bi-clock text-primary mt-1" aria-hidden="true"></i>
-                                    <div class="text-break">
-                                        <p class="text-muted small mb-1">Turno</p>
-                                        <p class="fw-semibold mb-0">
-                                            {{ filled($shift) ? (\App\Models\Registration::SHIFTS[$shift] ?? $shift) : 'Não informado' }}
-                                        </p>
-                                    </div>
-                                </div>
+                        </div>
+                    </div>
+                    <div class="col">
+                        <div class="d-flex align-items-start gap-2">
+                            <i class="bi bi-door-open text-primary mt-1" aria-hidden="true"></i>
+                            <div class="text-break">
+                                <p class="text-muted small mb-1">Sala</p>
+                                <p class="fw-semibold mb-0">
+                                    {{ filled($registration->schoolClass->room?->designation) ? $registration->schoolClass->room->designation : 'Não informado' }}
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col">
+                        <div class="d-flex align-items-start gap-2">
+                            <i class="bi bi-clock text-primary mt-1" aria-hidden="true"></i>
+                            <div class="text-break">
+                                <p class="text-muted small mb-1">Turno</p>
+                                <p class="fw-semibold mb-0">
+                                    {{ filled($shift) ? (\App\Models\Registration::SHIFTS[$shift] ?? $shift) : 'Não informado' }}
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col">
+                        <div class="d-flex align-items-start gap-2">
+                            <i class="bi bi-graph-up-arrow text-primary mt-1" aria-hidden="true"></i>
+                            <div class="text-break">
+                                <p class="text-muted small mb-1">Média</p>
+                                <p class="fw-semibold mb-0 {{ $average >= 10 ? 'text-primary' : 'text-danger' }}">
+                                    {{ number_format($average, 2, ',', '.') }}
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col">
+                        <div class="d-flex align-items-start gap-2">
+                            <i class="bi bi-calendar2-x text-primary mt-1" aria-hidden="true"></i>
+                            <div class="text-break">
+                                <p class="text-muted small mb-1">Total de faltas</p>
+                                <p class="fw-semibold mb-0">{{ $attendances->count() }}</p>
                             </div>
                         </div>
                     </div>
@@ -105,11 +143,11 @@
         </div>
 
         <div class="col-12 col-lg-4">
-            <section class="dashboard-card p-4 h-100" aria-labelledby="personal-info-title">
-                <h2 class="h5 mb-4" id="personal-info-title">
+            <section class="dashboard-card p-3 h-100" aria-labelledby="personal-info-title">
+                <h2 class="h5 mb-3" id="personal-info-title">
                     <i class="bi bi-person-vcard text-primary me-2" aria-hidden="true"></i>Dados pessoais
                 </h2>
-                <div class="d-grid gap-3">
+                <div class="d-grid gap-2">
                     <div class="d-flex align-items-start gap-3">
                         <i class="bi bi-calendar-event text-primary mt-1" aria-hidden="true"></i>
                         <div>
@@ -151,11 +189,11 @@
         </div>
 
         <div class="col-12 col-lg-4">
-            <section class="dashboard-card p-4 h-100" aria-labelledby="contact-info-title">
-                <h2 class="h5 mb-4" id="contact-info-title">
+            <section class="dashboard-card p-3 h-100" aria-labelledby="contact-info-title">
+                <h2 class="h5 mb-3" id="contact-info-title">
                     <i class="bi bi-telephone text-primary me-2" aria-hidden="true"></i>Contactos
                 </h2>
-                <div class="d-grid gap-3">
+                <div class="d-grid gap-2">
                     <div class="d-flex align-items-start gap-3">
                         <i class="bi bi-telephone text-primary mt-1" aria-hidden="true"></i>
                         <div class="text-break">
@@ -179,11 +217,11 @@
         </div>
 
         <div class="col-12 col-lg-4">
-            <section class="dashboard-card p-4 h-100" aria-labelledby="guardian-info-title">
-                <h2 class="h5 mb-4" id="guardian-info-title">
+            <section class="dashboard-card p-3 h-100" aria-labelledby="guardian-info-title">
+                <h2 class="h5 mb-3" id="guardian-info-title">
                     <i class="bi bi-people text-primary me-2" aria-hidden="true"></i>Encarregados
                 </h2>
-                <div class="d-grid gap-3">
+                <div class="d-grid gap-2">
                     <div class="d-flex align-items-start gap-3">
                         <i class="bi bi-person text-primary mt-1" aria-hidden="true"></i>
                         <div class="text-break">

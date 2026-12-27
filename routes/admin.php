@@ -87,8 +87,6 @@ Route::middleware('auth')->group(function (): void {
             Route::get('/data', [StudentPortalController::class, 'personalData'])->name('data');
             Route::get('/scores', [StudentPortalController::class, 'scores'])->name('scores');
             Route::get('/pauta', [StudentPortalController::class, 'pauta'])->name('pauta');
-            Route::get('/report-cards', [StudentPortalController::class, 'reportCards'])
-                ->name('report_cards');
             Route::get('/absences', [StudentPortalController::class, 'absences'])->name('absences');
         });
         Route::get('/portal/report-card', [ReportCardController::class, 'showMine'])

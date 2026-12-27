@@ -49,14 +49,15 @@ class ReportCardController extends Controller
             ->exists();
         abort_unless($yearResult !== null || $hasClassAssignments, 403);
 
-        return $this->download($registration, $academicYear, $yearResult, $calculator);
+        return $this->download($registration, $academicYear, $yearResult, $calculator, true);
     }
 
     private function download(
         Registration $registration,
         AcademicYear $academicYear,
         ?YearResult $yearResult,
-        YearResultCalculator $calculator
+        YearResultCalculator $calculator,
+        bool $studentPortal = false
     ): Response {
         $schoolClass = $yearResult?->schoolClass
             ?? $registration->schoolClass()->with(['classLevel', 'course'])->first();
@@ -68,13 +69,17 @@ class ReportCardController extends Controller
             $academicYear->id,
             $schoolClass
         )->first();
+        $result = $studentPortal && $calculation['result'] === YearResult::INCOMPLETE
+            ? YearResult::INCOMPLETE
+            : ($yearResult?->result ?? $calculation['result']);
 
         $pdf = Pdf::loadView('admin.students.reportCard.index', [
             'registration' => $registration,
             'schoolClass' => $schoolClass,
             'academicYear' => $academicYear,
             'calculation' => $calculation,
-            'result' => $yearResult?->result ?? $calculation['result'],
+            'result' => $result,
+            'studentPortal' => $studentPortal,
             'issuedAt' => now(),
         ])->setPaper('A4', 'portrait');
 

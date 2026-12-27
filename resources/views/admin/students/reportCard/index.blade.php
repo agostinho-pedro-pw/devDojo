@@ -61,6 +61,14 @@
             padding-top: 8px;
             text-align: center;
         }
+
+        .nota-positiva {
+            color: #0d6efd;
+        }
+
+        .nota-negativa {
+            color: #dc3545;
+        }
     </style>
 </head>
 
@@ -110,12 +118,14 @@
                 <tr>
                     <td>{{ $subjectResult['subject']->name }}</td>
                     @foreach ($subjectResult['trimester_averages'] as $average)
-                        <td>{{ $average === null ? 'NNL' : number_format($average, 2, ',', '.') }}</td>
+                        <td class="{{ $studentPortal ? ($average >= 10 ? 'nota-positiva' : 'nota-negativa') : '' }}">
+                            {{ number_format($average, 2, ',', '.') }}
+                        </td>
                     @endforeach
-                    <td>
-                        {{ $subjectResult['final_average'] === null
-                            ? 'NNL'
-                            : number_format($subjectResult['final_average'], 2, ',', '.') }}
+                    <td class="{{ $studentPortal
+                        ? ($subjectResult['final_average'] >= 10 ? 'nota-positiva' : 'nota-negativa')
+                        : '' }}">
+                        {{ number_format($subjectResult['final_average'], 2, ',', '.') }}
                     </td>
                     <td>{{ $subjectResult['total_absences'] }}</td>
                     <td>{{ $subjectResult['justified_absences'] }}</td>
@@ -133,7 +143,9 @@
         <tbody>
             <tr>
                 <th>Resultado</th>
-                <td>{{ ucfirst($result) }}</td>
+                <td>{{ $studentPortal && $result === \App\Models\YearResult::INCOMPLETE
+                    ? 'Em curso'
+                    : ucfirst($result) }}</td>
             </tr>
         </tbody>
     </table>

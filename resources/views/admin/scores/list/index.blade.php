@@ -124,7 +124,7 @@
                                                     {{ $average === null ? 'NNL' : number_format($average, 2, ',', '.') }}
                                                 </span>
                                             @else
-                                                <span class="text-muted">NNL</span>
+                                                <span class="text-danger fw-bold">0,00</span>
                                             @endif
                                         </td>
                                         <td class="text-center text-nowrap">

@@ -16,6 +16,7 @@ use App\Models\Score;
 use App\Models\Subject;
 use App\Models\TeachingAssignment;
 use App\Models\User;
+use App\Models\YearResult;
 use Database\Seeders\StudentUserSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
@@ -149,15 +150,23 @@ class StudentPortalTest extends TestCase
         ]);
 
         $this->actingAs($own['user'])
-            ->get(route('student.portal.index', ['registration_id' => $other['registration']->id]))
+            ->get(route('student.portal.data', ['registration_id' => $other['registration']->id]))
             ->assertOk()
+            ->assertSee('Meus dados')
             ->assertSee('Aluno do Portal')
+            ->assertSee('Curso D')
+            ->assertSee('10.ª Classe')
+            ->assertSee('Turma D')
             ->assertSee('Sala D')
             ->assertSee('Manhã')
+            ->assertSee('Total de faltas')
             ->assertSee('17,50')
             ->assertDontSee('Aluno de Outra Turma')
             ->assertDontSee('Disciplina E')
             ->assertDontSee('5,50');
+
+        $this->get(route('student.portal.index'))
+            ->assertRedirectToRoute('student.portal.data');
 
         $this->get(route('registrations.show', $other['registration']))->assertForbidden();
     }
@@ -203,11 +212,9 @@ class StudentPortalTest extends TestCase
         ]);
 
         $pages = [
-            'student.portal.index' => 'Resumo do aluno',
-            'student.portal.data' => 'Dados pessoais',
+            'student.portal.data' => 'Meus dados',
             'student.portal.scores' => 'Minhas notas',
             'student.portal.pauta' => 'Médias finais e resultado',
-            'student.portal.report_cards' => 'Pré-visualização das notas',
             'student.portal.absences' => 'Registos de faltas agrupados',
         ];
 
@@ -228,12 +235,12 @@ class StudentPortalTest extends TestCase
             ->assertSee('17,50');
         $this->get(route('student.portal.pauta'))
             ->assertSee('Disciplina D')
-            ->assertSee('Resultado anual');
-        $this->get(route('student.portal.report_cards'))
+            ->assertSee('Resultado anual')
             ->assertSee('Descarregar PDF')
             ->assertSee(route('student.portal.reportCard', [
                 'academic_year_id' => $ownData['academicYear']->id,
             ]), false);
+        $this->get('/student/portal/report-cards')->assertNotFound();
         $this->get(route('student.portal.absences'))
             ->assertSee('01/10/2026')
             ->assertSeeInOrder(['<span class="badge bg-primary">', '1', 'falta', '</span>'], false);
@@ -254,9 +261,9 @@ class StudentPortalTest extends TestCase
             'registration_id' => $student['registration']->id,
             'teaching_assignment_id' => $data['assignment']->id,
             'trimester' => 2,
-            'p1' => 12,
-            'p2' => 14,
-            'mac' => 13,
+            'p1' => 9,
+            'p2' => 11,
+            'mac' => 10,
         ]);
         Score::create([
             'registration_id' => $student['registration']->id,
@@ -281,10 +288,68 @@ class StudentPortalTest extends TestCase
             ->assertSee('I Trimestre')
             ->assertSee('II Trimestre')
             ->assertSee('III Trimestre')
-            ->assertSee('13,00')
-            ->assertSee('text-success', false)
+            ->assertSee('8,00')
+            ->assertSee('10,00')
             ->assertSee('text-danger', false)
+            ->assertSee('text-primary', false)
+            ->assertDontSee('2026/2027')
             ->assertSee('col-12 col-lg-4', false);
+    }
+
+    public function test_student_average_counts_missing_notes_as_zero_and_pauta_stays_in_course(): void
+    {
+        $data = $this->createAcademicData('P', '2026/2027');
+        $student = $this->createStudent($data, 'aluno.parcial@example.com', 'Aluno Parcial', 'AL-40126');
+        Score::create([
+            'registration_id' => $student['registration']->id,
+            'teaching_assignment_id' => $data['assignment']->id,
+            'trimester' => 1,
+            'p1' => 15,
+        ]);
+        YearResult::create([
+            'registration_id' => $student['registration']->id,
+            'academic_year_id' => $data['academicYear']->id,
+            'school_class_id' => $data['schoolClass']->id,
+            'result' => YearResult::FAILED,
+            'confirmed_at' => now(),
+        ]);
+
+        $this->actingAs($student['user'])
+            ->get(route('student.portal.data'))
+            ->assertOk()
+            ->assertSee('5,00');
+
+        $this->get(route('student.portal.scores'))
+            ->assertOk()
+            ->assertSee('5,00')
+            ->assertSee('NNL')
+            ->assertSee('text-danger', false);
+
+        $this->get(route('student.portal.pauta'))
+            ->assertOk()
+            ->assertSee('5,00')
+            ->assertSee('0,00')
+            ->assertSee('Em curso')
+            ->assertDontSee('NNL')
+            ->assertDontSee('Reprovado');
+    }
+
+    public function test_student_without_scores_has_a_zero_general_average(): void
+    {
+        $data = $this->createAcademicData('Q', '2026/2027');
+        $student = $this->createStudent($data, 'aluno.semnotas@example.com', 'Aluno Sem Notas', 'AL-50126');
+
+        $this->actingAs($student['user'])
+            ->get(route('student.portal.data'))
+            ->assertOk()
+            ->assertSee('0,00')
+            ->assertSee('text-danger', false);
+
+        $this->get(route('student.portal.pauta'))
+            ->assertOk()
+            ->assertSee('0,00')
+            ->assertSee('Em curso')
+            ->assertDontSee('NNL');
     }
 
     public function test_student_can_download_only_their_own_report_card(): void
@@ -321,7 +386,7 @@ class StudentPortalTest extends TestCase
         ]))->assertForbidden();
     }
 
-    public function test_student_can_change_only_their_password_and_cannot_open_admin_pages(): void
+    public function test_student_cannot_change_password_and_keeps_profile_and_logout_access(): void
     {
         $user = User::factory()->create([
             'username' => 'aluno.password@example.com',
@@ -330,25 +395,30 @@ class StudentPortalTest extends TestCase
         ]);
 
         $this->actingAs($user)
-            ->get(route('admin.settings'))
+            ->get(route('admin.profile'))
             ->assertOk()
-            ->assertSee('Alterar palavra-passe')
-            ->assertDontSee('Perfil')
-            ->assertDontSee('Ajuda');
+            ->assertSee('Perfil')
+            ->assertSee('Sair')
+            ->assertDontSee('Definições')
+            ->assertDontSee('Alterar palavra-passe');
 
-        $this->get(route('admin.profile'))->assertForbidden();
+        $this->get('/settings')->assertForbidden();
+        $this->post('/settings/password', [
+            'current_password' => 'Aluno@2026',
+            'password' => 'NovaSenha@2026',
+            'password_confirmation' => 'NovaSenha@2026',
+        ])->assertForbidden();
+
+        $this->assertTrue(Hash::check('Aluno@2026', $user->fresh()->password));
+
         $this->get(route('admin.help'))->assertForbidden();
         $this->get(route('dashboard'))->assertForbidden();
         $this->get(route('registrations.index'))->assertForbidden();
         $this->get(route('professor.portal.index'))->assertForbidden();
 
-        $this->post(route('admin.settings.password'), [
-            'current_password' => 'Aluno@2026',
-            'password' => 'NovaSenha@2026',
-            'password_confirmation' => 'NovaSenha@2026',
-        ])->assertRedirect();
-
-        $this->assertTrue(Hash::check('NovaSenha@2026', $user->fresh()->password));
+        $this->post(route('logout'))
+            ->assertRedirect(route('homePage'));
+        $this->assertGuest();
     }
 
     public function test_student_seeder_links_an_account_to_a_registration_with_scores(): void

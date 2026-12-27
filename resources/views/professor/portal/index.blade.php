@@ -69,9 +69,7 @@
                                             @forelse ($scores as $score)
                                                 <span class="d-block">
                                                     {{ $score->trimester }}.º trimestre:
-                                                    {{ $score->trimesterAverage() === null
-                                                        ? 'NNL'
-                                                        : number_format($score->trimesterAverage(), 2, ',', '.') }}
+                                                    {{ number_format($score->trimesterAverage(), 2, ',', '.') }}
                                                 </span>
                                             @empty
                                                 <span class="text-muted">Sem notas</span>

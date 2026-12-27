@@ -10,14 +10,15 @@ use App\Models\YearResult;
 use App\Services\YearResultCalculator;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 class StudentPortalController extends Controller
 {
-    public function index(Request $request, YearResultCalculator $calculator): View
+    public function index(): RedirectResponse
     {
-        return $this->renderPortalPage($request, $calculator, 'index');
+        return redirect()->route('student.portal.data');
     }
 
     public function personalData(Request $request, YearResultCalculator $calculator): View
@@ -33,11 +34,6 @@ class StudentPortalController extends Controller
     public function pauta(Request $request, YearResultCalculator $calculator): View
     {
         return $this->renderPortalPage($request, $calculator, 'pauta');
-    }
-
-    public function reportCards(Request $request, YearResultCalculator $calculator): View
-    {
-        return $this->renderPortalPage($request, $calculator, 'report-cards');
     }
 
     public function absences(Request $request, YearResultCalculator $calculator): View
@@ -63,12 +59,12 @@ class StudentPortalController extends Controller
             ->orderBy('teaching_assignment_id')
             ->get();
 
-        $completeScores = $scores
-            ->map(fn (Score $score): ?float => $score->trimesterAverage())
-            ->filter(fn (?float $average): bool => $average !== null);
-        $average = $completeScores->isEmpty()
-            ? null
-            : round($completeScores->avg(), 2);
+        $average = $scores->isEmpty()
+            ? 0.0
+            : round(
+                $scores->sum(fn (Score $score): float => $score->trimesterAverage()) / $scores->count(),
+                2
+            );
 
         $scoreCardsByTrimester = collect();
 
@@ -134,9 +130,12 @@ class StudentPortalController extends Controller
                 $schoolClass
             )->first();
 
+            $calculatedResult = $calculation['result'] ?? YearResult::INCOMPLETE;
             $pautas[$academicYear->id] = [
                 'subjects' => $calculation['subjects'] ?? [],
-                'result' => $yearResult?->result ?? $calculation['result'] ?? YearResult::INCOMPLETE,
+                'result' => $calculatedResult === YearResult::INCOMPLETE
+                    ? YearResult::INCOMPLETE
+                    : ($yearResult?->result ?? $calculatedResult),
             ];
         }
 

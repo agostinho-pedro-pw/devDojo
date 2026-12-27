@@ -23,8 +23,8 @@ class YearResultCalculator
      *     result: string,
      *     subjects: list<array{
      *         subject: Subject,
-     *         trimester_averages: array<int, float|null>,
-     *         final_average: float|null,
+     *         trimester_averages: array<int, float>,
+     *         final_average: float,
      *         total_absences: int,
      *         justified_absences: int,
      *         unexcused_absences: int
@@ -74,16 +74,21 @@ class YearResultCalculator
 
                 foreach ([1, 2, 3] as $trimester) {
                     $score = $scoresByTrimester->get($trimester);
-                    $trimesterAverages[$trimester] = $score?->trimesterAverage();
+                    $trimesterAverages[$trimester] = $score?->trimesterAverage() ?? 0.0;
                 }
 
-                $isComplete = count(array_filter(
-                    $trimesterAverages,
-                    fn (?float $average): bool => $average !== null
-                )) === 3;
-                $finalAverage = $isComplete
-                    ? round(array_sum($trimesterAverages) / 3, 2)
-                    : null;
+                // A média usa zero para notas em falta, mas o resultado só fica completo com todas lançadas.
+                $isComplete = collect([1, 2, 3])->every(function (int $trimester) use (
+                    $scoresByTrimester
+                ): bool {
+                    $score = $scoresByTrimester->get($trimester);
+
+                    return $score !== null
+                        && $score->p1 !== null
+                        && $score->p2 !== null
+                        && $score->mac !== null;
+                });
+                $finalAverage = round(array_sum($trimesterAverages) / 3, 2);
                 $subjectAttendances = $attendances
                     ->where('teaching_assignment_id', $assignment->id);
                 $justifiedAbsences = $subjectAttendances

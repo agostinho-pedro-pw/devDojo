@@ -42,14 +42,14 @@
                 @foreach ($row['subjects'] as $subjectRow)
                     @if ($period === 'final')
                         @foreach ([1, 2, 3] as $trimester)
-                            @php($average = $subjectRow['trimester_averages'][$trimester] ?? null)
+                            @php($average = $subjectRow['trimester_averages'][$trimester] ?? 0.0)
                             <td class="{{ $average !== null && $average < 10 ? 'text-danger' : '' }}">
-                                {{ $average === null ? 'NNL' : number_format($average, 2, ',', '.') }}
+                                {{ number_format($average, 2, ',', '.') }}
                             </td>
                         @endforeach
                         @php($finalAverage = $subjectRow['final_average'])
-                        <td class="{{ $finalAverage !== null && $finalAverage < 10 ? 'text-danger' : '' }}">
-                            {{ $finalAverage === null ? 'NNL' : number_format($finalAverage, 2, ',', '.') }}
+                        <td class="{{ $finalAverage < 10 ? 'text-danger' : '' }}">
+                            {{ number_format($finalAverage, 2, ',', '.') }}
                         </td>
                     @else
                         @php($score = $subjectRow['score'])
@@ -66,8 +66,8 @@
                         <td class="{{ $mac !== null && (float) $mac < 10 ? 'text-danger' : '' }}">
                             {{ $mac === null ? 'NNL' : number_format((float) $mac, 2, ',', '.') }}
                         </td>
-                        <td class="{{ $trimesterAverage !== null && $trimesterAverage < 10 ? 'text-danger' : '' }}">
-                            {{ $trimesterAverage === null ? 'NNL' : number_format($trimesterAverage, 2, ',', '.') }}
+                        <td class="{{ $trimesterAverage < 10 ? 'text-danger' : '' }}">
+                            {{ number_format($trimesterAverage, 2, ',', '.') }}
                         </td>
                     @endif
                 @endforeach

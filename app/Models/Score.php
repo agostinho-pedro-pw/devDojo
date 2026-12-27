@@ -29,12 +29,11 @@ class Score extends Model
         return $this->belongsTo(TeachingAssignment::class);
     }
 
-    public function trimesterAverage(): ?float
+    /**
+     * Calcula a média trimestral, considerando como zero cada nota em falta.
+     */
+    public function trimesterAverage(): float
     {
-        if ($this->p1 === null || $this->p2 === null || $this->mac === null) {
-            return null;
-        }
-
-        return ((float) $this->p1 + (float) $this->p2 + (float) $this->mac) / 3;
+        return ((float) ($this->p1 ?? 0) + (float) ($this->p2 ?? 0) + (float) ($this->mac ?? 0)) / 3;
     }
 }

@@ -155,7 +155,7 @@ class ScoreControllerTest extends TestCase
             ->assertSee('Eliminar notas');
     }
 
-    public function test_score_can_be_saved_with_a_missing_note_and_has_no_average(): void
+    public function test_score_can_be_saved_with_a_missing_note_and_calculates_it_as_zero(): void
     {
         $data = $this->createAssignmentData();
         $registration = $this->createRegistration($data['schoolClass'], 'AL-006', 'Aluno');
@@ -171,7 +171,7 @@ class ScoreControllerTest extends TestCase
 
         $score = Score::firstOrFail();
         $this->assertNull($score->mac);
-        $this->assertNull($score->trimesterAverage());
+        $this->assertSame(26 / 3, $score->trimesterAverage());
     }
 
     public function test_score_requires_at_least_one_note(): void

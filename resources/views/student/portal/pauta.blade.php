@@ -16,9 +16,15 @@
             @php($pauta = $pautas[$academicYear->id] ?? ['subjects' => [], 'result' => 'incompleto'])
             <div class="col-12">
                 <section class="dashboard-card p-4" aria-labelledby="pauta-year-{{ $academicYear->id }}">
-                    <h2 class="h5 mb-3" id="pauta-year-{{ $academicYear->id }}">
-                        Ano lectivo {{ $academicYear->designation }}
-                    </h2>
+                    <div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3 mb-3">
+                        <h2 class="h5 mb-0" id="pauta-year-{{ $academicYear->id }}">
+                            Ano lectivo {{ $academicYear->designation }}
+                        </h2>
+                        <a class="btn btn-outline-primary flex-shrink-0"
+                            href="{{ route('student.portal.reportCard', ['academic_year_id' => $academicYear->id]) }}">
+                            <i class="bi bi-download me-1" aria-hidden="true"></i>Descarregar PDF
+                        </a>
+                    </div>
                     <div class="table-responsive">
                         <table class="table table-striped table-hover align-middle mb-3">
                             <thead>
@@ -35,16 +41,16 @@
                                     <tr>
                                         <td>{{ $subjectResult['subject']->name }}</td>
                                         @foreach ([1, 2, 3] as $trimester)
-                                            <td>
-                                                {{ $subjectResult['trimester_averages'][$trimester] === null
-                                                    ? 'NNL'
-                                                    : number_format($subjectResult['trimester_averages'][$trimester], 2, ',', '.') }}
+                                            <td class="{{ $subjectResult['trimester_averages'][$trimester] >= 10
+                                                ? 'text-primary'
+                                                : 'text-danger' }}">
+                                                {{ number_format($subjectResult['trimester_averages'][$trimester], 2, ',', '.') }}
                                             </td>
                                         @endforeach
-                                        <td class="fw-semibold">
-                                            {{ $subjectResult['final_average'] === null
-                                                ? 'NNL'
-                                                : number_format($subjectResult['final_average'], 2, ',', '.') }}
+                                        <td class="fw-semibold {{ $subjectResult['final_average'] >= 10
+                                            ? 'text-primary'
+                                            : 'text-danger' }}">
+                                            {{ number_format($subjectResult['final_average'], 2, ',', '.') }}
                                         </td>
                                     </tr>
                                 @empty
@@ -60,7 +66,7 @@
                     <p class="mb-0">
                         Resultado anual:
                         <strong>
-                            {{ ['aprovado' => 'Aprovado', 'reprovado' => 'Reprovado', 'incompleto' => 'Incompleto'][$pauta['result']] }}
+                            {{ ['aprovado' => 'Aprovado', 'reprovado' => 'Reprovado', 'incompleto' => 'Em curso'][$pauta['result']] }}
                         </strong>
                     </p>
                 </section>
