@@ -24,7 +24,7 @@ class EnrollmentSeeder extends Seeder
                 'dateOfBirth' => '2009-04-12',
                 'phone' => '923000001',
                 'email' => 'aluno@sgschool.com',
-                'gender' => 'Feminino',
+                'gender' => 'Masculino',
                 'idCard' => 'BI-ALUNO-001',
                 'course_id' => $course->id,
                 'courseId2' => null,
