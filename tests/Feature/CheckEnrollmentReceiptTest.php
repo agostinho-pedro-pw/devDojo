@@ -63,7 +63,7 @@ class CheckEnrollmentReceiptTest extends TestCase
     private function createEnrollment(): Enrollment
     {
         $course = Course::factory()->create();
-        $academicYear = AcademicYear::factory()->create();
+        $academicYear = AcademicYear::query()->firstOrCreate(['designation' => '2026/2027']);
 
         $enrollment = Enrollment::factory()->create([
             'course_id' => $course->id,

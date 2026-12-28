@@ -23,6 +23,10 @@ return new class extends Migration
                 ->nullable()
                 ->constrained('class_levels', 'classLevelId')
                 ->nullOnDelete();
+            $table->foreignId('academic_year_id')
+                ->nullable()
+                ->constrained('academic_years')
+                ->nullOnDelete();
             $table->timestamps();
         });
     }

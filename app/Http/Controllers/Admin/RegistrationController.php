@@ -190,9 +190,18 @@ class RegistrationController extends Controller
     // Atualiza uma matrícula
     public function update(Request $request, Registration $registration)
     {
-        $request->validate([
+        $validated = $request->validate([
             'gender' => ['required', Rule::in(array_keys(Registration::GENDERS))],
             'period' => ['required', Rule::in(array_keys(Registration::SHIFTS))],
+            'courseId' => ['required', 'integer', Rule::exists('courses', 'id')],
+            'schoolClassId' => [
+                'required',
+                'integer',
+                Rule::exists('school_classes', 'id')
+                    ->where('academic_year_id', $registration->academic_year_id)
+                    ->where('course_id', $request->input('courseId'))
+                    ->where('period', $request->input('period')),
+            ],
             'observation' => ['nullable', 'string'],
             // Aceita imagens sem restringir a extensão do ficheiro.
             'photo' => 'nullable|image|max:2048',
@@ -201,18 +210,19 @@ class RegistrationController extends Controller
             'guardianPhone' => ['nullable', 'string', 'max:30'],
         ]);
 
-        $registration->update($request->only([
-            'fullName',
-            'studentId',
-            'dateOfBirth',
-            'phone',
-            'email',
-            'gender',
-            'courseId',
-            'schoolClassId',
-            'roomId',
-            'period',
-        ]) + $this->registrationDetails($request));
+        DB::transaction(function () use ($request, $registration, $validated): void {
+            $schoolClass = SchoolClass::query()->findOrFail($validated['schoolClassId']);
+            $schoolClass->assignRegistration($registration);
+
+            $registration->update($request->only([
+                'fullName',
+                'studentId',
+                'dateOfBirth',
+                'phone',
+                'email',
+                'gender',
+            ]) + $this->registrationDetails($request));
+        });
 
         return redirect()
             ->route('registrations.index')
@@ -397,6 +407,7 @@ class RegistrationController extends Controller
             ->whereIn('period', $periods)
             ->where('academic_year_id', $academicYearId)
             ->orderBy('className')
+            ->lockForUpdate()
             ->get();
 
         foreach ($schoolClasses as $schoolClass) {

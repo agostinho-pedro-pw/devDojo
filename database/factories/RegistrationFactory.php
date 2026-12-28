@@ -20,10 +20,18 @@ class RegistrationFactory extends Factory
      */
     public function definition(): array
     {
-        $schoolClass = SchoolClass::query()->inRandomOrder()->first();
+        $academicYearId = AcademicYear::query()
+            ->where('designation', '2026/2027')
+            ->value('id');
+        $schoolClass = $academicYearId === null
+            ? null
+            : SchoolClass::query()
+                ->where('academic_year_id', $academicYearId)
+                ->inRandomOrder()
+                ->first();
 
-        if ($schoolClass === null) {
-            throw new RuntimeException('É necessário existir uma turma para criar matrículas.');
+        if ($academicYearId === null || $schoolClass === null) {
+            throw new RuntimeException('É necessário existir uma turma de 2026/2027 para criar matrículas.');
         }
 
         return [
@@ -40,8 +48,7 @@ class RegistrationFactory extends Factory
             'studentId' => fake()->unique()->numerify('AL-###'.now()->format('y')),
             'courseId' => $schoolClass->course_id,
             'schoolClassId' => $schoolClass->id,
-            'academic_year_id' => $schoolClass->academic_year_id
-                ?? AcademicYear::query()->where('designation', '2026/2027')->value('id'),
+            'academic_year_id' => $academicYearId,
             'dateOfBirth' => fake()->dateTimeBetween('-22 years', '-14 years')->format('Y-m-d'),
             'idCard' => fake()->unique()->numerify('#########LA###'),
             'gender' => fake()->randomElement(array_keys(Registration::GENDERS)),

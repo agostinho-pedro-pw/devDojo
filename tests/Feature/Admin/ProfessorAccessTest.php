@@ -27,13 +27,14 @@ class ProfessorAccessTest extends TestCase
     {
         $course = Course::create(['courseCode' => 'INF', 'courseName' => 'Informática']);
         $classLevel = ClassLevel::create(['classLevelName' => '10.ª Classe']);
+        $academicYear = AcademicYear::query()->firstOrCreate(['designation' => '2026/2027']);
         $schoolClass = SchoolClass::create([
             'className' => '10.ª A',
             'course_id' => $course->id,
             'class_level_id' => $classLevel->classLevelId,
             'period' => 'manhã',
+            'academic_year_id' => $academicYear->id,
         ]);
-        $academicYear = AcademicYear::query()->firstOrCreate(['designation' => '2026/2027']);
         $subject = Subject::create(['name' => 'Matemática', 'code' => 'MAT']);
         $professor = Professor::create([
             'subject_id' => $subject->id,
@@ -338,12 +339,14 @@ class ProfessorAccessTest extends TestCase
             'course_id' => $course->id,
             'class_level_id' => $classLevel->classLevelId,
             'period' => 'manhã',
+            'academic_year_id' => $academicYear->id,
         ]);
         $otherClass = SchoolClass::create([
             'className' => 'Turma de Outro Professor',
             'course_id' => $course->id,
             'class_level_id' => $classLevel->classLevelId,
             'period' => 'tarde',
+            'academic_year_id' => $academicYear->id,
         ]);
         $assignment = TeachingAssignment::create([
             'professor_id' => $professor->id,
@@ -372,6 +375,7 @@ class ProfessorAccessTest extends TestCase
             'studentId' => 'AL-101',
             'courseId' => $course->id,
             'schoolClassId' => $schoolClass->id,
+            'academic_year_id' => $academicYear->id,
             'guardianPhone' => '923000001',
         ]);
         $otherRegistration = Registration::create([
@@ -379,6 +383,7 @@ class ProfessorAccessTest extends TestCase
             'studentId' => 'AL-102',
             'courseId' => $course->id,
             'schoolClassId' => $otherClass->id,
+            'academic_year_id' => $academicYear->id,
             'guardianPhone' => '923000002',
         ]);
 

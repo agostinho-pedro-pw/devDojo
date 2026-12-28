@@ -22,10 +22,17 @@ class TeachingAssignmentFactory extends Factory
      */
     public function definition(): array
     {
-        $schoolClass = SchoolClass::query()->inRandomOrder()->first();
+        $academicYearId = AcademicYear::query()
+            ->where('designation', '2026/2027')
+            ->value('id')
+            ?? AcademicYear::factory()->create()->id;
+        $schoolClass = SchoolClass::query()
+            ->where('academic_year_id', $academicYearId)
+            ->inRandomOrder()
+            ->first();
 
         if ($schoolClass === null) {
-            throw new RuntimeException('É necessário existir uma turma para criar atribuições.');
+            throw new RuntimeException('É necessário existir uma turma de 2026/2027 para criar atribuições.');
         }
 
         $curriculum = Curriculum::query()
@@ -42,12 +49,7 @@ class TeachingAssignmentFactory extends Factory
             ->where('subject_id', $curriculum->subject_id)
             ->inRandomOrder()
             ->value('id');
-        $academicYearId = AcademicYear::query()
-            ->where('designation', '2026/2027')
-            ->value('id')
-            ?? AcademicYear::factory()->create()->id;
-
-        if ($professorId === null || $academicYearId === null) {
+        if ($professorId === null) {
             throw new RuntimeException('É necessário existir professor e ano lectivo para criar atribuições.');
         }
 

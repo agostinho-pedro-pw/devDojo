@@ -20,8 +20,10 @@ return new class extends Migration
                 ->constrained('teaching_assignments')
                 ->restrictOnDelete();
             $table->unsignedTinyInteger('trimester');
-            $table->decimal('mac', 5, 2);
-            $table->decimal('npt', 5, 2);
+            $table->decimal('mac', 5, 2)->nullable();
+            $table->decimal('npt', 5, 2)->nullable();
+            $table->decimal('p1', 5, 2)->nullable();
+            $table->decimal('p2', 5, 2)->nullable();
             $table->timestamps();
 
             $table->unique(

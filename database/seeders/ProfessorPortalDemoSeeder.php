@@ -19,8 +19,10 @@ class ProfessorPortalDemoSeeder extends Seeder
      */
     public function run(): void
     {
+        $academicYear = AcademicYear::query()->where('designation', '2026/2027')->firstOrFail();
         $schoolClasses = SchoolClass::query()
             ->whereIn('className', ['10.ª A', '10.ª B'])
+            ->where('academic_year_id', $academicYear->id)
             ->with('course')
             ->get()
             ->keyBy('className');
@@ -65,7 +67,6 @@ class ProfessorPortalDemoSeeder extends Seeder
         }
 
         $professor = Professor::query()->where('idCard', 'PROF-TESTE-001')->firstOrFail();
-        $academicYear = AcademicYear::query()->where('designation', '2026/2027')->firstOrFail();
         $programming = Subject::query()->where('code', 'INF-PROG')->firstOrFail();
         $databases = Subject::query()->where('code', 'INF-BD')->firstOrFail();
 

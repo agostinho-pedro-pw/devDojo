@@ -65,6 +65,50 @@ class RegistrationControllerTest extends TestCase
             ->assertSessionHasErrors('schoolClassId');
     }
 
+    public function test_registration_edit_cannot_move_student_into_a_full_class(): void
+    {
+        $this->actingAs(User::factory()->create());
+        $data = $this->createAcademicData(1);
+        $sourceRoom = Room::create(['designation' => 'Sala Origem', 'capacity' => 5]);
+        $sourceClass = SchoolClass::create([
+            'className' => '10.ª B',
+            'course_id' => $data['course']->id,
+            'class_level_id' => $data['classLevel']->classLevelId,
+            'room_id' => $sourceRoom->room_id,
+            'period' => 'manha',
+            'academic_year_id' => $data['academicYear']->id,
+        ]);
+        Registration::create([
+            'fullName' => 'Aluno da turma cheia',
+            'studentId' => 'AL-001',
+            'courseId' => $data['course']->id,
+            'schoolClassId' => $data['schoolClass']->id,
+            'academic_year_id' => $data['academicYear']->id,
+            'period' => 'manha',
+        ]);
+        $registrationToMove = Registration::create([
+            'fullName' => 'Aluno a transferir',
+            'studentId' => 'AL-002',
+            'courseId' => $data['course']->id,
+            'schoolClassId' => $sourceClass->id,
+            'academic_year_id' => $data['academicYear']->id,
+            'period' => 'manha',
+        ]);
+
+        $this->from(route('registrations.edit', $registrationToMove))
+            ->put(route('registrations.update', $registrationToMove), [
+                'gender' => 'Masculino',
+                'period' => 'manha',
+                'courseId' => $data['course']->id,
+                'schoolClassId' => $data['schoolClass']->id,
+            ])
+            ->assertRedirect(route('registrations.edit', $registrationToMove))
+            ->assertSessionHasErrors('schoolClassId');
+
+        $this->assertSame($sourceClass->id, $registrationToMove->fresh()->schoolClassId);
+        $this->assertSame(1, $data['schoolClass']->registrations()->count());
+    }
+
     /**
      * @return array{academicYear: AcademicYear, course: Course, classLevel: ClassLevel, schoolClass: SchoolClass}
      */

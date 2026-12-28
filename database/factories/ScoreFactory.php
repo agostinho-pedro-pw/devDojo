@@ -2,6 +2,7 @@
 
 namespace Database\Factories;
 
+use App\Models\AcademicYear;
 use App\Models\Registration;
 use App\Models\Score;
 use App\Models\TeachingAssignment;
@@ -20,17 +21,32 @@ class ScoreFactory extends Factory
      */
     public function definition(): array
     {
+        $academicYearId = AcademicYear::query()
+            ->where('designation', '2026/2027')
+            ->value('id');
+
+        if ($academicYearId === null) {
+            throw new RuntimeException('É necessário existir o ano letivo 2026/2027 para criar notas.');
+        }
+
         $registration = Registration::query()
-            ->whereIn('schoolClassId', TeachingAssignment::query()->select('school_class_id'))
+            ->where('academic_year_id', $academicYearId)
+            ->whereIn(
+                'schoolClassId',
+                TeachingAssignment::query()
+                    ->where('academic_year_id', $academicYearId)
+                    ->select('school_class_id')
+            )
             ->inRandomOrder()
             ->first();
 
         if ($registration === null) {
-            throw new RuntimeException('É necessário existir uma matrícula com atribuições.');
+            throw new RuntimeException('É necessário existir uma matrícula de 2026/2027 com atribuições.');
         }
 
         $assignmentId = TeachingAssignment::query()
             ->where('school_class_id', $registration->schoolClassId)
+            ->where('academic_year_id', $academicYearId)
             ->inRandomOrder()
             ->value('id');
 

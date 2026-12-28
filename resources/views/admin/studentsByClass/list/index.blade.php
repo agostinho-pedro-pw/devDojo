@@ -70,7 +70,7 @@
                     <div class="dashboard-card-body">
                         <form action="{{ route('studentsByClass.index') }}" method="GET"
                             class="row g-3 align-items-end">
-                            <div class="col-md-5">
+                            <div class="col-md-2">
                                 <label for="academic_year_id" class="form-label">Ano letivo</label>
                                 <select name="academic_year_id" id="academic_year_id" class="form-select" required>
                                     <option value="">Selecione um ano letivo...</option>
@@ -82,20 +82,46 @@
                                     @endforeach
                                 </select>
                             </div>
-                            <div class="col-md-5">
-                                <label for="school_class_id" class="form-label">Turma</label>
-                                <select name="school_class_id" id="school_class_id" class="form-select"
-                                    @disabled($academicYearId === '') required>
-                                    <option value="">Selecione uma turma...</option>
-                                    @foreach ($schoolClasses as $schoolClass)
-                                        <option value="{{ $schoolClass->id }}"
-                                            @selected($schoolClassId === (string) $schoolClass->id)>
-                                            {{ $schoolClass->classLevel?->classLevelName }} {{ $schoolClass->className }}
+                            <div class="col-md-3">
+                                <label for="course_id" class="form-label">Curso</label>
+                                <select name="course_id" id="course_id" class="form-select">
+                                    <option value="">Todos os cursos...</option>
+                                    @foreach ($courses as $course)
+                                        <option value="{{ $course->id }}"
+                                            @selected($courseId === (string) $course->id)>
+                                            {{ $course->courseName }}
                                         </option>
                                     @endforeach
                                 </select>
                             </div>
-                            <div class="col-md-2">
+                            <div class="col-md-3">
+                                <label for="class_level_id" class="form-label">Classe</label>
+                                <select name="class_level_id" id="class_level_id" class="form-select">
+                                    <option value="">Todas as classes...</option>
+                                    @foreach ($classLevels as $classLevel)
+                                        <option value="{{ $classLevel->classLevelId }}"
+                                            @selected($classLevelId === (string) $classLevel->classLevelId)>
+                                            {{ $classLevel->classLevelName }}
+                                        </option>
+                                    @endforeach
+                                </select>
+                            </div>
+                            <div class="col-md-3">
+                                <label for="school_class_id" class="form-label">Turma</label>
+                                <select name="school_class_id" id="school_class_id" class="form-select">
+                                    <option value="">Selecione uma turma...</option>
+                                    @foreach ($schoolClasses as $schoolClass)
+                                        <option value="{{ $schoolClass->id }}"
+                                            @selected($schoolClassId === (string) $schoolClass->id)>
+                                            {{ $schoolClass->className }} —
+                                            {{ $schoolClass->course?->courseName }} —
+                                            {{ \App\Models\Registration::SHIFTS[$schoolClass->period] ?? $schoolClass->period }} —
+                                            {{ $schoolClass->available_vacancies }} vagas
+                                        </option>
+                                    @endforeach
+                                </select>
+                            </div>
+                            <div class="col-md-1">
                                 <button type="submit" class="btn btn-primary w-100">Pesquisar</button>
                             </div>
                         </form>
@@ -108,6 +134,46 @@
                             {{ $selectedSchoolClass->classLevel?->classLevelName }}
                             {{ $selectedSchoolClass->className }}
                         </h2>
+                        <p class="text-muted mb-0">
+                            {{ $selectedSchoolClass->course?->courseName }} —
+                            {{ \App\Models\Registration::SHIFTS[$selectedSchoolClass->period] ?? $selectedSchoolClass->period }} —
+                            {{ $selectedSchoolClass->available_vacancies }} vagas disponíveis
+                        </p>
+                    </div>
+                @endif
+
+                @if ($selectedSchoolClass && auth()->user()->role !== 'professor')
+                    <div class="dashboard-card mb-3 no-print">
+                        <div class="dashboard-card-body">
+                            <form action="{{ route('studentsByClass.assign') }}" method="POST"
+                                class="row g-3 align-items-end">
+                                @csrf
+                                <input type="hidden" name="school_class_id" value="{{ $selectedSchoolClass->id }}">
+                                <div class="col-md-9">
+                                    <label for="registration_id" class="form-label">Adicionar ou mudar aluno</label>
+                                    <select name="registration_id" id="registration_id" class="form-select"
+                                        @disabled($availableRegistrations->isEmpty() || $selectedSchoolClass->available_vacancies < 1)
+                                        required>
+                                        <option value="">Selecione um aluno...</option>
+                                        @foreach ($availableRegistrations as $registration)
+                                            <option value="{{ $registration->id }}">
+                                                {{ $registration->fullName }} ({{ $registration->studentId }}) —
+                                                {{ $registration->schoolClass?->className ?? 'Sem turma' }}
+                                            </option>
+                                        @endforeach
+                                    </select>
+                                    @error('registration_id')
+                                        <div class="text-danger small mt-1">{{ $message }}</div>
+                                    @enderror
+                                </div>
+                                <div class="col-md-3">
+                                    <button type="submit" class="btn btn-primary w-100"
+                                        @disabled($availableRegistrations->isEmpty() || $selectedSchoolClass->available_vacancies < 1)>
+                                        Guardar aluno
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
                     </div>
                 @endif
 
@@ -168,7 +234,7 @@
                                             @if ($selectedSchoolClass)
                                                 Nenhum aluno encontrado nesta turma.
                                             @elseif ($classIsUnavailable)
-                                                Esta turma não tem atribuições no ano letivo escolhido.
+                                                Esta turma não corresponde aos filtros selecionados.
                                             @else
                                                 Selecione o ano letivo e a turma para ver os alunos.
                                             @endif

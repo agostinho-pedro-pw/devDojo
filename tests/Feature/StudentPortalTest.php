@@ -36,6 +36,7 @@ class StudentPortalTest extends TestCase
                 'fullName' => 'Aluno Directo',
                 'email' => 'aluno.directo@example.com',
                 'courseId' => $data['course']->id,
+                'class_level_id' => $data['classLevel']->classLevelId,
                 'schoolClassId' => $data['schoolClass']->id,
                 'period' => 'manha',
             ])
@@ -67,6 +68,7 @@ class StudentPortalTest extends TestCase
             ->post(route('registrations.store'), [
                 'enrollment' => $enrollment->id,
                 'courseId' => $data['course']->id,
+                'class_level_id' => $data['classLevel']->classLevelId,
                 'schoolClassId' => $data['schoolClass']->id,
                 'period' => 'manha',
             ])
@@ -98,6 +100,7 @@ class StudentPortalTest extends TestCase
             ->post(route('registrations.store'), [
                 'enrollment' => $enrollment->id,
                 'courseId' => $data['course']->id,
+                'class_level_id' => $data['classLevel']->classLevelId,
                 'schoolClassId' => $data['schoolClass']->id,
                 'period' => 'manha',
             ])
@@ -452,6 +455,7 @@ class StudentPortalTest extends TestCase
     /**
      * @return array{
      *     course: Course,
+     *     classLevel: ClassLevel,
      *     academicYear: AcademicYear,
      *     schoolClass: SchoolClass,
      *     assignment: TeachingAssignment
@@ -476,6 +480,7 @@ class StudentPortalTest extends TestCase
             'course_id' => $course->id,
             'class_level_id' => $classLevel->classLevelId,
             'period' => 'manha',
+            'academic_year_id' => $academicYear->id,
             'room_id' => Room::create([
                 'designation' => 'Sala '.$suffix,
                 'capacity' => 30,
@@ -498,7 +503,7 @@ class StudentPortalTest extends TestCase
             'subject_id' => $subject->id,
         ]);
 
-        return compact('course', 'academicYear', 'schoolClass', 'assignment');
+        return compact('course', 'classLevel', 'academicYear', 'schoolClass', 'assignment');
     }
 
     /**

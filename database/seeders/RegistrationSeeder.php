@@ -21,9 +21,12 @@ class RegistrationSeeder extends Seeder
             ->where('status', Enrollment::APPROVED_STATUS)
             ->whereHas('payment', fn ($query) => $query->where('status', 'pago'))
             ->firstOrFail();
-        $schoolClass = SchoolClass::query()->where('className', '10.ª A')->firstOrFail();
         $course = Course::query()->where('courseCode', 'INF')->firstOrFail();
         $academicYear = AcademicYear::query()->where('designation', '2026/2027')->firstOrFail();
+        $schoolClass = SchoolClass::query()
+            ->where('className', '10.ª A')
+            ->where('academic_year_id', $academicYear->id)
+            ->firstOrFail();
         $registration = Registration::withTrashed()
             ->where('email', $enrollment->email)
             ->first()

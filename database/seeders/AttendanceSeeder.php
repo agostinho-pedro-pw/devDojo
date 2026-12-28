@@ -20,6 +20,7 @@ class AttendanceSeeder extends Seeder
             ?? Registration::query()->where('studentId', 'AL-00126')->firstOrFail();
         $assignments = TeachingAssignment::query()
             ->where('school_class_id', $registration->schoolClassId)
+            ->where('academic_year_id', $registration->academic_year_id)
             ->orderBy('subject_id')
             ->limit(2)
             ->get();
