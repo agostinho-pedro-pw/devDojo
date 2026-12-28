@@ -9154,20 +9154,22 @@ section,
 }
 
 /* Botão de acesso à área restrita, legível sobre fundos claros e escuros. */
-.navmenu a.btn-restrita,
-.navmenu a.btn-restrita:focus {
+.navmenu li a.btn-restrita,
+.navmenu li a.btn-restrita:focus {
     display: inline-flex;
     align-items: center;
+    justify-content: center;
     gap: 8px;
+    width: auto;
+    white-space: nowrap;
     background: transparent !important;
     color: #fff !important;
-    padding: 8px 20px;
+    padding: 8px 22px;
     border: 2px solid #fff;
     border-radius: 50px;
     font-size: 16px;
     font-weight: 500;
     text-shadow: 0 1px 2px rgba(0, 0, 0, 0.65);
-    box-shadow: 0 0 0 1px rgba(26, 58, 102, 0.7);
     transition:
         background-color 0.3s ease,
         color 0.3s ease,
@@ -9187,8 +9189,8 @@ section,
     line-height: 1;
 }
 
-.navmenu a.btn-restrita:hover,
-.navmenu a.btn-restrita:focus-visible {
+.navmenu li a.btn-restrita:hover,
+.navmenu li a.btn-restrita:focus-visible {
     background: #fff !important;
     color: #1a3a66 !important;
     text-shadow: none;
@@ -9196,19 +9198,12 @@ section,
     box-shadow: 0 5px 14px rgba(0, 0, 0, 0.2);
 }
 
-.header.header-light .navmenu a.btn-restrita,
-.scrolled .header.header-light .navmenu a.btn-restrita,
-.mobile-nav-active .navmenu a.btn-restrita {
+.header.header-light .navmenu li a.btn-restrita,
+.scrolled .header.header-light .navmenu li a.btn-restrita,
+.mobile-nav-active .navmenu li a.btn-restrita {
     color: #1a3a66 !important;
     border-color: #1a3a66;
     text-shadow: none;
-}
-
-.header.header-light .navmenu a.btn-restrita:hover,
-.scrolled .header.header-light .navmenu a.btn-restrita:hover,
-.mobile-nav-active .navmenu a.btn-restrita:hover {
-    background: #fff !important;
-    color: #1a3a66 !important;
 }
 
 /* Ícone do logo (chapéu) ao lado de SGSchool */

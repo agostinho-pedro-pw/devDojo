@@ -144,7 +144,7 @@
             <section class="login-card" aria-labelledby="login-title">
                 <div class="login-brand">
                     <i class="bi bi-mortarboard-fill" aria-hidden="true"></i>
-                    <span>sgSchool</span>
+                    <span>SGSchool</span>
                 </div>
                 <div class="login-title">
                     <h1 id="login-title">Área restrita</h1>
@@ -155,8 +155,8 @@
                     @csrf
 
                     <label class="login-field" for="email">Email</label>
-                    <input class="login-input" id="email" name="email" type="email"
-                        autocomplete="username" placeholder="nome@exemplo.com" value="{{ old('email') }}" required>
+                    <input class="login-input" id="email" name="email" type="email" autocomplete="username"
+                        placeholder="nome@exemplo.com" value="{{ old('email') }}" required>
                     @error('email')
                         <span class="login-error">{{ $message }}</span>
                     @enderror
