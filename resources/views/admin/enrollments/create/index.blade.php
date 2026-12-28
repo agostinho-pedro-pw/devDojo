@@ -11,81 +11,141 @@
     <link rel="stylesheet" crossorigin href="{{ asset('dashboard/assets/dist/assets/main-DVYj-QCH.css') }}">
 
     <style>
-        .dashboard-content {
+        .enrollment-dashboard {
+            background: linear-gradient(135deg, #edf3fa, #f5f8fc);
+            padding: 48px 0;
+        }
+
+        .enrollment-dashboard {
             padding: 24px;
         }
 
-        /* Título de cada secção do formulário */
-        #registerForm .section-title {
+        .enrollment-dashboard>.container-fluid {
+            max-width: 1100px;
+            margin: 0 auto;
+        }
+
+        .enrollment-dashboard .dashboard-card {
+            background: #fff;
+            border: 1px solid #dce5ef;
+            border-radius: 22px;
+            box-shadow: 0 14px 38px rgba(30, 55, 90, .10);
+            overflow: hidden;
+        }
+
+        .enrollment-dashboard .enrollment-heading {
+            padding: 24px;
+            margin-bottom: 28px;
+            border-radius: 16px;
+            background: #edf4ff;
+            border-left: 5px solid #2563a6;
+        }
+
+        .enrollment-dashboard .enrollment-heading h1 {
+            color: #173b65;
+        }
+
+        .enrollment-dashboard .section-title {
             display: flex;
             align-items: center;
-            gap: 8px;
-            margin-bottom: 16px;
-            padding-bottom: 10px;
-            border-bottom: 1px solid #adb5bd;
-            font-size: 1.05rem;
+            gap: 10px;
+            color: #173b65;
+            font-size: 1.15rem;
+            font-weight: 700;
+            margin: 26px 0 18px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid #dce5ef;
+        }
+
+        .enrollment-dashboard .section-title i {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            background: #e8f1ff;
+            color: #2563a6;
+            flex-shrink: 0;
+        }
+
+        .enrollment-dashboard .form-label {
+            color: #263b53;
+            font-size: .95rem;
             font-weight: 600;
+            margin-bottom: 8px;
         }
 
-        #registerForm .section-title i {
-            color: #0d6efd;
+        .enrollment-dashboard legend.form-label {
+            float: none;
+            width: auto;
+            padding: 0;
         }
 
-        /* Campos */
-        #registerForm .form-label {
-            font-size: 0.95rem;
-            font-weight: 500;
+        .enrollment-dashboard .form-control,
+        .enrollment-dashboard .form-select {
+            width: 100%;
+            min-height: 46px;
+            border: 1px solid #cbd8e6;
+            border-radius: 10px;
+            background-color: #fff;
         }
 
-        #registerForm .form-control,
-        #registerForm .form-select {
-            min-height: 44px;
-            border-radius: 8px;
+        .enrollment-dashboard .form-control:focus,
+        .enrollment-dashboard .form-select:focus {
+            border-color: #4285d4;
+            box-shadow: 0 0 0 .2rem rgba(37, 99, 166, .14);
         }
 
-        /* Tipo de documento um pouco mais curto (ecrãs largos) */
-        @media (min-width: 992px) {
-            #registerForm .campo-tipo {
-                width: 21%;
+        .enrollment-dashboard .form-check-inline {
+            margin-right: 16px;
+        }
+
+        .enrollment-dashboard .form-text {
+            color: #62758a;
+        }
+
+        .enrollment-dashboard .submit-btn {
+            border: 0;
+            border-radius: 10px;
+            background: #2563a6;
+            font-weight: 600;
+            padding: 12px 24px;
+        }
+
+        .enrollment-dashboard .submit-btn:hover {
+            background: #194c86;
+        }
+
+        @media (max-width: 767.98px) {
+            .enrollment-dashboard {
+                padding: 24px 0;
             }
 
-            #registerForm .campo-numero {
-                width: 37.333%;
-            }
-        }
-
-        /* Animação do botão de submeter */
-        #registerForm .btn-submeter {
-            transition: transform 0.2s ease, box-shadow 0.2s ease;
-        }
-
-        #registerForm .btn-submeter i {
-            display: inline-block;
-            transition: transform 0.3s ease;
-        }
-
-        #registerForm .btn-submeter:hover,
-        #registerForm .btn-submeter:focus-visible {
-            transform: translateY(-2px);
-            box-shadow: 0 6px 14px rgba(13, 110, 253, 0.35);
-        }
-
-        #registerForm .btn-submeter:hover i,
-        #registerForm .btn-submeter:focus-visible i {
-            transform: scale(1.25) rotate(360deg);
-        }
-
-        #registerForm .btn-submeter:active {
-            transform: scale(0.97);
-        }
-
-        @media (max-width: 575.98px) {
-            .dashboard-content {
+            .enrollment-dashboard .enrollment-heading {
                 padding: 16px;
             }
 
-            #registerForm .btn {
+            .enrollment-dashboard .submit-btn {
                 width: 100%;
+            }
+        }
+
+        .enrollment-dashboard .dashboard-card-body {
+            padding: clamp(18px, 3vw, 36px) !important;
+        }
+
+        .enrollment-dashboard .section-title {
+            margin-top: 28px;
+        }
+
+        .enrollment-dashboard .form-check-inline {
+            margin-top: 6px !important;
+        }
+
+        @media (max-width: 767.98px) {
+            .enrollment-dashboard {
+                padding: 16px !important;
             }
         }
     </style>
@@ -104,9 +164,9 @@
     <div class="main-wrapper" id="mainWrapper">
         @include('layouts._admin.header')
 
-        <main class="dashboard-content" id="main-content">
+        <main class="dashboard-content enrollment-dashboard" id="main-content">
             <div class="container-fluid">
-                <div class="mb-4">
+                <div class="enrollment-heading">
                     <h1 class="h3 fw-bold mb-1">Inscrição para Candidatos</h1>
                     <p class="text-muted mb-0">
                         Preencha os dados do candidato abaixo.
@@ -144,7 +204,7 @@
                             </h2>
 
                             <div class="row g-3 mb-4">
-                                <div class="col-md-3">
+                                <div class="col-12 col-md-6">
                                     <label for="academic_year_id" class="form-label">Ano lectivo</label>
                                     <select id="academic_year_id" class="form-select" disabled>
                                         <option value="">Selecione o ano lectivo</option>
@@ -170,19 +230,19 @@
                             </h2>
 
                             <div class="row g-3 mb-4">
-                                <div class="col-md-4">
+                                <div class="col-12 col-md-6">
                                     <label for="fullName" class="form-label">Nome completo</label>
                                     <input type="text" id="fullName" name="fullName" class="form-control"
                                         value="{{ old('fullName') }}" placeholder="Digite o nome completo">
                                 </div>
 
-                                <div class="col-md-4">
+                                <div class="col-12 col-md-6">
                                     <label for="dateOfBirth" class="form-label">Data de nascimento</label>
                                     <input type="date" id="dateOfBirth" name="dateOfBirth" class="form-control"
                                         value="{{ old('dateOfBirth') }}">
                                 </div>
 
-                                <div class="col-md-4">
+                                <div class="col-12 col-md-6">
                                     <fieldset>
                                         <legend class="form-label">Género</legend>
 
@@ -199,7 +259,7 @@
                                     </fieldset>
                                 </div>
 
-                                <div class="col-md-6 col-lg-3 campo-tipo">
+                                <div class="col-12 col-md-6">
                                     <label for="documentType" class="form-label">Tipo de documento</label>
                                     <select id="documentType" name="documentType" class="form-select">
                                         <option value="">Selecione o tipo de documento</option>
@@ -212,7 +272,7 @@
                                     </select>
                                 </div>
 
-                                <div class="col-md-6 col-lg-4 campo-numero">
+                                <div class="col-12 col-md-6">
                                     <label for="idCard" class="form-label">Número do documento de identificação</label>
                                     <input type="text" id="idCard" name="idCard" class="form-control"
                                         value="{{ old('idCard') }}"
@@ -220,14 +280,14 @@
                                         autocomplete="off">
                                 </div>
 
-                                <div class="col-md-6 col-lg-2">
+                                <div class="col-12 col-md-6">
                                     <label for="phone" class="form-label">Número de telefone</label>
                                     <input type="tel" id="phone" name="phone" class="form-control"
                                         value="{{ old('phone') }}" placeholder="Digite o número de telefone"
                                         inputmode="numeric">
                                 </div>
 
-                                <div class="col-md-6 col-lg-3">
+                                <div class="col-12 col-md-6">
                                     <label for="email" class="form-label">Endereço de email</label>
                                     <input type="email" id="email" name="email" class="form-control"
                                         value="{{ old('email') }}" placeholder="exemplo@sgschool.com">
@@ -241,8 +301,8 @@
                             </h2>
 
                             <div class="row g-3 mb-4">
-                                <div class="col-md-4">
-                                    <label for="course_id" class="form-label"> 1ª opcção </label>
+                                <div class="col-12 col-md-6">
+                                    <label for="course_id" class="form-label"> 1ª opção </label>
                                     <select id="course_id" name="course_id" class="form-select">
                                         <option value="">Selecione o curso</option>
 
@@ -254,8 +314,8 @@
                                     </select>
                                 </div>
 
-                                <div class="col-md-4">
-                                    <label for="courseId2" class="form-label">2ª opcção (opcional)</label>
+                                <div class="col-12 col-md-6">
+                                    <label for="courseId2" class="form-label">2ª opção (opcional)</label>
                                     <select id="courseId2" name="courseId2" class="form-select">
                                         <option value="">Selecione um segundo curso</option>
 
@@ -267,8 +327,8 @@
                                     </select>
                                 </div>
 
-                                <div class="col-md-4">
-                                    <label for="courseId3" class="form-label">3ª opcção (opcional)</label>
+                                <div class="col-12 col-md-6">
+                                    <label for="courseId3" class="form-label">3ª opção (opcional)</label>
                                     <select id="courseId3" name="courseId3" class="form-select">
                                         <option value="">Selecione um terceiro curso</option>
 
@@ -288,14 +348,14 @@
                             </h2>
 
                             <div class="row g-3">
-                                <div class="col-md-6">
+                                <div class="col-12 col-md-6">
                                     <label for="bi" class="form-label">Bilhete de Identidade</label>
                                     <input class="form-control" type="file" id="bi" name="bi"
                                         accept=".pdf,.png,.jpg,.jpeg">
                                     <div class="form-text">Ficheiro até 2 MB.</div>
                                 </div>
 
-                                <div class="col-md-6">
+                                <div class="col-12 col-md-6">
                                     <label for="certificado" class="form-label">Certificado de habilitação</label>
                                     <input class="form-control" type="file" id="certificado" name="certificado"
                                         accept=".pdf,.png,.jpg,.jpeg">
@@ -305,7 +365,7 @@
 
                             {{-- Botão de envio --}}
                             <div class="d-flex justify-content-end mt-4">
-                                <button type="submit" class="btn btn-primary px-4 py-2 btn-submeter">
+                                <button type="submit" class="btn btn-primary submit-btn btn-submeter">
                                     <i class="bi bi-check-circle me-2" aria-hidden="true"></i>
                                     Submeter a inscrição
                                 </button>
