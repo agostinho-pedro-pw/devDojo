@@ -228,6 +228,7 @@
                                 <a href="{{ route('enrollmentsWeb.receipt', [
                                     'enrollmentCode' => $enrollment->enrollmentCode,
                                 ]) }}"
+                                    target="_blank" rel="noopener"
                                     class="btn btn-azul">
                                     <i class="bi bi-printer me-2" aria-hidden="true"></i>
                                     Imprimir Comprovativo

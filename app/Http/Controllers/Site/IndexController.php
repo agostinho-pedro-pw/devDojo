@@ -137,7 +137,7 @@ class IndexController extends Controller
         ));
     }
 
-    // Descarrega o comprovativo da inscrição
+    // Apresenta o comprovativo da inscrição
     public function downloadEnrollmentReceipt(Request $request, string $enrollmentCode): Response
     {
         $enrollmentIds = array_filter([
@@ -195,7 +195,7 @@ class IndexController extends Controller
             'qrCode' => $qrCode,
         ])
             ->setPaper('A4', 'portrait')
-            ->download('comprovativo-inscricao.pdf');
+            ->stream('comprovativo-inscricao.pdf');
     }
 
     /**

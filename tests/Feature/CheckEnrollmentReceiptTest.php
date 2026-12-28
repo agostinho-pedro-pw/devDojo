@@ -23,7 +23,7 @@ class CheckEnrollmentReceiptTest extends TestCase
             ->assertSessionHas('enrollment_check_id', $enrollment->id);
 
         $this->get(route('enrollmentsWeb.receipt', ['enrollmentCode' => $enrollment->enrollmentCode]))
-            ->assertDownload('comprovativo-inscricao.pdf');
+            ->assertHeader('content-disposition', 'inline; filename=comprovativo-inscricao.pdf');
 
         $this->get(route('enrollmentsWeb.receipt', ['enrollmentCode' => $otherEnrollment->enrollmentCode]))
             ->assertForbidden();
@@ -39,7 +39,7 @@ class CheckEnrollmentReceiptTest extends TestCase
             ->assertDontSee('Imprimir Comprovativo');
     }
 
-    public function test_success_receipt_download_remains_available_for_the_enrollment_created_in_session(): void
+    public function test_success_receipt_streams_for_the_enrollment_created_in_session(): void
     {
         $enrollment = $this->createEnrollment();
 
@@ -57,7 +57,7 @@ class CheckEnrollmentReceiptTest extends TestCase
                 'courses' => [],
             ],
         ])->get(route('enrollmentsWeb.receipt', ['enrollmentCode' => $enrollment->enrollmentCode]))
-            ->assertDownload('comprovativo-inscricao.pdf');
+            ->assertHeader('content-disposition', 'inline; filename=comprovativo-inscricao.pdf');
     }
 
     private function createEnrollment(): Enrollment
