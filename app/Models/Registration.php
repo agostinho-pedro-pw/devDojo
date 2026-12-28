@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use RuntimeException;
 
 class Registration extends Model
 {
@@ -45,6 +46,29 @@ class Registration extends Model
         'motherName',
         'guardianPhone',
     ];
+
+    public static function nextStudentId(): string
+    {
+        $year = now()->format('y');
+        $lastNumber = static::withTrashed()
+            ->where('studentId', 'like', 'AL-%'.$year)
+            ->pluck('studentId')
+            ->map(function (string $studentId) use ($year): ?int {
+                if (preg_match('/^AL-(\d{3})'.preg_quote($year, '/').'$/', $studentId, $matches) !== 1) {
+                    return null;
+                }
+
+                return (int) $matches[1];
+            })
+            ->filter()
+            ->max() ?? 0;
+
+        if ($lastNumber >= 999) {
+            throw new RuntimeException('Não existem números de estudante disponíveis para este ano.');
+        }
+
+        return sprintf('AL-%03d%s', $lastNumber + 1, $year);
+    }
 
     public function course(): BelongsTo
     {

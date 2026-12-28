@@ -457,8 +457,6 @@ class RegistrationController extends Controller
     // Gera o número de estudante
     private function generateStudentId(): string
     {
-        $number = 111 + Registration::withTrashed()->count();
-
-        return sprintf('AL-%03d%s', $number, now()->format('y'));
+        return Registration::nextStudentId();
     }
 }

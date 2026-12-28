@@ -68,6 +68,13 @@ class DatabaseSeederTest extends TestCase
             ])->school_class_id
         );
         $this->assertSame(20, Registration::query()->count());
+        $this->assertSame(
+            array_map(
+                fn (int $number): string => sprintf('AL-%03d%s', $number, now()->format('y')),
+                range(1, 20)
+            ),
+            Registration::query()->orderBy('id')->pluck('studentId')->all()
+        );
         $this->assertSame('10.ª A', $registration->schoolClass->className);
         $this->assertSame(3, $professor->professor->teachingAssignments()
             ->where('school_class_id', $registration->schoolClassId)

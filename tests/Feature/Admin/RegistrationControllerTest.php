@@ -33,9 +33,47 @@ class RegistrationControllerTest extends TestCase
         $response->assertRedirect(route('registrations.index'));
         $this->assertDatabaseHas('registrations', [
             'email' => 'aluno.novo@sgschool.com',
+            'studentId' => 'AL-001'.now()->format('y'),
             'courseId' => $data['course']->id,
             'schoolClassId' => $data['schoolClass']->id,
             'academic_year_id' => $data['academicYear']->id,
+        ]);
+    }
+
+    public function test_registration_number_is_sequential_and_includes_soft_deleted_numbers(): void
+    {
+        $this->actingAs(User::factory()->create());
+        $data = $this->createAcademicData(3);
+        Registration::create([
+            'fullName' => 'Aluno existente',
+            'studentId' => 'AL-001'.now()->format('y'),
+            'courseId' => $data['course']->id,
+            'schoolClassId' => $data['schoolClass']->id,
+            'academic_year_id' => $data['academicYear']->id,
+            'period' => 'manha',
+        ]);
+        $deletedRegistration = Registration::create([
+            'fullName' => 'Aluno removido',
+            'studentId' => 'AL-002'.now()->format('y'),
+            'courseId' => $data['course']->id,
+            'schoolClassId' => $data['schoolClass']->id,
+            'academic_year_id' => $data['academicYear']->id,
+            'period' => 'manha',
+        ]);
+        $deletedRegistration->delete();
+
+        $this->post(route('registrations.store'), [
+            'fullName' => 'Aluno seguinte',
+            'email' => 'aluno.seguinte@sgschool.com',
+            'courseId' => $data['course']->id,
+            'class_level_id' => $data['classLevel']->classLevelId,
+            'period' => 'manha',
+            'studentIdToken' => 'teste',
+        ])->assertRedirect(route('registrations.index'));
+
+        $this->assertDatabaseHas('registrations', [
+            'email' => 'aluno.seguinte@sgschool.com',
+            'studentId' => 'AL-003'.now()->format('y'),
         ]);
     }
 

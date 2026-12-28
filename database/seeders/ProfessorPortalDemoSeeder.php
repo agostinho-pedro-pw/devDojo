@@ -50,17 +50,17 @@ class ProfessorPortalDemoSeeder extends Seeder
 
         foreach ($names as $index => $name) {
             $schoolClass = $schoolClasses->get($index < 9 ? '10.ª A' : '10.ª B');
-            $studentId = sprintf('PD%06d', $index + 1);
+            $email = sprintf('pd%06d@demo.sgschool.test', $index + 1);
 
             Registration::query()->firstOrCreate(
-                ['studentId' => $studentId],
+                ['email' => $email],
                 Registration::factory()->make([
                     'fullName' => $name,
-                    'studentId' => $studentId,
+                    'studentId' => Registration::nextStudentId(),
                     'courseId' => $schoolClass->course_id,
                     'schoolClassId' => $schoolClass->id,
                     'period' => $schoolClass->period,
-                    'email' => strtolower($studentId).'@demo.sgschool.test',
+                    'email' => $email,
                     'photoPath' => null,
                 ])->getAttributes()
             );
@@ -71,12 +71,12 @@ class ProfessorPortalDemoSeeder extends Seeder
         $databases = Subject::query()->where('code', 'INF-BD')->firstOrFail();
 
         $scoreExamples = [
-            ['PD000001', '10.ª A', $programming, 1, 16, 14, 17],
-            ['PD000010', '10.ª B', $databases, 1, 12, null, 15],
+            ['pd000001@demo.sgschool.test', '10.ª A', $programming, 1, 16, 14, 17],
+            ['pd000010@demo.sgschool.test', '10.ª B', $databases, 1, 12, null, 15],
         ];
 
         foreach ($scoreExamples as [
-            $studentId,
+            $email,
             $className,
             $subject,
             $trimester,
@@ -84,7 +84,7 @@ class ProfessorPortalDemoSeeder extends Seeder
             $p2,
             $mac,
         ]) {
-            $registration = Registration::query()->where('studentId', $studentId)->firstOrFail();
+            $registration = Registration::query()->where('email', $email)->firstOrFail();
             $schoolClass = $schoolClasses->get($className);
             $assignment = TeachingAssignment::query()
                 ->where('professor_id', $professor->id)
@@ -103,7 +103,9 @@ class ProfessorPortalDemoSeeder extends Seeder
             );
         }
 
-        $registration = Registration::query()->where('studentId', 'PD000010')->firstOrFail();
+        $registration = Registration::query()
+            ->where('email', 'pd000010@demo.sgschool.test')
+            ->firstOrFail();
         $assignment = TeachingAssignment::query()
             ->where('professor_id', $professor->id)
             ->where('school_class_id', $registration->schoolClassId)

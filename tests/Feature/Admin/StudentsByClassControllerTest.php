@@ -106,7 +106,7 @@ class StudentsByClassControllerTest extends TestCase
             ->assertViewHas('schoolClasses', fn ($classes) => $classes->contains('id', $schoolClass->id));
     }
 
-    public function test_classes_are_filtered_by_course_and_class_level(): void
+    public function test_course_and_class_are_not_filters_and_turmas_show_course_shift_and_vacancies(): void
     {
         $data = $this->createAssignmentData();
         $otherCourse = Course::create(['courseCode' => 'CG', 'courseName' => 'Contabilidade']);
@@ -125,118 +125,14 @@ class StudentsByClassControllerTest extends TestCase
             'class_level_id' => $data['schoolClass']->class_level_id,
         ]))
             ->assertOk()
-            ->assertViewHas('schoolClasses', fn ($classes) => $classes->modelKeys() === [$data['schoolClass']->id])
-            ->assertDontSee($otherSchoolClass->className);
-    }
-
-    public function test_secretary_can_move_an_eligible_student_to_a_class_with_vacancies(): void
-    {
-        $data = $this->createAssignmentData();
-        $registration = Registration::create([
-            'fullName' => 'Aluno Transferido',
-            'studentId' => 'AL-004',
-            'courseId' => $data['schoolClass']->course_id,
-            'schoolClassId' => $data['schoolClass']->id,
-            'academic_year_id' => $data['academicYear']->id,
-            'period' => $data['schoolClass']->period,
-        ]);
-        $targetClass = SchoolClass::create([
-            'className' => '10.ª B',
-            'course_id' => $data['schoolClass']->course_id,
-            'class_level_id' => $data['schoolClass']->class_level_id,
-            'room_id' => $data['schoolClass']->room_id,
-            'period' => 'tarde',
-            'academic_year_id' => $data['academicYear']->id,
-        ]);
-
-        $this->actingAs(User::factory()->create(['role' => 'secretaria']))
-            ->post(route('studentsByClass.assign'), [
-                'registration_id' => $registration->id,
-                'school_class_id' => $targetClass->id,
-            ])
-            ->assertRedirect(route('studentsByClass.index', [
-                'academic_year_id' => $data['academicYear']->id,
-                'course_id' => $targetClass->course_id,
-                'class_level_id' => $targetClass->class_level_id,
-                'school_class_id' => $targetClass->id,
-            ]));
-
-        $this->assertDatabaseHas('registrations', [
-            'id' => $registration->id,
-            'schoolClassId' => $targetClass->id,
-            'period' => $targetClass->period,
-        ]);
-    }
-
-    public function test_secretary_can_add_an_unassigned_eligible_student_to_a_class(): void
-    {
-        $data = $this->createAssignmentData();
-        $registration = Registration::create([
-            'fullName' => 'Aluno sem turma',
-            'studentId' => 'AL-007',
-            'courseId' => $data['schoolClass']->course_id,
-            'academic_year_id' => $data['academicYear']->id,
-        ]);
-
-        $this->actingAs(User::factory()->create(['role' => 'secretaria']))
-            ->post(route('studentsByClass.assign'), [
-                'registration_id' => $registration->id,
-                'school_class_id' => $data['schoolClass']->id,
-            ])
-            ->assertRedirect(route('studentsByClass.index', [
-                'academic_year_id' => $data['academicYear']->id,
-                'course_id' => $data['schoolClass']->course_id,
-                'class_level_id' => $data['schoolClass']->class_level_id,
-                'school_class_id' => $data['schoolClass']->id,
-            ]));
-
-        $this->assertDatabaseHas('registrations', [
-            'id' => $registration->id,
-            'schoolClassId' => $data['schoolClass']->id,
-            'academic_year_id' => $data['academicYear']->id,
-        ]);
-    }
-
-    public function test_student_cannot_be_added_when_the_class_room_is_full(): void
-    {
-        $data = $this->createAssignmentData();
-        $targetRoom = Room::create(['designation' => 'Sala Cheia', 'capacity' => 1]);
-        $targetClass = SchoolClass::create([
-            'className' => '10.ª B',
-            'course_id' => $data['schoolClass']->course_id,
-            'class_level_id' => $data['schoolClass']->class_level_id,
-            'room_id' => $targetRoom->room_id,
-            'period' => 'tarde',
-            'academic_year_id' => $data['academicYear']->id,
-        ]);
-        $currentRegistration = Registration::create([
-            'fullName' => 'Aluno da Sala Cheia',
-            'studentId' => 'AL-005',
-            'courseId' => $targetClass->course_id,
-            'schoolClassId' => $targetClass->id,
-            'academic_year_id' => $data['academicYear']->id,
-        ]);
-        $registrationToMove = Registration::create([
-            'fullName' => 'Aluno a Mudar',
-            'studentId' => 'AL-006',
-            'courseId' => $data['schoolClass']->course_id,
-            'schoolClassId' => $data['schoolClass']->id,
-            'academic_year_id' => $data['academicYear']->id,
-        ]);
-
-        $this->from(route('studentsByClass.index', [
-            'academic_year_id' => $data['academicYear']->id,
-            'school_class_id' => $targetClass->id,
-        ]))
-            ->post(route('studentsByClass.assign'), [
-                'registration_id' => $registrationToMove->id,
-                'school_class_id' => $targetClass->id,
-            ])
-            ->assertRedirect()
-            ->assertSessionHasErrors('schoolClassId');
-
-        $this->assertSame($data['schoolClass']->id, $registrationToMove->fresh()->schoolClassId);
-        $this->assertSame(1, $targetClass->registrations()->count());
+            ->assertSee($data['schoolClass']->className)
+            ->assertSee($otherSchoolClass->className)
+            ->assertSee('Contabilidade')
+            ->assertSee('Tarde')
+            ->assertSee('35 vagas')
+            ->assertDontSee('name="course_id"')
+            ->assertDontSee('name="class_level_id"')
+            ->assertDontSee('Adicionar ou mudar aluno');
     }
 
     /**

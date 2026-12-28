@@ -6,6 +6,7 @@ use App\Models\User;
 use Database\Seeders\SecretaryUserSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Route;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
@@ -61,7 +62,7 @@ class RoleAccessTest extends TestCase
             ->assertForbidden();
 
         $this->get(route('enrollments.index'))->assertForbidden();
-        $this->post(route('studentsByClass.assign'))->assertForbidden();
+        $this->assertFalse(Route::has('studentsByClass.assign'));
         $this->get(route('dashboard'))->assertForbidden();
         $this->get(route('users.index'))->assertForbidden();
 

@@ -61,11 +61,6 @@ Route::middleware('auth')->group(function (): void {
             [ReportCardController::class, 'show']
         )->name('registrations.reportCard');
         Route::resource('registrations', RegistrationController::class);
-        Route::post(
-            '/students-by-class/assign',
-            [StudentsByClassController::class, 'assign']
-        )->name('studentsByClass.assign');
-
     });
 
     Route::middleware('role:admin,secretaria,professor')->group(function (): void {
