@@ -169,7 +169,7 @@
                                 <div class="input-group">
                                     <input type="text" id="enrollmentSearchCode" name="enrollmentCode"
                                         class="form-control" maxlength="255" value="{{ request('enrollmentCode') }}"
-                                        placeholder="Digite CAND-, o nome ou o nº do bilhete" required autocomplete="off">
+                                        placeholder="Digite CAND-00126, o nome ou o nº do bilhete" required autocomplete="off">
                                     <button type="submit" class="btn btn-primary px-4">
                                         <i class="bi bi-search me-1" aria-hidden="true"></i>Pesquisar
                                     </button>

@@ -39,7 +39,7 @@ class EnrollmentSeeder extends Seeder
         $enrollment = Enrollment::query()->where('email', 'aluno@sgschool.com')->firstOrFail();
 
         if ($enrollment->enrollmentCode === null) {
-            $enrollment->enrollmentCode = 'CAND-TESTE-2026';
+            $enrollment->enrollmentCode = Enrollment::generateEnrollmentCode((int) $enrollment->id);
             $enrollment->save();
         }
     }

@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Models\Enrollment;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
@@ -244,7 +245,7 @@ class DatabaseSeeder extends Seeder
                 $fullName = $candidateNumber === 1
                     ? 'Ana Manuel'
                     : sprintf('Aluno %03d', $candidateNumber);
-                $enrollmentCode = sprintf('CAND-%03d-26', $candidateNumber);
+                $enrollmentCode = Enrollment::generateEnrollmentCode($candidateNumber, $now);
                 $dateOfBirth = sprintf('2008-%02d-%02d', ($candidateNumber % 12) + 1, ($candidateNumber % 28) + 1);
                 $phone = sprintf('9%08d', $candidateNumber);
                 $gender = $candidateNumber % 2 === 0 ? 'Feminino' : 'Masculino';

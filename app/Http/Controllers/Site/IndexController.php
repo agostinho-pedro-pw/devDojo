@@ -96,10 +96,7 @@ class IndexController extends Controller
 
         $enrollment = Enrollment::create($data);
 
-        $enrollment->enrollmentCode = sprintf('CAND-%03d-%s', $enrollment->id, now()->format('y'));
-
         $enrollment->load(['course', 'course2', 'course3', 'payment']);
-        $enrollment->save();
 
         $paymentData = $this->buildReceiptData($enrollment);
 

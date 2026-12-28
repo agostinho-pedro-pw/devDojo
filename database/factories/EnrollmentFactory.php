@@ -55,15 +55,4 @@ class EnrollmentFactory extends Factory
             'status' => 'pendente',
         ];
     }
-
-    /**
-     * Gera o código depois de guardar a inscrição.
-     */
-    public function configure(): static
-    {
-        return $this->afterCreating(function (Enrollment $enrollment): void {
-            $enrollment->enrollmentCode = sprintf('CAND-%03d-%s', $enrollment->id, now()->format('y'));
-            $enrollment->save();
-        });
-    }
 }

@@ -69,8 +69,6 @@ class CheckEnrollmentReceiptTest extends TestCase
             'course_id' => $course->id,
             'academic_year_id' => $academicYear->id,
         ]);
-        $enrollment->enrollmentCode = sprintf('CAND-%03d-26', $enrollment->id);
-        $enrollment->save();
 
         return $enrollment->fresh();
     }

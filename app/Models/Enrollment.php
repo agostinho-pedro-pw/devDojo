@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use DateTimeInterface;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -53,10 +54,20 @@ class Enrollment extends Model
     protected static function booted(): void
     {
         static::created(function (Enrollment $enrollment): void {
+            if ($enrollment->enrollmentCode === null) {
+                $enrollment->enrollmentCode = self::generateEnrollmentCode((int) $enrollment->getKey());
+                $enrollment->save();
+            }
+
             $enrollment->payment()->create([
                 'status' => 'naoPago',
             ]);
         });
+    }
+
+    public static function generateEnrollmentCode(int $sequence, ?DateTimeInterface $issuedAt = null): string
+    {
+        return sprintf('CAND-%03d%s', $sequence, ($issuedAt ?? now())->format('y'));
     }
 
     // filtra por estado

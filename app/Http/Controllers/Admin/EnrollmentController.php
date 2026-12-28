@@ -27,7 +27,7 @@ class EnrollmentController extends Controller
             'course',
             'course2',
             'course3',
-            'payment'
+            'payment',
         ])
             ->status($status)
             ->when($paymentStatus, function ($query) use ($paymentStatus) {
@@ -57,7 +57,6 @@ class EnrollmentController extends Controller
             'courses'
         ));
     }
-
 
     // Abre o formulário de inscrição
     public function create()
@@ -109,10 +108,7 @@ class EnrollmentController extends Controller
         // Cria a inscrição
         $enrollment = Enrollment::create($data);
 
-        $enrollment->enrollmentCode = sprintf('CAND-%03d-%s', $enrollment->id, now()->format('y'));
-
         $enrollment->load(['course', 'course2', 'course3', 'payment']);
-        $enrollment->save();
 
         // Prepara os dados do comprovativo
         $paymentData = [
@@ -132,7 +128,7 @@ class EnrollmentController extends Controller
                 $paymentData['courses'][] = [
                     'number' => count($paymentData['courses']) + 1,
                     'name' => $course->courseName,
-                    'reference' => '1' . random_int(1000000000, 9999999999) . random_int(100000000, 999999999),
+                    'reference' => '1'.random_int(1000000000, 9999999999).random_int(100000000, 999999999),
                 ];
             }
         }
@@ -189,7 +185,7 @@ class EnrollmentController extends Controller
 
         $code = $enrollment->enrollmentCode ?: $enrollment->id;
 
-        return $pdf->download('ficha-candidatura-' . $code . '.pdf');
+        return $pdf->download('ficha-candidatura-'.$code.'.pdf');
     }
 
     // Abre o formulário de edição
