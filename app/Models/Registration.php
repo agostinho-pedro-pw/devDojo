@@ -30,6 +30,7 @@ class Registration extends Model
     protected $fillable = [
         'fullName',
         'user_id',
+        'enrollment_id',
         'studentId',
         'dateOfBirth',
         'idCard',
@@ -73,6 +74,11 @@ class Registration extends Model
     public function course(): BelongsTo
     {
         return $this->belongsTo(Course::class, 'courseId', 'id');
+    }
+
+    public function enrollment(): BelongsTo
+    {
+        return $this->belongsTo(Enrollment::class);
     }
 
     public function user(): BelongsTo

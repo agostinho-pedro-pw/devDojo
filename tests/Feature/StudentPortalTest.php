@@ -77,7 +77,8 @@ class StudentPortalTest extends TestCase
         $registration = Registration::query()->where('email', 'candidato@example.com')->firstOrFail();
         $this->assertSame('aluno', $registration->user->role);
         $this->assertTrue(Hash::check('Aluno@2026', $registration->user->password));
-        $this->assertSame(Enrollment::ACCEPTED_STATUS, $enrollment->fresh()->status);
+        $this->assertSame(Enrollment::APPROVED_STATUS, $enrollment->fresh()->status);
+        $this->assertSame($enrollment->id, $registration->enrollment_id);
     }
 
     public function test_enrollment_is_not_created_when_its_email_belongs_to_another_account(): void

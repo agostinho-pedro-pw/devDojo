@@ -247,6 +247,28 @@ class DashboardControllerTest extends TestCase
             ->assertDontSee('Candidatura 1');
     }
 
+    public function test_dashboard_displays_approved_applications_as_approved(): void
+    {
+        $academicYear = AcademicYear::query()->firstOrCreate(['designation' => '2026/2027']);
+        $course = Course::create([
+            'courseCode' => 'INF',
+            'courseName' => 'Informática',
+        ]);
+        Enrollment::create([
+            'fullName' => 'Candidatura aprovada',
+            'gender' => 'Feminino',
+            'course_id' => $course->id,
+            'academic_year_id' => $academicYear->id,
+            'status' => Enrollment::APPROVED_STATUS,
+        ]);
+
+        $this->actingAs(User::factory()->create())
+            ->get(route('dashboard'))
+            ->assertOk()
+            ->assertViewHas('recentEnrollments', fn (Collection $enrollments): bool => $enrollments
+                ->contains(fn (array $enrollment): bool => $enrollment['status'] === 'Aprovada'));
+    }
+
     public function test_dashboard_averages_legacy_mac_and_npt_scores(): void
     {
         $academicYear = AcademicYear::query()->firstOrCreate(['designation' => '2026/2027']);

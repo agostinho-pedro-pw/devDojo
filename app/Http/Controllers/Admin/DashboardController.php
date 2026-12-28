@@ -279,9 +279,8 @@ class DashboardController extends Controller
     private function enrollmentStatus(string $status): array
     {
         return match (strtolower($status)) {
-            'pendente', 'pedente' => ['label' => 'Pendente', 'class' => 'warning'],
+            Enrollment::PENDING_STATUS => ['label' => 'Pendente', 'class' => 'warning'],
             Enrollment::APPROVED_STATUS => ['label' => 'Aprovada', 'class' => 'success'],
-            Enrollment::ACCEPTED_STATUS => ['label' => 'Matriculada', 'class' => 'primary'],
             default => ['label' => ucfirst($status), 'class' => 'secondary'],
         };
     }
@@ -292,7 +291,7 @@ class DashboardController extends Controller
     private function paymentStatus(string $status): array
     {
         return match (strtolower($status)) {
-            'naopago', 'pendente' => ['label' => 'Pendente', 'class' => 'warning'],
+            'naopago' => ['label' => 'Não pago', 'class' => 'warning'],
             'pago' => ['label' => 'Pago', 'class' => 'success'],
             default => ['label' => ucfirst($status), 'class' => 'secondary'],
         };

@@ -45,6 +45,6 @@ class PaymentController extends Controller
             return back()->with('error', 'Este pagamento já está pago ou não foi encontrado.');
         }
 
-        return back()->with('success', 'Pagamento aceite com sucesso.');
+        return back()->with('success', 'Pagamento confirmado com sucesso.');
     }
 }

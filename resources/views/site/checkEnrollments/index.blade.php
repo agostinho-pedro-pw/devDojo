@@ -214,10 +214,6 @@
                                 <div class="border rounded p-3" role="note">
                                     Efetue o pagamento com a referência RUPE do comprovativo para a sua candidatura avançar.
                                 </div>
-                            @elseif ($status === \App\Models\Enrollment::ACCEPTED_STATUS)
-                                <div class="border rounded p-3" role="note">
-                                    Candidatura aceite. Dirija-se à secretaria para concluir a matrícula.
-                                </div>
                             @elseif ($isPendingStatus)
                                 <div class="border rounded p-3" role="note">
                                     Pagamento confirmado. A sua candidatura está em análise.

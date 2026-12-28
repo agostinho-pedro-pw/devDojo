@@ -58,7 +58,6 @@
             color: #fff;
         }
 
-        .enrollment-page .status-badge.aceite,
         .enrollment-page .status-badge.pago {
             background: #28b779;
             color: #fff;

@@ -74,11 +74,6 @@
             color: #fff;
         }
 
-        .enrollment-page .status-badge.aceite {
-            background: #28b779;
-            color: #fff;
-        }
-
         .enrollment-page .status-badge.aprovado {
             background: #28b779;
             color: #fff;
@@ -533,18 +528,16 @@
                                                             $statusBadgeClass = match (
                                                                 strtolower((string) $enrollment->status)
                                                             ) {
-                                                                'pendente', 'pedente' => 'pendente',
+                                                                \App\Models\Enrollment::PENDING_STATUS => 'pendente',
                                                                 'aprovado' => 'aprovado',
-                                                                'aceite' => 'aceite',
                                                                 default => 'neutro',
                                                             };
 
                                                             $statusLabel = match (
                                                                 strtolower((string) $enrollment->status)
                                                             ) {
-                                                                'pendente', 'pedente' => 'Pendente',
+                                                                \App\Models\Enrollment::PENDING_STATUS => 'Pendente',
                                                                 'aprovado' => 'Aprovado',
-                                                                'aceite' => 'Aceite',
                                                                 default => $enrollment->status,
                                                             };
                                                         @endphp

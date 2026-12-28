@@ -52,7 +52,7 @@ class EnrollmentFactory extends Factory
             'courseId2' => $courseIds[1] ?? null,
             'courseId3' => $courseIds[2] ?? null,
             'academic_year_id' => $academicYearId,
-            'status' => 'pendente',
+            'status' => Enrollment::PENDING_STATUS,
         ];
     }
 }

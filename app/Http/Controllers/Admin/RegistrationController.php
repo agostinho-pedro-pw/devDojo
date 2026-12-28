@@ -10,6 +10,7 @@ use App\Models\Registration;
 use App\Models\SchoolClass;
 use App\Models\User;
 use Barryvdh\DomPDF\Facade\Pdf;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
@@ -46,17 +47,14 @@ class RegistrationController extends Controller
             ]);
         }
 
-        // Mostra apenas candidaturas aprovadas, pagas e sem matrícula ativa.
+        // Mostra apenas candidaturas aprovadas, pagas e sem matrícula associada.
         $eligibleEnrollments = Enrollment::with(['course', 'course2', 'course3'])
             ->where('status', Enrollment::APPROVED_STATUS)
             ->whereHas('payment', function ($query) {
                 $query->where('status', 'pago');
             })
-            ->whereNotExists(function ($query) {
-                $query->selectRaw('1')
-                    ->from('registrations')
-                    ->whereColumn('registrations.idCard', 'enrollments.idCard')
-                    ->whereNull('registrations.deleted_at');
+            ->whereDoesntHave('registrations', function (Builder $query) {
+                $query->withTrashed();
             })
             ->orderBy('enrollmentCode')
             ->get();
@@ -70,7 +68,7 @@ class RegistrationController extends Controller
             });
 
             if (! $enrollment) {
-                $enrollmentSearchMessage = 'Candidatura ainda não aprovada';
+                $enrollmentSearchMessage = 'Candidatura não disponível para matrícula.';
             }
         }
 
@@ -143,8 +141,7 @@ class RegistrationController extends Controller
                     ->lockForUpdate()
                     ->firstOrFail();
 
-                $hasRegistration = $enrollment->idCard !== null
-                    && Registration::where('idCard', $enrollment->idCard)->exists();
+                $hasRegistration = $enrollment->registrations()->withTrashed()->exists();
 
                 if (
                     $enrollment->status !== Enrollment::APPROVED_STATUS
@@ -288,6 +285,7 @@ class RegistrationController extends Controller
                 'email',
                 'gender',
             ]) + [
+                'enrollment_id' => $enrollment->id,
                 'courseId' => $schoolClass->course_id,
                 'schoolClassId' => $schoolClass->id,
                 'academic_year_id' => $schoolClass->academic_year_id,
@@ -298,12 +296,9 @@ class RegistrationController extends Controller
 
         $this->createStudentAccount($registration, $enrollment->email);
 
-        // Atualiza o estado da candidatura
-        $enrollment->update(['status' => Enrollment::ACCEPTED_STATUS]);
-
         return redirect()
             ->route('registrations.index')
-            ->with('success', 'Estudante criado com sucesso. Candidatura aceite.');
+            ->with('success', 'Matrícula criada com sucesso.');
     }
 
     // Cria uma matrícula diretamente pelo formulário
