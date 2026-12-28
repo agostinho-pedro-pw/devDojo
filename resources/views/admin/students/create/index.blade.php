@@ -293,32 +293,36 @@
                                         @endif
                                     </div>
 
-                                    {{-- Classe --}}
+                                    {{-- Turma --}}
                                     <div class="col-md-6">
-                                        <label for="class_level_id" class="form-label">Classe</label>
-                                        <select id="class_level_id" name="class_level_id" class="form-select" required>
-                                            <option value="">Selecione uma classe</option>
-                                            @foreach ($classLevels as $classLevel)
-                                                <option value="{{ $classLevel->classLevelId }}"
-                                                    @selected(old('class_level_id') == $classLevel->classLevelId)>
-                                                    {{ $classLevel->classLevelName }}
+                                        <label for="schoolClass" class="form-label">Turma</label>
+                                        <select id="schoolClass" name="schoolClassId" class="form-select" required
+                                            disabled>
+                                            <option value="">Selecione primeiro um curso</option>
+                                            @foreach ($schoolClasses as $schoolClass)
+                                                @php
+                                                    $capacity = (int) ($schoolClass->room?->capacity ?? 0);
+                                                    $availablePlaces = max(
+                                                        0,
+                                                        $capacity - (int) $schoolClass->registered_count,
+                                                    );
+                                                @endphp
+                                                <option value="{{ $schoolClass->id }}"
+                                                    data-course="{{ $schoolClass->course_id }}"
+                                                    data-available="{{ $availablePlaces }}"
+                                                    @disabled($availablePlaces === 0)
+                                                    @selected(old('schoolClassId') == $schoolClass->id && $availablePlaces > 0)>
+                                                    {{ $schoolClass->className }} -
+                                                    {{ \App\Models\Registration::SHIFTS[$schoolClass->period] ?? ucfirst($schoolClass->period) }}
+                                                    -
+                                                    @if ($availablePlaces > 0)
+                                                        {{ $availablePlaces }} vagas disponíveis
+                                                    @else
+                                                        Lotada
+                                                    @endif
                                                 </option>
                                             @endforeach
                                         </select>
-                                    </div>
-
-                                    {{-- Turno --}}
-                                    <div class="col-md-6">
-                                        <label class="form-label d-block">Período</label>
-                                        @foreach (\App\Models\Registration::SHIFTS as $value => $label)
-                                            <div class="form-check form-check-inline mt-2">
-                                                <input class="form-check-input" type="radio"
-                                                    id="period{{ $loop->index }}" name="period"
-                                                    value="{{ $value }}" required @checked(old('period') === $value)>
-                                                <label class="form-check-label"
-                                                    for="period{{ $loop->index }}">{{ $label }}</label>
-                                            </div>
-                                        @endforeach
                                     </div>
                                 </div>
 
@@ -423,7 +427,7 @@
         });
         filterEligibleEnrollments();
 
-        // Filtra as turmas pelo curso da candidatura selecionada.
+        // Filtra as turmas pelo curso selecionado.
         const courseField = document.getElementById('courseId');
         const hiddenCourse = document.querySelector('input[type="hidden"][name="courseId"]');
         const classSelect = document.getElementById('schoolClass');
@@ -444,7 +448,7 @@
             classOptions.forEach((option) => {
                 const matchesCourse = option.dataset.course === courseId;
                 option.hidden = !courseId || !matchesCourse;
-                option.disabled = !courseId || !matchesCourse;
+                option.disabled = !courseId || !matchesCourse || option.dataset.available === '0';
             });
         }
 

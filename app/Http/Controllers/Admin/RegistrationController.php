@@ -4,7 +4,6 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\AcademicYear;
-use App\Models\ClassLevel;
 use App\Models\Course;
 use App\Models\Enrollment;
 use App\Models\Registration;
@@ -90,6 +89,21 @@ class RegistrationController extends Controller
 
         session()->put("registration_student_ids.$studentIdToken", $studentId);
 
+        $academicYearId = AcademicYear::query()
+            ->where('designation', '2026/2027')
+            ->value('id');
+
+        $schoolClasses = $academicYearId
+            ? SchoolClass::query()
+                ->with('room')
+                ->withCount(['registrations as registered_count' => function ($query) use ($academicYearId) {
+                    $query->where('academic_year_id', $academicYearId);
+                }])
+                ->where('academic_year_id', $academicYearId)
+                ->orderBy('className')
+                ->get()
+            : collect();
+
         return view('admin.students.create.index', [
             'enrollment' => $enrollment,
             'enrollmentSearchMessage' => $enrollmentSearchMessage,
@@ -97,9 +111,8 @@ class RegistrationController extends Controller
             'enrollmentCourses' => $enrollmentCourses,
             'studentId' => $studentId,
             'studentIdToken' => $studentIdToken,
+            'schoolClasses' => $schoolClasses,
             'courses' => Course::orderBy('courseName')->get(),
-            'classLevels' => ClassLevel::orderBy('classLevelName')->get(),
-            'academicYears' => AcademicYear::orderBy('id')->get(),
             'selectedCourseId' => $enrollmentCourses->count() === 1
                 ? $enrollmentCourses->first()->id
                 : '',
@@ -113,8 +126,7 @@ class RegistrationController extends Controller
             'fullName' => ['required_without:enrollment', 'string', 'max:255'],
             'email' => ['required_without:enrollment', 'email', 'max:255'],
             'courseId' => 'required|exists:courses,id',
-            'class_level_id' => 'required|exists:class_levels,classLevelId',
-            'period' => ['required', Rule::in(array_keys(Registration::SHIFTS))],
+            'schoolClassId' => ['required', 'integer', Rule::exists('school_classes', 'id')],
             'observation' => ['nullable', 'string'],
             // Aceita imagens sem restringir a extensão do ficheiro.
             'photo' => 'nullable|image|max:2048',
@@ -242,23 +254,27 @@ class RegistrationController extends Controller
     // Cria uma matrícula a partir de uma candidatura
     private function storeFromEnrollment(Request $request, Enrollment $enrollment): RedirectResponse
     {
-        // Verifica se a candidatura tem algum curso
-        if (! $enrollment->course_id && ! $enrollment->courseId2 && ! $enrollment->courseId3) {
+        $courseId = (int) $request->input('courseId');
+        $enrollmentCourseIds = array_map('intval', array_filter([
+            $enrollment->course_id,
+            $enrollment->courseId2,
+            $enrollment->courseId3,
+        ]));
+
+        if (! in_array($courseId, $enrollmentCourseIds, true)) {
             throw ValidationException::withMessages([
-                'courseId' => 'Esta candidatura não tem cursos associados.',
+                'courseId' => 'O curso selecionado não pertence a esta candidatura.',
             ]);
         }
 
         $schoolClass = $this->findAvailableSchoolClass(
-            (int) $request->courseId,
-            (int) $request->class_level_id,
-            (string) $request->period,
-            $enrollment->academic_year_id
+            $courseId,
+            (int) $request->input('schoolClassId')
         );
 
         if (! $schoolClass) {
             throw ValidationException::withMessages([
-                'schoolClassId' => 'Não existe turma com vaga para este curso, classe, turno e ano lectivo.',
+                'schoolClassId' => 'A turma selecionada é inválida ou não tem vagas disponíveis.',
             ]);
         }
 
@@ -272,10 +288,10 @@ class RegistrationController extends Controller
                 'email',
                 'gender',
             ]) + [
-                'courseId' => $request->courseId,
+                'courseId' => $schoolClass->course_id,
                 'schoolClassId' => $schoolClass->id,
                 'academic_year_id' => $schoolClass->academic_year_id,
-                'period' => $request->period,
+                'period' => $schoolClass->period,
                 'studentId' => $this->generateStudentId(),
             ] + $this->registrationDetails($request)
         );
@@ -291,22 +307,16 @@ class RegistrationController extends Controller
     }
 
     // Cria uma matrícula diretamente pelo formulário
-    private function storeDirect(Request $request)
+    private function storeDirect(Request $request): RedirectResponse
     {
-        $academicYear = AcademicYear::query()
-            ->where('designation', '2026/2027')
-            ->first();
-
         $schoolClass = $this->findAvailableSchoolClass(
-            (int) $request->courseId,
-            (int) $request->class_level_id,
-            (string) $request->period,
-            $academicYear?->id
+            (int) $request->input('courseId'),
+            (int) $request->input('schoolClassId')
         );
 
         if (! $schoolClass) {
             throw ValidationException::withMessages([
-                'schoolClassId' => 'Não existe turma com vaga para este curso, classe, turno e ano lectivo.',
+                'schoolClassId' => 'A turma selecionada é inválida ou não tem vagas disponíveis.',
             ]);
         }
 
@@ -329,12 +339,12 @@ class RegistrationController extends Controller
                 'phone',
                 'email',
                 'gender',
-                'courseId',
-                'period',
             ]) + $this->registrationDetails($request) + [
+                'courseId' => $schoolClass->course_id,
                 'studentId' => $studentId,
                 'schoolClassId' => $schoolClass->id,
                 'academic_year_id' => $schoolClass->academic_year_id,
+                'period' => $schoolClass->period,
             ]
         );
 
@@ -385,11 +395,9 @@ class RegistrationController extends Controller
 
     private function findAvailableSchoolClass(
         int $courseId,
-        int $classLevelId,
-        string $period,
-        ?int $academicYearId
+        int $schoolClassId
     ): ?SchoolClass {
-        $academicYearId ??= AcademicYear::query()
+        $academicYearId = AcademicYear::query()
             ->where('designation', '2026/2027')
             ->value('id');
 
@@ -397,38 +405,24 @@ class RegistrationController extends Controller
             return null;
         }
 
-        $periods = $period === 'manha'
-            ? ['manha', 'manhã']
-            : [$period];
-
-        $schoolClasses = SchoolClass::with('room')
+        $schoolClass = SchoolClass::query()
+            ->with('room')
+            ->whereKey($schoolClassId)
             ->where('course_id', $courseId)
-            ->where('class_level_id', $classLevelId)
-            ->whereIn('period', $periods)
             ->where('academic_year_id', $academicYearId)
-            ->orderBy('className')
             ->lockForUpdate()
-            ->get();
+            ->first();
 
-        foreach ($schoolClasses as $schoolClass) {
-            $capacity = (int) ($schoolClass->room?->capacity ?? 0);
-
-            if ($capacity <= 0) {
-                continue;
-            }
-
-            $registered = Registration::query()
-                ->where('schoolClassId', $schoolClass->id)
-                ->where('academic_year_id', $academicYearId)
-                ->whereNull('deleted_at')
-                ->count();
-
-            if ($registered < $capacity) {
-                return $schoolClass;
-            }
+        if (! $schoolClass) {
+            return null;
         }
 
-        return null;
+        $capacity = (int) ($schoolClass->room?->capacity ?? 0);
+        $registered = $schoolClass->registrations()
+            ->where('academic_year_id', $academicYearId)
+            ->count();
+
+        return $capacity > $registered ? $schoolClass : null;
     }
 
     // Guarda os dados complementares e a fotografia, se tiver sido enviada.

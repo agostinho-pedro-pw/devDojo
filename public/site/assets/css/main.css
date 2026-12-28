@@ -958,7 +958,7 @@ section,
 .hero .hero-container {
     background:
         linear-gradient(rgba(0, 0, 0, 0.6), rgba(0, 0, 0, 0.6)),
-        url("../img/centro.png") center/cover no-repeat; /* iamgem principal do site*/
+        url("../img/showcase-1.webp") center/cover no-repeat; /* iamgem principal do site*/
     min-height: 80vh;
     display: flex;
     align-items: center;
@@ -9168,8 +9168,12 @@ section,
     font-weight: 500;
     text-shadow: 0 1px 2px rgba(0, 0, 0, 0.65);
     box-shadow: 0 0 0 1px rgba(26, 58, 102, 0.7);
-    transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease,
-        transform 0.3s ease, box-shadow 0.3s ease;
+    transition:
+        background-color 0.3s ease,
+        color 0.3s ease,
+        border-color 0.3s ease,
+        transform 0.3s ease,
+        box-shadow 0.3s ease;
 }
 
 .navmenu a.btn-restrita i,
