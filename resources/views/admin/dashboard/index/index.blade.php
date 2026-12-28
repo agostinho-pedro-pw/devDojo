@@ -126,12 +126,15 @@
 
                         <div class="dashboard-card">
                             <div class="dashboard-card-header">
-                                <h5 class="dashboard-card-title mb-0">Inscrições por curso</h5>
+                                <div>
+                                    <h5 class="dashboard-card-title mb-0">Cursos com mais adesão</h5>
+                                    <p class="text-muted small mb-0">Candidaturas por curso</p>
+                                </div>
                             </div>
                             <div class="dashboard-card-body">
-                                @if (count($enrollmentsByCourseData['labels']) > 0)
+                                @if (count($applicationsByCourseData['labels']) > 0)
                                     <div class="chart-container-main">
-                                        <canvas id="enrollmentsByCourseChart"></canvas>
+                                        <canvas id="applicationsByCourseChart"></canvas>
                                     </div>
                                 @else
                                     <p class="text-muted mb-0">Sem dados</p>
@@ -298,9 +301,9 @@
                 labels: {{ Illuminate\Support\Js::from($studentProgressData['labels']) }},
                 values: {{ Illuminate\Support\Js::from($studentProgressData['values']) }}
             };
-            const enrollmentsByCourseData = {
-                labels: {{ Illuminate\Support\Js::from($enrollmentsByCourseData['labels']) }},
-                values: {{ Illuminate\Support\Js::from($enrollmentsByCourseData['values']) }}
+            const applicationsByCourseData = {
+                labels: {{ Illuminate\Support\Js::from($applicationsByCourseData['labels']) }},
+                values: {{ Illuminate\Support\Js::from($applicationsByCourseData['values']) }}
             };
             const registrationsByClassData = {
                 labels: {{ Illuminate\Support\Js::from($registrationsByClassData['labels']) }},
@@ -378,16 +381,18 @@
                 });
             }
 
-            if (document.getElementById('enrollmentsByCourseChart')) {
-                new Chart(document.getElementById('enrollmentsByCourseChart'), {
-                    type: 'bar',
+            if (document.getElementById('applicationsByCourseChart')) {
+                new Chart(document.getElementById('applicationsByCourseChart'), {
+                    type: 'pie',
                     data: {
-                        labels: enrollmentsByCourseData.labels,
+                        labels: applicationsByCourseData.labels,
                         datasets: [{
-                            label: 'Candidaturas',
-                            data: enrollmentsByCourseData.values,
-                            backgroundColor: 'rgba(13, 110, 253, 0.75)',
-                            borderRadius: 6
+                            data: applicationsByCourseData.values,
+                            backgroundColor: applicationsByCourseData.labels.map((_, index) =>
+                                `hsl(${(index * 137.508) % 360}, 70%, 55%)`
+                            ),
+                            borderWidth: 2,
+                            borderColor: '#fff'
                         }]
                     },
                     options: {
@@ -395,15 +400,32 @@
                         maintainAspectRatio: false,
                         plugins: {
                             legend: {
-                                display: false
+                                position: window.matchMedia('(max-width: 575.98px)').matches ? 'bottom' : 'right',
+                                labels: {
+                                    padding: 10,
+                                    font: {
+                                        size: 12
+                                    }
+                                }
+                            },
+                            tooltip: {
+                                callbacks: {
+                                    label: function(context) {
+                                        const total = context.dataset.data.reduce((sum, value) => sum + value, 0);
+                                        const percentage = total > 0 ? (context.parsed / total * 100).toFixed(1) : '0.0';
+
+                                        return `${context.label}: ${context.parsed} candidaturas (${percentage}%)`;
+                                    }
+                                }
                             }
                         },
-                        scales: {
-                            y: {
-                                beginAtZero: true,
-                                ticks: {
-                                    precision: 0
-                                }
+                        onResize: function(chart) {
+                            // A legenda fica em baixo no telemóvel e ao lado nos restantes ecrãs.
+                            const position = window.matchMedia('(max-width: 575.98px)').matches ? 'bottom' : 'right';
+
+                            if (chart.options.plugins.legend.position !== position) {
+                                chart.options.plugins.legend.position = position;
+                                chart.update('none');
                             }
                         }
                     }

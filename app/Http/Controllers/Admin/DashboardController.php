@@ -14,7 +14,6 @@ use App\Models\Score;
 use App\Models\TeachingAssignment;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 class DashboardController extends Controller
@@ -40,9 +39,27 @@ class DashboardController extends Controller
             'values' => [null, null, null],
             'hasData' => false,
         ];
-        $enrollmentsByCourseData = ['labels' => [], 'values' => []];
+        $applicationsByCourseData = ['labels' => [], 'values' => []];
         $registrationsByClassData = ['labels' => [], 'values' => []];
         $registrationsByGender = collect();
+
+        // Conta apenas o curso principal de cada candidatura no ano lectivo pedido.
+        $applicationsByCourse = Enrollment::query()
+            ->join('academic_years', 'academic_years.id', '=', 'enrollments.academic_year_id')
+            ->join('courses', 'courses.id', '=', 'enrollments.course_id')
+            ->where('academic_years.designation', '2026/2027')
+            ->select('courses.courseName as label')
+            ->selectRaw('COUNT(enrollments.id) as total')
+            ->groupBy('courses.id', 'courses.courseName')
+            ->orderByDesc('total')
+            ->orderBy('courses.courseName')
+            ->get();
+        $applicationsByCourseData = [
+            'labels' => $applicationsByCourse->pluck('label')->all(),
+            'values' => $applicationsByCourse->pluck('total')
+                ->map(fn (int|string $total): int => (int) $total)
+                ->all(),
+        ];
 
         if ($currentAcademicYear !== null) {
             $academicYearId = $currentAcademicYear->id;
@@ -177,35 +194,6 @@ class DashboardController extends Controller
                 'hasData' => $studentProgress->isNotEmpty(),
             ];
 
-            $courseChoices = Enrollment::query()
-                ->where('academic_year_id', $academicYearId)
-                ->whereNotNull('course_id')
-                ->select('id as enrollment_id', 'course_id')
-                ->union(
-                    Enrollment::query()
-                        ->where('academic_year_id', $academicYearId)
-                        ->whereNotNull('courseId2')
-                        ->select('id as enrollment_id', 'courseId2 as course_id')
-                )
-                ->union(
-                    Enrollment::query()
-                        ->where('academic_year_id', $academicYearId)
-                        ->whereNotNull('courseId3')
-                        ->select('id as enrollment_id', 'courseId3 as course_id')
-                );
-            $enrollmentsByCourse = DB::query()
-                ->fromSub($courseChoices, 'course_choices')
-                ->join('courses', 'courses.id', '=', 'course_choices.course_id')
-                ->select('courses.courseName as label')
-                ->selectRaw('COUNT(DISTINCT course_choices.enrollment_id) as total')
-                ->groupBy('courses.id', 'courses.courseName')
-                ->orderBy('courses.courseName')
-                ->get();
-            $enrollmentsByCourseData = [
-                'labels' => $enrollmentsByCourse->pluck('label')->all(),
-                'values' => $enrollmentsByCourse->pluck('total')->map(fn (int|string $total): int => (int) $total)->all(),
-            ];
-
             $registrationsByClass = SchoolClass::query()
                 ->with('course:id,courseName')
                 ->withCount('registrations')
@@ -255,7 +243,7 @@ class DashboardController extends Controller
             'pendingPayments',
             'coursePerformanceData',
             'studentProgressData',
-            'enrollmentsByCourseData',
+            'applicationsByCourseData',
             'registrationsByClassData',
             'registrationsByGender'
         ));

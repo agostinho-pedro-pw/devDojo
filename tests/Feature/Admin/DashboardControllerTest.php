@@ -118,7 +118,7 @@ class DashboardControllerTest extends TestCase
             'fullName' => 'Candidatura do ano actual',
             'gender' => 'Feminino',
             'course_id' => $currentCourse->id,
-            'courseId2' => $currentCourse->id,
+            'courseId2' => $previousCourse->id,
             'academic_year_id' => $currentAcademicYear->id,
             'status' => 'pendente',
         ]);
@@ -148,7 +148,7 @@ class DashboardControllerTest extends TestCase
                 'values' => [15.0],
             ])
             ->assertViewHas('studentProgressData', fn (array $data): bool => $data['values'] === [15.0, null, null])
-            ->assertViewHas('enrollmentsByCourseData', fn (array $data): bool => $data === [
+            ->assertViewHas('applicationsByCourseData', fn (array $data): bool => $data === [
                 'labels' => ['Informática'],
                 'values' => [1],
             ])
@@ -165,12 +165,56 @@ class DashboardControllerTest extends TestCase
             })
             ->assertSee('coursePerformanceChart')
             ->assertSee('studentProgressChart')
-            ->assertSee('enrollmentsByCourseChart')
+            ->assertSee('applicationsByCourseChart')
             ->assertSee('registrationsByClassChart')
             ->assertSee('Alunos por género')
             ->assertSee('Candidatura do ano actual')
             ->assertDontSee('Candidatura do ano anterior')
             ->assertDontSee('Biologia antiga');
+    }
+
+    public function test_applications_chart_ranks_only_first_course_choices_for_2026_2027(): void
+    {
+        $academicYear = AcademicYear::query()->firstOrCreate(['designation' => '2026/2027']);
+        $popularCourse = Course::create([
+            'courseCode' => 'INF',
+            'courseName' => 'Informática',
+        ]);
+        $lessPopularCourse = Course::create([
+            'courseCode' => 'BIO',
+            'courseName' => 'Biologia',
+        ]);
+
+        foreach (range(1, 2) as $number) {
+            Enrollment::create([
+                'fullName' => 'Candidatura de Informática '.$number,
+                'gender' => 'Feminino',
+                'course_id' => $popularCourse->id,
+                'courseId2' => $lessPopularCourse->id,
+                'academic_year_id' => $academicYear->id,
+                'status' => 'pendente',
+            ]);
+        }
+
+        Enrollment::create([
+            'fullName' => 'Candidatura de Biologia',
+            'gender' => 'Feminino',
+            'course_id' => $lessPopularCourse->id,
+            'courseId2' => $popularCourse->id,
+            'academic_year_id' => $academicYear->id,
+            'status' => 'pendente',
+        ]);
+
+        $this->actingAs(User::factory()->create())
+            ->get(route('dashboard'))
+            ->assertOk()
+            ->assertSee('Cursos com mais adesão')
+            ->assertSee('Candidaturas por curso')
+            ->assertDontSee('Inscrições por curso')
+            ->assertViewHas('applicationsByCourseData', [
+                'labels' => ['Informática', 'Biologia'],
+                'values' => [2, 1],
+            ]);
     }
 
     public function test_dashboard_shows_only_the_five_most_recent_applications(): void
@@ -265,6 +309,7 @@ class DashboardControllerTest extends TestCase
             ->get(route('dashboard'))
             ->assertOk()
             ->assertSee('Sem dados')
+            ->assertViewHas('applicationsByCourseData', ['labels' => [], 'values' => []])
             ->assertViewHas('coursePerformanceData', ['labels' => [], 'values' => []])
             ->assertViewHas('totalEnrollments', 0);
     }
