@@ -44,7 +44,8 @@
                                     <select name="course_id" id="course_id" class="form-select" required>
                                         <option value="">Selecione...</option>
                                         @foreach ($courses as $course)
-                                            <option value="{{ $course->id }}" @selected((string) old('course_id') === (string) $course->id)>
+                                            <option value="{{ $course->id }}"
+                                                @selected((string) old('course_id', $courseId) === (string) $course->id)>
                                                 {{ $course->courseName }}
                                             </option>
                                         @endforeach
@@ -56,7 +57,7 @@
                                         <option value="">Selecione...</option>
                                         @foreach ($classLevels as $classLevel)
                                             <option value="{{ $classLevel->classLevelId }}"
-                                                @selected((string) old('class_level_id') === (string) $classLevel->classLevelId)>
+                                                @selected((string) old('class_level_id', $classLevelId) === (string) $classLevel->classLevelId)>
                                                 {{ $classLevel->classLevelName }}
                                             </option>
                                         @endforeach

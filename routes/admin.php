@@ -123,6 +123,10 @@ Route::middleware('auth')->group(function (): void {
         Route::resource('courses', CourseController::class);
         Route::resource('subjects', SubjectController::class);
         Route::resource('professors', ProfessorController::class);
+        Route::delete(
+            '/curriculums/{curriculum}/subject',
+            [CurriculumController::class, 'destroySubject']
+        )->name('curriculums.destroySubject');
         Route::resource('curriculums', CurriculumController::class);
         Route::resource('teachingAssignments', TeachingAssignmentController::class);
 
