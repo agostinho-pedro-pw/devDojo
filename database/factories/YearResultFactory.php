@@ -21,7 +21,9 @@ class YearResultFactory extends Factory
     {
         return [
             'registration_id' => Registration::factory(),
-            'academic_year_id' => AcademicYear::factory(),
+            'academic_year_id' => AcademicYear::query()
+                ->where('designation', '2026/2027')
+                ->value('id') ?? AcademicYear::factory(),
             'school_class_id' => fn (array $attributes): int => Registration::query()
                 ->findOrFail($attributes['registration_id'])
                 ->schoolClassId,

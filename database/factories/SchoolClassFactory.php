@@ -2,6 +2,7 @@
 
 namespace Database\Factories;
 
+use App\Models\AcademicYear;
 use App\Models\ClassLevel;
 use App\Models\Course;
 use App\Models\Room;
@@ -26,6 +27,9 @@ class SchoolClassFactory extends Factory
             'period' => fake()->randomElement(['manhã', 'tarde', 'noite']),
             'room_id' => Room::factory(),
             'class_level_id' => ClassLevel::factory(),
+            'academic_year_id' => AcademicYear::query()
+                ->where('designation', '2026/2027')
+                ->value('id') ?? AcademicYear::factory(),
         ];
     }
 }

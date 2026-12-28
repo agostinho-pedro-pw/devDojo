@@ -37,6 +37,7 @@ class Registration extends Model
         'gender',
         'courseId',
         'schoolClassId',
+        'academic_year_id',
         'period',
         'observation',
         'photoPath',
@@ -58,6 +59,11 @@ class Registration extends Model
     public function schoolClass(): BelongsTo
     {
         return $this->belongsTo(SchoolClass::class, 'schoolClassId', 'id');
+    }
+
+    public function academicYear(): BelongsTo
+    {
+        return $this->belongsTo(AcademicYear::class);
     }
 
     public function attendances(): HasMany

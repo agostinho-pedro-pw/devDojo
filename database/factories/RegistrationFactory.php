@@ -2,6 +2,7 @@
 
 namespace Database\Factories;
 
+use App\Models\AcademicYear;
 use App\Models\Registration;
 use App\Models\SchoolClass;
 use Illuminate\Database\Eloquent\Factories\Factory;
@@ -39,6 +40,8 @@ class RegistrationFactory extends Factory
             'studentId' => fake()->unique()->numerify('AL-###'.now()->format('y')),
             'courseId' => $schoolClass->course_id,
             'schoolClassId' => $schoolClass->id,
+            'academic_year_id' => $schoolClass->academic_year_id
+                ?? AcademicYear::query()->where('designation', '2026/2027')->value('id'),
             'dateOfBirth' => fake()->dateTimeBetween('-22 years', '-14 years')->format('Y-m-d'),
             'idCard' => fake()->unique()->numerify('#########LA###'),
             'gender' => fake()->randomElement(array_keys(Registration::GENDERS)),

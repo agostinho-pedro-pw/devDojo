@@ -101,6 +101,22 @@ $periods = ['manhã', 'tarde', 'noite'];
                                     @enderror
                                 </div>
 
+                                    <div class="col-12 col-md-6">
+                                        <label for="academic_year_id" class="form-label">Ano lectivo</label>
+                                        <select class="form-select @error('academic_year_id') is-invalid @enderror"
+                                            name="academic_year_id" id="academic_year_id" required>
+                                            @foreach ($academicYears as $academicYear)
+                                                <option value="{{ $academicYear->id }}"
+                                                    @selected((string) old('academic_year_id', $schoolClass->academic_year_id) === (string) $academicYear->id)>
+                                                    {{ $academicYear->designation }}
+                                                </option>
+                                            @endforeach
+                                        </select>
+                                        @error('academic_year_id')
+                                        <div class="invalid-feedback">{{ $message }}</div>
+                                        @enderror
+                                    </div>
+
                                 <div class="col-12 col-md-6">
                                     <label for="class_level_id" class="form-label">Classe</label>
                                     <select class="form-select @error('class_level_id') is-invalid @enderror"

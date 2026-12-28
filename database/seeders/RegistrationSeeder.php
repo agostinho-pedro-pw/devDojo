@@ -37,6 +37,7 @@ class RegistrationSeeder extends Seeder
             'email' => $enrollment->email,
             'courseId' => $course->id,
             'schoolClassId' => $schoolClass->id,
+            'academic_year_id' => $academicYear->id,
             'period' => $schoolClass->period,
             'fatherName' => 'Manuel António',
             'motherName' => 'Maria Manuel',

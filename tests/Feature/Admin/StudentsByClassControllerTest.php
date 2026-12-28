@@ -100,7 +100,7 @@ class StudentsByClassControllerTest extends TestCase
             'class_level_id' => $classLevel->classLevelId,
             'period' => 'manhã',
         ]);
-        $academicYear = AcademicYear::create(['designation' => '2026/2027']);
+        $academicYear = AcademicYear::query()->firstOrCreate(['designation' => '2026/2027']);
         TeachingAssignment::create([
             'professor_id' => $professor->id,
             'subject_id' => $subject->id,

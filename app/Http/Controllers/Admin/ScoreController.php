@@ -118,6 +118,13 @@ class ScoreController extends Controller
                 ->withErrors(['registration_id' => 'O aluno não pertence à turma desta atribuição.']);
         }
 
+        if ($registration->academic_year_id !== null
+            && (int) $registration->academic_year_id !== (int) $teachingAssignment->academic_year_id) {
+            return back()
+                ->withInput()
+                ->withErrors(['registration_id' => 'O aluno não pertence ao ano lectivo desta atribuição.']);
+        }
+
         Score::create($validated);
 
         return $this->scoresPage($validated['teaching_assignment_id'], $validated['trimester'])

@@ -168,7 +168,7 @@ class GradeSheetControllerTest extends TestCase
     private function createGradeSheetData(): array
     {
         $course = Course::create(['courseCode' => 'INF', 'courseName' => 'Informática']);
-        $academicYear = AcademicYear::create(['designation' => '2026/2027']);
+        $academicYear = AcademicYear::query()->firstOrCreate(['designation' => '2026/2027']);
         $classLevel = ClassLevel::create(['classLevelName' => '10.ª Classe']);
         $nextClassLevel = ClassLevel::create(['classLevelName' => '11.ª Classe']);
         $schoolClass = SchoolClass::create([

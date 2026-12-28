@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Models\AcademicYear;
 use App\Models\ClassLevel;
 use App\Models\Course;
 use App\Models\Room;
@@ -18,6 +19,7 @@ class SchoolClassSeeder extends Seeder
         $course = Course::query()->where('courseCode', 'INF')->firstOrFail();
         $classLevel = ClassLevel::query()->where('classLevelName', '10.ª Classe')->firstOrFail();
         $room = Room::query()->where('designation', 'Sala 01')->firstOrFail();
+        $academicYear = AcademicYear::query()->where('designation', '2026/2027')->firstOrFail();
 
         foreach ([
             ['className' => '10.ª A', 'period' => 'manha'],
@@ -30,6 +32,7 @@ class SchoolClassSeeder extends Seeder
                     'course_id' => $course->id,
                     'room_id' => $room->room_id,
                     'class_level_id' => $classLevel->classLevelId,
+                    'academic_year_id' => $academicYear->id,
                 ])->getAttributes()
             );
         }

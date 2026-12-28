@@ -293,16 +293,15 @@
                                         @endif
                                     </div>
 
-                                    {{-- Turma --}}
+                                    {{-- Classe --}}
                                     <div class="col-md-6">
-                                        <label for="schoolClass" class="form-label">Turma</label>
-                                        <select id="schoolClass" name="schoolClassId" class="form-select" required>
-                                            <option value="">Selecione uma turma</option>
-                                            @foreach ($schoolClasses as $schoolClass)
-                                                <option value="{{ $schoolClass->id }}"
-                                                    data-course="{{ $schoolClass->course_id }}"
-                                                    @selected(old('schoolClassId') == $schoolClass->id)>
-                                                    {{ $schoolClass->className }}
+                                        <label for="class_level_id" class="form-label">Classe</label>
+                                        <select id="class_level_id" name="class_level_id" class="form-select" required>
+                                            <option value="">Selecione uma classe</option>
+                                            @foreach ($classLevels as $classLevel)
+                                                <option value="{{ $classLevel->classLevelId }}"
+                                                    @selected(old('class_level_id') == $classLevel->classLevelId)>
+                                                    {{ $classLevel->classLevelName }}
                                                 </option>
                                             @endforeach
                                         </select>

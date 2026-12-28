@@ -32,7 +32,9 @@ class EnrollmentFactory extends Factory
             throw new RuntimeException('É necessário existir pelo menos um curso para criar inscrições.');
         }
 
-        $academicYearId = AcademicYear::query()->latest('id')->value('id');
+        $academicYearId = AcademicYear::query()
+            ->where('designation', '2026/2027')
+            ->value('id');
 
         if ($academicYearId === null) {
             throw new RuntimeException('É necessário existir um ano lectivo para criar inscrições.');

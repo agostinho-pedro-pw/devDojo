@@ -464,7 +464,9 @@ class StudentPortalTest extends TestCase
             'courseName' => 'Curso '.$suffix,
         ]);
         $classLevel = ClassLevel::create(['classLevelName' => '10.ª Classe']);
-        $academicYear = AcademicYear::create(['designation' => $year]);
+        $academicYear = $year === '2026/2027'
+            ? AcademicYear::query()->firstOrCreate(['designation' => $year])
+            : AcademicYear::create(['designation' => $year]);
         $subject = Subject::create([
             'name' => 'Disciplina '.$suffix,
             'code' => 'MAT-'.$suffix,

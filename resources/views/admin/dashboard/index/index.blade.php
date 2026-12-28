@@ -72,13 +72,7 @@
 
                 <div class="dashboard-row">
                     <div class="dashboard-grid dashboard-stats-grid">
-                        @foreach ([
-                            ['label' => 'Total de inscrições', 'value' => $totalEnrollments, 'icon' => 'bi-person-plus', 'color' => 'warning'],
-                            ['label' => 'Matriculados', 'value' => $totalRegistrations, 'icon' => 'bi-people-fill', 'color' => 'primary'],
-                            ['label' => 'Cursos', 'value' => $totalCourses, 'icon' => 'bi-book-half', 'color' => 'success'],
-                            ['label' => 'Turmas', 'value' => $totalSchoolClasses, 'icon' => 'bi-award', 'color' => 'info'],
-                            ['label' => 'Professores', 'value' => $totalProfessors, 'icon' => 'bi-person-badge', 'color' => 'secondary'],
-                        ] as $statistic)
+                        @foreach ([['label' => 'Total de inscrições', 'value' => $totalEnrollments, 'icon' => 'bi-person-plus', 'color' => 'warning'], ['label' => 'Matriculados', 'value' => $totalRegistrations, 'icon' => 'bi-people-fill', 'color' => 'primary'], ['label' => 'Cursos', 'value' => $totalCourses, 'icon' => 'bi-book-half', 'color' => 'success'], ['label' => 'Turmas', 'value' => $totalSchoolClasses, 'icon' => 'bi-award', 'color' => 'info'], ['label' => 'Professores', 'value' => $totalProfessors, 'icon' => 'bi-person-badge', 'color' => 'secondary']] as $statistic)
                             <div class="dashboard-card">
                                 <div class="dashboard-card-body text-center">
                                     <div class="mb-3">
@@ -87,7 +81,8 @@
                                             <i class="bi {{ $statistic['icon'] }}" style="font-size: 24px;"></i>
                                         </div>
                                     </div>
-                                    <div class="stat-value text-{{ $statistic['color'] }} fw-bold mb-1" style="font-size: 2rem;">
+                                    <div class="stat-value text-{{ $statistic['color'] }} fw-bold mb-1"
+                                        style="font-size: 2rem;">
                                         {{ $statistic['value'] > 0 ? $statistic['value'] : 'Sem dados' }}
                                     </div>
                                     <div class="stat-label text-muted">{{ $statistic['label'] }}</div>
@@ -161,7 +156,7 @@
                     </div>
                 </div>
 
-                <div class="dashboard-row">
+                {{-- <div class="dashboard-row">
                     <div class="dashboard-grid dashboard-lists-grid">
                         <div class="dashboard-card">
                             <div class="dashboard-card-header">
@@ -170,13 +165,16 @@
                             <div class="dashboard-card-body">
                                 <div class="list-group list-group-flush">
                                     @forelse ($recentEnrollments as $enrollment)
-                                        <div class="list-group-item d-flex align-items-center justify-content-between gap-3 px-0 py-3">
+                                        <div
+                                            class="list-group-item d-flex align-items-center justify-content-between gap-3 px-0 py-3">
                                             <div class="min-w-0">
                                                 <h6 class="mb-1 text-break">{{ $enrollment['name'] }}</h6>
-                                                <small class="text-muted">{{ $enrollment['code'] }} · {{ $enrollment['course'] }}</small>
+                                                <small class="text-muted">{{ $enrollment['code'] }} ·
+                                                    {{ $enrollment['course'] }}</small>
                                                 <div class="small text-muted">{{ $enrollment['createdAt'] }}</div>
                                             </div>
-                                            <span class="badge bg-{{ $enrollment['statusClass'] }} text-nowrap">{{ $enrollment['status'] }}</span>
+                                            <span
+                                                class="badge bg-{{ $enrollment['statusClass'] }} text-nowrap">{{ $enrollment['status'] }}</span>
                                         </div>
                                     @empty
                                         <p class="text-muted mb-0">Sem dados</p>
@@ -195,13 +193,17 @@
                                         <div class="d-flex justify-content-between align-items-start gap-3 mb-2">
                                             <div>
                                                 <h6 class="mb-1">{{ $schoolClass['name'] }}</h6>
-                                                <small class="text-muted">{{ $schoolClass['course'] }} · {{ $schoolClass['room'] }}</small>
+                                                <small class="text-muted">{{ $schoolClass['course'] }} ·
+                                                    {{ $schoolClass['room'] }}</small>
                                             </div>
-                                            <span class="small text-nowrap">{{ $schoolClass['registrations'] }}/{{ $schoolClass['capacity'] }}</span>
+                                            <span
+                                                class="small text-nowrap">{{ $schoolClass['registrations'] }}/{{ $schoolClass['capacity'] }}</span>
                                         </div>
                                         <div class="progress" role="progressbar" aria-label="Ocupação da turma"
-                                            aria-valuenow="{{ $schoolClass['occupancyPercentage'] }}" aria-valuemin="0" aria-valuemax="100">
-                                            <div class="progress-bar bg-warning" style="width: {{ $schoolClass['occupancyPercentage'] }}%"></div>
+                                            aria-valuenow="{{ $schoolClass['occupancyPercentage'] }}" aria-valuemin="0"
+                                            aria-valuemax="100">
+                                            <div class="progress-bar bg-warning"
+                                                style="width: {{ $schoolClass['occupancyPercentage'] }}%"></div>
                                         </div>
                                     </div>
                                 @empty
@@ -225,7 +227,8 @@
                                             @forelse ($pendingEnrollments as $enrollment)
                                                 <div class="list-group-item px-0 py-2">
                                                     <div class="fw-semibold">{{ $enrollment['name'] }}</div>
-                                                    <small class="text-muted">{{ $enrollment['code'] }} · {{ $enrollment['course'] }}</small>
+                                                    <small class="text-muted">{{ $enrollment['code'] }} ·
+                                                        {{ $enrollment['course'] }}</small>
                                                 </div>
                                             @empty
                                                 <p class="text-muted mb-0">Sem dados</p>
@@ -240,12 +243,15 @@
                                         </h6>
                                         <div class="list-group list-group-flush">
                                             @forelse ($pendingPayments as $payment)
-                                                <div class="list-group-item d-flex justify-content-between align-items-start gap-2 px-0 py-2">
+                                                <div
+                                                    class="list-group-item d-flex justify-content-between align-items-start gap-2 px-0 py-2">
                                                     <div>
                                                         <div class="fw-semibold">{{ $payment['name'] }}</div>
-                                                        <small class="text-muted">{{ $payment['code'] }} · {{ $payment['course'] }}</small>
+                                                        <small class="text-muted">{{ $payment['code'] }} ·
+                                                            {{ $payment['course'] }}</small>
                                                     </div>
-                                                    <span class="badge bg-{{ $payment['status']['class'] }} text-nowrap">{{ $payment['status']['label'] }}</span>
+                                                    <span
+                                                        class="badge bg-{{ $payment['status']['class'] }} text-nowrap">{{ $payment['status']['label'] }}</span>
                                                 </div>
                                             @empty
                                                 <p class="text-muted mb-0">Sem dados</p>
@@ -263,7 +269,8 @@
                             <div class="dashboard-card-body">
                                 <div class="list-group list-group-flush">
                                     @forelse ($registrationsByGender as $genderCount)
-                                        <div class="list-group-item d-flex justify-content-between align-items-center px-0 py-3">
+                                        <div
+                                            class="list-group-item d-flex justify-content-between align-items-center px-0 py-3">
                                             <span>{{ $genderCount['gender'] }}</span>
                                             <strong>{{ $genderCount['total'] }}</strong>
                                         </div>
@@ -274,7 +281,7 @@
                             </div>
                         </div>
                     </div>
-                </div>
+                </div> --}}
             </div>
         </main>
 
@@ -315,9 +322,20 @@
                     options: {
                         responsive: true,
                         maintainAspectRatio: false,
-                        plugins: { legend: { display: false } },
+                        plugins: {
+                            legend: {
+                                display: false
+                            }
+                        },
                         scales: {
-                            y: { beginAtZero: true, max: 20, title: { display: true, text: 'Média (0–20)' } }
+                            y: {
+                                beginAtZero: true,
+                                max: 20,
+                                title: {
+                                    display: true,
+                                    text: 'Média (0–20)'
+                                }
+                            }
                         }
                     }
                 });
@@ -341,9 +359,20 @@
                     options: {
                         responsive: true,
                         maintainAspectRatio: false,
-                        plugins: { legend: { position: 'bottom' } },
+                        plugins: {
+                            legend: {
+                                position: 'bottom'
+                            }
+                        },
                         scales: {
-                            y: { beginAtZero: true, max: 20, title: { display: true, text: 'Média (0–20)' } }
+                            y: {
+                                beginAtZero: true,
+                                max: 20,
+                                title: {
+                                    display: true,
+                                    text: 'Média (0–20)'
+                                }
+                            }
                         }
                     }
                 });
@@ -364,8 +393,19 @@
                     options: {
                         responsive: true,
                         maintainAspectRatio: false,
-                        plugins: { legend: { display: false } },
-                        scales: { y: { beginAtZero: true, ticks: { precision: 0 } } }
+                        plugins: {
+                            legend: {
+                                display: false
+                            }
+                        },
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                ticks: {
+                                    precision: 0
+                                }
+                            }
+                        }
                     }
                 });
             }
@@ -385,8 +425,19 @@
                     options: {
                         responsive: true,
                         maintainAspectRatio: false,
-                        plugins: { legend: { display: false } },
-                        scales: { y: { beginAtZero: true, ticks: { precision: 0 } } }
+                        plugins: {
+                            legend: {
+                                display: false
+                            }
+                        },
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                ticks: {
+                                    precision: 0
+                                }
+                            }
+                        }
                     }
                 });
             }

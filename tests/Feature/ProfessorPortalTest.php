@@ -282,7 +282,7 @@ class ProfessorPortalTest extends TestCase
     {
         $course = Course::create(['courseCode' => 'PORTAL', 'courseName' => 'Curso Portal']);
         $classLevel = ClassLevel::create(['classLevelName' => '10.ª Classe']);
-        $academicYear = AcademicYear::create(['designation' => '2026/2027']);
+        $academicYear = AcademicYear::query()->firstOrCreate(['designation' => '2026/2027']);
         $subject = Subject::create(['name' => 'Disciplina do Professor', 'code' => 'PORTAL-OWN']);
         $otherSubject = Subject::create(['name' => 'Disciplina Alheia', 'code' => 'PORTAL-OTHER']);
         $professorUser = User::factory()->create([

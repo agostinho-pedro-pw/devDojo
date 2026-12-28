@@ -127,6 +127,18 @@ $periods = ['manhã', 'tarde', 'noite'];
                             </div>
 
                             <div class="col-md-6">
+                                <label for="academic_year_id" class="form-label">Ano lectivo</label>
+                                <select class="form-select" name="academic_year_id" id="academic_year_id" required>
+                                    @foreach ($academicYears as $academicYear)
+                                        <option value="{{ $academicYear->id }}"
+                                            @selected(old('academic_year_id', $academicYears->first()?->id) == $academicYear->id)>
+                                            {{ $academicYear->designation }}
+                                        </option>
+                                    @endforeach
+                                </select>
+                            </div>
+
+                            <div class="col-md-6">
                                 <label for="room_id" class="form-label">Sala</label>
                                 <select class="form-select" id="room_id" name="room_id">
                                     <option value="">Selecione uma sala</option>

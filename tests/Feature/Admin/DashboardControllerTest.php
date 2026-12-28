@@ -27,7 +27,7 @@ class DashboardControllerTest extends TestCase
     public function test_dashboard_uses_only_current_academic_year_data(): void
     {
         $previousAcademicYear = AcademicYear::create(['designation' => '2025/2026']);
-        $currentAcademicYear = AcademicYear::create(['designation' => '2026/2027']);
+        $currentAcademicYear = AcademicYear::query()->firstOrCreate(['designation' => '2026/2027']);
         $currentCourse = Course::create([
             'courseCode' => 'INF',
             'courseName' => 'Informática',
@@ -175,7 +175,7 @@ class DashboardControllerTest extends TestCase
 
     public function test_dashboard_shows_only_the_five_most_recent_applications(): void
     {
-        $academicYear = AcademicYear::create(['designation' => '2026/2027']);
+        $academicYear = AcademicYear::query()->firstOrCreate(['designation' => '2026/2027']);
 
         foreach (range(1, 6) as $number) {
             Enrollment::create([
@@ -205,7 +205,7 @@ class DashboardControllerTest extends TestCase
 
     public function test_dashboard_averages_legacy_mac_and_npt_scores(): void
     {
-        $academicYear = AcademicYear::create(['designation' => '2026/2027']);
+        $academicYear = AcademicYear::query()->firstOrCreate(['designation' => '2026/2027']);
         $course = Course::create([
             'courseCode' => 'INF',
             'courseName' => 'Informática',

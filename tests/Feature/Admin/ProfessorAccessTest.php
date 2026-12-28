@@ -33,7 +33,7 @@ class ProfessorAccessTest extends TestCase
             'class_level_id' => $classLevel->classLevelId,
             'period' => 'manhã',
         ]);
-        $academicYear = AcademicYear::create(['designation' => '2026/2027']);
+        $academicYear = AcademicYear::query()->firstOrCreate(['designation' => '2026/2027']);
         $subject = Subject::create(['name' => 'Matemática', 'code' => 'MAT']);
         $professor = Professor::create([
             'subject_id' => $subject->id,
@@ -319,7 +319,7 @@ class ProfessorAccessTest extends TestCase
         ]);
         $course = Course::create(['courseCode' => 'INF', 'courseName' => 'Informática']);
         $classLevel = ClassLevel::create(['classLevelName' => '10.ª Classe']);
-        $academicYear = AcademicYear::create(['designation' => '2026/2027']);
+        $academicYear = AcademicYear::query()->firstOrCreate(['designation' => '2026/2027']);
         $ownSubject = Subject::create(['name' => 'Matemática', 'code' => 'MAT']);
         $otherSubject = Subject::create(['name' => 'Português', 'code' => 'POR']);
         $professor = Professor::create([

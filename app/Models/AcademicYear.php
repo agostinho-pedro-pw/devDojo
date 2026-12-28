@@ -17,6 +17,21 @@ class AcademicYear extends Model
 
     public function registrations(): HasMany
     {
-        return $this->hasMany(Registration::class, 'academicYearId', 'id');
+        return $this->hasMany(Registration::class);
+    }
+
+    public function schoolClasses(): HasMany
+    {
+        return $this->hasMany(SchoolClass::class);
+    }
+
+    public function teachingAssignments(): HasMany
+    {
+        return $this->hasMany(TeachingAssignment::class);
+    }
+
+    public function yearResults(): HasMany
+    {
+        return $this->hasMany(YearResult::class);
     }
 }

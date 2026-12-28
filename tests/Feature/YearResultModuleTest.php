@@ -171,7 +171,7 @@ class YearResultModuleTest extends TestCase
     private function createAcademicData(): array
     {
         $course = Course::create(['courseCode' => 'INF', 'courseName' => 'Informática']);
-        $academicYear = AcademicYear::create(['designation' => '2026/2027']);
+        $academicYear = AcademicYear::query()->firstOrCreate(['designation' => '2026/2027']);
         $nextAcademicYear = AcademicYear::create(['designation' => '2027/2028']);
         $subjects = [
             Subject::create(['name' => 'Matemática', 'code' => 'MAT']),

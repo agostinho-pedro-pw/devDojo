@@ -17,6 +17,7 @@ class SchoolClass extends Model
         'period',
         'room_id',
         'class_level_id',
+        'academic_year_id',
     ];
 
     // Cada turma pertence a um curso.
@@ -47,5 +48,10 @@ class SchoolClass extends Model
     public function yearResults(): HasMany
     {
         return $this->hasMany(YearResult::class, 'school_class_id');
+    }
+
+    public function academicYear(): BelongsTo
+    {
+        return $this->belongsTo(AcademicYear::class);
     }
 }

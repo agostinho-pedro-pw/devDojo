@@ -42,7 +42,10 @@ class TeachingAssignmentFactory extends Factory
             ->where('subject_id', $curriculum->subject_id)
             ->inRandomOrder()
             ->value('id');
-        $academicYearId = AcademicYear::query()->latest('id')->value('id');
+        $academicYearId = AcademicYear::query()
+            ->where('designation', '2026/2027')
+            ->value('id')
+            ?? AcademicYear::factory()->create()->id;
 
         if ($professorId === null || $academicYearId === null) {
             throw new RuntimeException('É necessário existir professor e ano lectivo para criar atribuições.');

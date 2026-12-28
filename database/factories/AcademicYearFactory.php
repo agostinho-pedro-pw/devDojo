@@ -17,10 +17,8 @@ class AcademicYearFactory extends Factory
      */
     public function definition(): array
     {
-        $year = fake()->unique()->numberBetween(2025, 2035);
-
         return [
-            'designation' => $year.'/'.($year + 1),
+            'designation' => '2026/2027',
         ];
     }
 }
