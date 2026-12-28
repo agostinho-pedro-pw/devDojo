@@ -382,14 +382,16 @@
             }
 
             if (document.getElementById('applicationsByCourseChart')) {
+                const courseColors = ['#4361EE', '#10B981', '#F59E0B', '#8B5CF6', '#EF4444', '#6B7280'];
+
                 new Chart(document.getElementById('applicationsByCourseChart'), {
-                    type: 'pie',
+                    type: 'doughnut',
                     data: {
                         labels: applicationsByCourseData.labels,
                         datasets: [{
                             data: applicationsByCourseData.values,
                             backgroundColor: applicationsByCourseData.labels.map((_, index) =>
-                                `hsl(${(index * 137.508) % 360}, 70%, 55%)`
+                                courseColors[index % courseColors.length]
                             ),
                             borderWidth: 2,
                             borderColor: '#fff'
