@@ -78,7 +78,7 @@
                                     <div class="mb-3">
                                         <div class="stat-icon-large bg-{{ $statistic['color'] }} bg-opacity-10 rounded-circle d-flex align-items-center justify-content-center mx-auto"
                                             style="width: 60px; height: 60px;">
-                                            <i class="bi {{ $statistic['icon'] }}" style="font-size: 24px;"></i>
+                                            <i class="bi {{ $statistic['icon'] }} text-{{ $statistic['color'] }}" style="font-size: 24px;"></i>
                                         </div>
                                     </div>
                                     <div class="stat-value text-{{ $statistic['color'] }} fw-bold mb-1"
