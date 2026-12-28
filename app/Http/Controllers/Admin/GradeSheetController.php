@@ -4,6 +4,8 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\AcademicYear;
+use App\Models\ClassLevel;
+use App\Models\Course;
 use App\Models\Curriculum;
 use App\Models\Registration;
 use App\Models\SchoolClass;
@@ -14,6 +16,7 @@ use App\Models\YearResult;
 use App\Services\YearResultCalculator;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Contracts\View\View;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
@@ -48,8 +51,12 @@ class GradeSheetController extends Controller
      *     academicYears: EloquentCollection<int, AcademicYear>,
      *     academicYear: AcademicYear|null,
      *     schoolClasses: EloquentCollection<int, SchoolClass>,
+     *     courses: EloquentCollection<int, Course>,
+     *     classLevels: EloquentCollection<int, ClassLevel>,
      *     selectedSchoolClass: SchoolClass|null,
      *     academicYearId: string,
+     *     courseId: string,
+     *     classLevelId: string,
      *     schoolClassId: string,
      *     period: string,
      *     periodLabel: string,
@@ -78,11 +85,9 @@ class GradeSheetController extends Controller
 
         $requiredOrNullable = $required ? 'required' : 'nullable';
         $filters = $request->validate([
-            'academic_year_id' => [
-                $requiredOrNullable,
-                'integer',
-                Rule::exists('academic_years', 'id'),
-            ],
+            'academic_year_id' => [$requiredOrNullable, 'integer', Rule::exists('academic_years', 'id')],
+            'course_id' => ['nullable', 'integer', Rule::exists('courses', 'id')],
+            'class_level_id' => ['nullable', 'integer', Rule::exists('class_levels', 'classLevelId')],
             'school_class_id' => [
                 $requiredOrNullable,
                 'integer',
@@ -95,9 +100,14 @@ class GradeSheetController extends Controller
             ],
         ]);
 
-        $academicYearId = (string) ($filters['academic_year_id'] ?? '');
+        $defaultAcademicYearId = AcademicYear::query()
+            ->where('designation', '2026/2027')
+            ->value('id');
+        $academicYearId = (string) ($filters['academic_year_id'] ?? $defaultAcademicYearId ?? '');
+        $courseId = (string) ($filters['course_id'] ?? '');
+        $classLevelId = (string) ($filters['class_level_id'] ?? '');
         $schoolClassId = (string) ($filters['school_class_id'] ?? '');
-        $period = (string) ($filters['period'] ?? '');
+        $period = (string) ($filters['period'] ?? 'final');
         $academicYearsQuery = AcademicYear::query();
         if ($professorId !== null) {
             $academicYearsQuery->whereIn(
@@ -114,30 +124,13 @@ class GradeSheetController extends Controller
             abort(403);
         }
 
-        $schoolClassIds = collect();
-
-        if ($academicYearId !== '') {
-            $assignmentsQuery = TeachingAssignment::query()
-                ->where('academic_year_id', $academicYearId);
-
-            if ($professorId !== null) {
-                $assignmentsQuery->where('professor_id', $professorId);
-            }
-
-            $schoolClassIds = $assignmentsQuery->distinct()->pluck('school_class_id');
-
-            if ($professorId === null) {
-                $schoolClassIds = $schoolClassIds
-                    ->merge(
-                        YearResult::query()
-                            ->where('academic_year_id', $academicYearId)
-                            ->distinct()
-                            ->pluck('school_class_id')
-                    )
-                    ->unique()
-                    ->values();
-            }
-        }
+        $schoolClassIds = $professorId === null || $academicYearId === ''
+            ? collect()
+            : TeachingAssignment::query()
+                ->where('professor_id', $professorId)
+                ->where('academic_year_id', $academicYearId)
+                ->distinct()
+                ->pluck('school_class_id');
 
         if ($professorId !== null && $schoolClassId !== ''
             && ! $schoolClassIds->contains((int) $schoolClassId)) {
@@ -145,7 +138,13 @@ class GradeSheetController extends Controller
         }
 
         $schoolClasses = SchoolClass::query()
-            ->whereIn('id', $schoolClassIds)
+            ->where('academic_year_id', $academicYearId)
+            ->when(
+                $professorId !== null,
+                fn (Builder $query) => $query->whereIn('id', $schoolClassIds)
+            )
+            ->when($courseId !== '', fn (Builder $query) => $query->where('course_id', $courseId))
+            ->when($classLevelId !== '', fn (Builder $query) => $query->where('class_level_id', $classLevelId))
             ->with(['course', 'classLevel'])
             ->orderBy('className')
             ->get();
@@ -185,21 +184,20 @@ class GradeSheetController extends Controller
                 ->where('academic_year_id', $academicYear->id)
                 ->where('school_class_id', $selectedSchoolClass->id)
                 ->get();
-
-            // O year_results conserva a turma e os alunos depois da promoção para o ano seguinte.
-            if ($yearResults->isNotEmpty()) {
-                $registrations = Registration::withTrashed()
-                    ->whereIn('id', $yearResults->pluck('registration_id'))
-                    ->orderBy('fullName')
-                    ->orderBy('studentId')
-                    ->get();
-            } else {
-                $registrations = Registration::query()
-                    ->where('schoolClassId', $selectedSchoolClass->id)
-                    ->orderBy('fullName')
-                    ->orderBy('studentId')
-                    ->get();
-            }
+            $registrationIds = $yearResults->pluck('registration_id')
+                ->merge(
+                    Registration::query()
+                        ->where('schoolClassId', $selectedSchoolClass->id)
+                        ->where('academic_year_id', $academicYear->id)
+                        ->pluck('id')
+                )
+                ->unique()
+                ->values();
+            $registrations = Registration::withTrashed()
+                ->whereIn('id', $registrationIds)
+                ->orderBy('fullName')
+                ->orderBy('studentId')
+                ->get();
 
             $calculations = $calculator->calculateForClass(
                 new EloquentCollection($registrations->all()),
@@ -254,9 +252,11 @@ class GradeSheetController extends Controller
                         'final_average' => $subjectCalculation['final_average'] ?? 0.0,
                     ];
                 });
-                $result = $yearResultsByRegistration->get($registration->id)?->result
-                    ?? $calculation['result']
-                    ?? YearResult::INCOMPLETE;
+                $yearResult = $yearResultsByRegistration->get($registration->id);
+                $calculatedResult = $calculation['result'] ?? YearResult::INCOMPLETE;
+                $result = $calculatedResult === YearResult::INCOMPLETE
+                    ? YearResult::INCOMPLETE
+                    : ($yearResult?->confirmed_at !== null ? $yearResult->result : $calculatedResult);
 
                 return [
                     'registration' => $registration,
@@ -278,8 +278,12 @@ class GradeSheetController extends Controller
             'academicYears' => $academicYears,
             'academicYear' => $academicYear,
             'schoolClasses' => $schoolClasses,
+            'courses' => Course::query()->orderBy('courseName')->get(),
+            'classLevels' => ClassLevel::query()->orderBy('classLevelName')->get(),
             'selectedSchoolClass' => $selectedSchoolClass,
             'academicYearId' => $academicYearId,
+            'courseId' => $courseId,
+            'classLevelId' => $classLevelId,
             'schoolClassId' => $schoolClassId,
             'period' => $period,
             'periodLabel' => [
@@ -294,7 +298,7 @@ class GradeSheetController extends Controller
             'resultLabels' => [
                 YearResult::APPROVED => 'Aprovado',
                 YearResult::FAILED => 'Reprovado',
-                YearResult::INCOMPLETE => 'Incompleto',
+                YearResult::INCOMPLETE => 'Em curso',
             ],
             'schoolName' => 'sgSchool',
         ];

@@ -66,6 +66,70 @@ class GradeSheetControllerTest extends TestCase
             ->assertSee('Média');
     }
 
+    public function test_grade_sheet_defaults_to_2026_classes_filtered_by_course_and_class_level(): void
+    {
+        $data = $this->createGradeSheetData();
+        $classWithoutAssignments = SchoolClass::create([
+            'className' => '10.ª B',
+            'course_id' => $data['schoolClass']->course_id,
+            'class_level_id' => $data['schoolClass']->class_level_id,
+            'period' => 'tarde',
+            'academic_year_id' => $data['academicYear']->id,
+        ]);
+        $otherClassLevel = ClassLevel::create(['classLevelName' => '11.ª Classe']);
+        $otherClass = SchoolClass::create([
+            'className' => '11.ª A',
+            'course_id' => $data['schoolClass']->course_id,
+            'class_level_id' => $otherClassLevel->classLevelId,
+            'period' => 'manhã',
+            'academic_year_id' => $data['academicYear']->id,
+        ]);
+
+        $this->get(route('gradeSheet.index', [
+            'course_id' => $data['schoolClass']->course_id,
+            'class_level_id' => $data['schoolClass']->class_level_id,
+        ]))
+            ->assertOk()
+            ->assertViewHas('academicYearId', (string) $data['academicYear']->id)
+            ->assertViewHas(
+                'schoolClasses',
+                fn ($classes) => $classes->modelKeys() === [
+                    $data['schoolClass']->id,
+                    $classWithoutAssignments->id,
+                ]
+            )
+            ->assertDontSee($otherClass->className);
+    }
+
+    public function test_grade_sheet_explains_when_no_classes_match_the_filters(): void
+    {
+        $data = $this->createGradeSheetData();
+        $otherClassLevel = ClassLevel::create(['classLevelName' => '12.ª Classe']);
+
+        $this->get(route('gradeSheet.index', [
+            'class_level_id' => $otherClassLevel->classLevelId,
+        ]))
+            ->assertOk()
+            ->assertSee('Não existem turmas para o ano lectivo e os filtros seleccionados.');
+    }
+
+    public function test_selecting_a_class_without_a_period_shows_its_final_averages(): void
+    {
+        $data = $this->createGradeSheetData();
+        $registration = $this->createRegistration($data['schoolClass'], 'AL-009', 'Ana');
+        $this->createScores($registration, $data['assignment'], 12, 14, 13);
+
+        $this->get(route('gradeSheet.index', [
+            'academic_year_id' => $data['academicYear']->id,
+            'school_class_id' => $data['schoolClass']->id,
+        ]))
+            ->assertOk()
+            ->assertSee('Pauta final')
+            ->assertSee('Matemática')
+            ->assertSee('13,00')
+            ->assertSee('Aprovado');
+    }
+
     public function test_final_grade_sheet_uses_historical_results_for_promoted_students(): void
     {
         $data = $this->createGradeSheetData();
@@ -111,10 +175,10 @@ class GradeSheetControllerTest extends TestCase
             ->assertSee('13,00')
             ->assertSee('Aprovado')
             ->assertSee('Reprovado')
-            ->assertSee('Incompleto')
+            ->assertSee('Em curso')
             ->assertSee('Total de aprovados: 1')
             ->assertSee('Total de reprovados: 1')
-            ->assertSee('Total de incompletos: 1');
+            ->assertSee('Total de alunos em curso: 1');
     }
 
     public function test_grade_sheet_shows_missing_scores_and_highlights_scores_below_ten(): void
@@ -176,12 +240,14 @@ class GradeSheetControllerTest extends TestCase
             'course_id' => $course->id,
             'class_level_id' => $classLevel->classLevelId,
             'period' => 'manhã',
+            'academic_year_id' => $academicYear->id,
         ]);
         $nextClass = SchoolClass::create([
             'className' => '11.ª A',
             'course_id' => $course->id,
             'class_level_id' => $nextClassLevel->classLevelId,
             'period' => 'manhã',
+            'academic_year_id' => $academicYear->id,
         ]);
         $subject = Subject::create(['name' => 'Matemática', 'code' => 'MAT']);
         Curriculum::create([
@@ -215,6 +281,7 @@ class GradeSheetControllerTest extends TestCase
             'studentId' => $studentId,
             'courseId' => $schoolClass->course_id,
             'schoolClassId' => $schoolClass->id,
+            'academic_year_id' => $schoolClass->academic_year_id,
             'gender' => 'Feminino',
         ]);
     }

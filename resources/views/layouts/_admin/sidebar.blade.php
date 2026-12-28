@@ -375,7 +375,7 @@
                 @endif
 
                 @if (auth()->user()->role === 'admin')
-                <li class="nav-item">
+                <li class="nav-item d-none">
                     <a class="nav-link {{ request()->routeIs('yearResults.*') ? 'active' : '' }}"
                         href="{{ route('yearResults.index') }}">
                         <i class="bi bi-award"></i>
