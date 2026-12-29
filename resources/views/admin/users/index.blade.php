@@ -190,7 +190,7 @@
                         <p class="fw-semibold mb-0">Ainda não existem utilizadores.</p>
                     </div>
                 @else
-                    <div class="table-responsive">
+                    <div class="table-responsive admin-entity-list-container">
                         <table class="table table-custom table-hover align-middle mb-0" id="userTable">
                             <thead>
                                 <tr>

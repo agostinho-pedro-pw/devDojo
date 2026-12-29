@@ -197,7 +197,7 @@
             </div>
 
             {{-- 3) Contentor da tabela (só a tabela) --}}
-            <div class="dashboard-card">
+            <div class="dashboard-card admin-entity-list-container">
                 {{-- Estado vazio: quando não há turmas --}}
                 @if ($schoolClasses->isEmpty())
                 <div class="py-4 text-center text-muted">Nenhuma turma encontrada.</div>

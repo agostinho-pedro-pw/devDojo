@@ -90,7 +90,7 @@
                             <input type="hidden" name="teaching_assignment_id" value="{{ $selectedAssignment->id }}">
                             <input type="hidden" name="date" value="{{ $date }}">
 
-                            <div class="table-responsive">
+                            <div class="table-responsive admin-entity-list-container">
                                 <table class="table table-hover align-middle mb-0">
                                     <thead>
                                         <tr>

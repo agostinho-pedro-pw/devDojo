@@ -42,3 +42,33 @@
     background-color: #dc3545;
     color: #fff;
 }
+
+.admin-entity-list-container {
+    box-sizing: border-box;
+    overflow-x: auto;
+    padding: 0.75rem !important;
+}
+
+.admin-entity-list-container table.table {
+    font-size: 0.9375rem;
+    line-height: 1.45;
+    width: 100%;
+}
+
+.admin-entity-list-container table.table > :not(caption) > * > * {
+    padding: 0.75rem 0.875rem !important;
+}
+
+.admin-entity-list-container table.table > tbody > tr:nth-of-type(odd) > * {
+    --bs-table-bg: #fff;
+}
+
+.admin-entity-list-container table.table > tbody > tr:nth-of-type(even) > * {
+    --bs-table-bg: #f3f4f6;
+}
+
+@media (max-width: 767.98px) {
+    .admin-entity-list-container {
+        padding: 0.5rem !important;
+    }
+}

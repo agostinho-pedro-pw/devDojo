@@ -5,7 +5,6 @@
 @section('language', 'pt-PT')
 
 @section('head')
-
     <link rel="icon" type="image/x-icon" href="{{ asset('favicon.ico') }}">
     <script type="module" crossorigin src="{{ asset('dashboard/assets/dist/assets/main-ZZRh_wak.js') }}"></script>
     <link rel="stylesheet" crossorigin href="{{ asset('dashboard/assets/dist/assets/main-BV-wpnXD.css') }}">
@@ -404,7 +403,7 @@
 
                             <p class="print-only px-4 pt-3 mb-0 fw-semibold" id="printSummary"></p>
 
-                            <div class="dashboard-card-body p-0">
+                            <div class="dashboard-card-body p-0 admin-entity-list-container">
 
                                 @if ($enrollments->isEmpty())
 

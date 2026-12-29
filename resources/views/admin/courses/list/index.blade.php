@@ -201,7 +201,7 @@
             </div>
 
             {{-- 3) Contentor da tabela (só a tabela) --}}
-            <div class="dashboard-card">
+            <div class="dashboard-card admin-entity-list-container">
                 <!-- caso n houver nenhum curso-->
                 @if ($courses->isEmpty())
                 <div class="px-4 py-5 text-center text-muted">

@@ -203,7 +203,7 @@
                         {{-- Resumo que só aparece na impressão --}}
                         <p class="print-only px-4 pt-3 mb-0 fw-semibold" id="printSummary"></p>
 
-                        <div class="dashboard-card-body p-0">
+                        <div class="dashboard-card-body p-0 admin-entity-list-container">
                             @if ($registrations->isEmpty())
                             <div class="px-4 py-5 text-center text-muted">
                                 <i class="bi bi-inbox fs-2 d-block mb-2" aria-hidden="true"></i>

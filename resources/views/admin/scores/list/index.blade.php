@@ -84,7 +84,7 @@
                     </div>
                 </div>
 
-                <div class="dashboard-card" id="scores-table">
+                <div class="dashboard-card admin-entity-list-container" id="scores-table">
                     <div class="table-responsive">
                         <table class="table table-hover align-middle mb-0">
                             <thead>

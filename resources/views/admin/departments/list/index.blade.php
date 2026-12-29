@@ -200,6 +200,7 @@
                     </div>
                 </div>
 
+                <div class="admin-entity-list-container">
                 {{-- Estado vazio: quando não há departamentos --}}
                 @if ($departments->isEmpty())
                 <div class="py-4 text-center text-muted">Nenhum departamento encontrado.</div>
@@ -264,6 +265,7 @@
                     </tbody>
                 </table>
                 @endif
+                </div>
             </div>
         </div>
     </main>

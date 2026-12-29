@@ -107,7 +107,7 @@
             </div>
 
             {{-- 3) Contentor da tabela (só a tabela) --}}
-            <div class="dashboard-card">
+            <div class="dashboard-card admin-entity-list-container">
                 {{-- Estado vazio: quando não há classes --}}
                 @if ($classLevels->isEmpty())
                 <div class="py-4 text-center text-muted">Nenhuma classe encontrada.</div>

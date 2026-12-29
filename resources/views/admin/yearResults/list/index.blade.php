@@ -95,7 +95,7 @@
                     </div>
                 @endif
 
-                <div class="dashboard-card">
+                <div class="dashboard-card admin-entity-list-container">
                     <div class="table-responsive">
                         <table class="table table-hover align-middle mb-0">
                             <thead>
