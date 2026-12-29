@@ -66,7 +66,7 @@ class GradeSheetControllerTest extends TestCase
             ->assertSee('Média');
     }
 
-    public function test_grade_sheet_defaults_to_2026_classes_filtered_by_course_and_class_level(): void
+    public function test_grade_sheet_lists_all_classes_for_the_selected_academic_year(): void
     {
         $data = $this->createGradeSheetData();
         $classWithoutAssignments = SchoolClass::create([
@@ -76,19 +76,24 @@ class GradeSheetControllerTest extends TestCase
             'period' => 'tarde',
             'academic_year_id' => $data['academicYear']->id,
         ]);
-        $otherClassLevel = ClassLevel::create(['classLevelName' => '11.ª Classe']);
-        $otherClass = SchoolClass::create([
-            'className' => '11.ª A',
-            'course_id' => $data['schoolClass']->course_id,
-            'class_level_id' => $otherClassLevel->classLevelId,
-            'period' => 'manhã',
+        $otherCourse = Course::create(['courseCode' => 'SCI', 'courseName' => 'Ciências']);
+        $anotherClass = SchoolClass::create([
+            'className' => '10.ª C',
+            'course_id' => $otherCourse->id,
+            'class_level_id' => $data['schoolClass']->class_level_id,
+            'period' => 'noite',
             'academic_year_id' => $data['academicYear']->id,
         ]);
-
-        $this->get(route('gradeSheet.index', [
+        $otherAcademicYear = AcademicYear::create(['designation' => '2025/2026']);
+        $otherYearClass = SchoolClass::create([
+            'className' => '9.ª A',
             'course_id' => $data['schoolClass']->course_id,
             'class_level_id' => $data['schoolClass']->class_level_id,
-        ]))
+            'period' => 'manha',
+            'academic_year_id' => $otherAcademicYear->id,
+        ]);
+
+        $this->get(route('gradeSheet.index'))
             ->assertOk()
             ->assertViewHas('academicYearId', (string) $data['academicYear']->id)
             ->assertViewHas(
@@ -96,21 +101,56 @@ class GradeSheetControllerTest extends TestCase
                 fn ($classes) => $classes->modelKeys() === [
                     $data['schoolClass']->id,
                     $classWithoutAssignments->id,
+                    $anotherClass->id,
+                    $data['nextClass']->id,
                 ]
             )
-            ->assertDontSee($otherClass->className);
+            ->assertSee('10.ª A - Informática - Manhã')
+            ->assertSee('10.ª B - Informática - Tarde')
+            ->assertSee('10.ª C - Ciências - Noite')
+            ->assertSee('11.ª A - Informática - Manhã')
+            ->assertSee('9.ª A - Informática - Manhã')
+            ->assertSee('data-academic-year-id="'.$otherAcademicYear->id.'"', false);
+    }
+
+    public function test_grade_sheet_keeps_searched_values_and_shows_clear_button(): void
+    {
+        $data = $this->createGradeSheetData();
+
+        $this->get(route('gradeSheet.index', [
+            'academic_year_id' => $data['academicYear']->id,
+            'school_class_id' => $data['schoolClass']->id,
+            'period' => '2',
+        ]))
+            ->assertOk()
+            ->assertViewHas('academicYearId', (string) $data['academicYear']->id)
+            ->assertViewHas('schoolClassId', (string) $data['schoolClass']->id)
+            ->assertViewHas('period', '2')
+            ->assertSee('href="'.route('gradeSheet.index', [
+                'academic_year_id' => $data['academicYear']->id,
+            ]).'"', false)
+            ->assertSee('Limpar');
+    }
+
+    public function test_grade_sheet_initial_page_has_no_period_or_clear_button(): void
+    {
+        $this->createGradeSheetData();
+
+        $this->get(route('gradeSheet.index'))
+            ->assertOk()
+            ->assertViewHas('period', '')
+            ->assertDontSee('Limpar');
     }
 
     public function test_grade_sheet_explains_when_no_classes_match_the_filters(): void
     {
-        $data = $this->createGradeSheetData();
-        $otherClassLevel = ClassLevel::create(['classLevelName' => '12.ª Classe']);
+        $otherAcademicYear = AcademicYear::create(['designation' => '2024/2025']);
 
         $this->get(route('gradeSheet.index', [
-            'class_level_id' => $otherClassLevel->classLevelId,
+            'academic_year_id' => $otherAcademicYear->id,
         ]))
             ->assertOk()
-            ->assertSee('Não existem turmas para o ano lectivo e os filtros seleccionados.');
+            ->assertSee('Não existem turmas para o ano lectivo seleccionado.');
     }
 
     public function test_selecting_a_class_without_a_period_shows_its_final_averages(): void

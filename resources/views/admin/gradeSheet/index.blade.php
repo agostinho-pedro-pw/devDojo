@@ -70,8 +70,8 @@
                 <div class="dashboard-card mb-3 no-print">
                     <div class="dashboard-card-body">
                         <form action="{{ route('gradeSheet.index') }}" method="GET" class="row g-3 align-items-end">
-                            <div class="col-lg-2">
-                                <label for="academic_year_id" class="form-label">Ano letivo</label>
+                            <div class="col-12 col-sm-6 col-xl-3">
+                                <label for="academic_year_id" class="form-label">Ano lectivo</label>
                                 <select name="academic_year_id" id="academic_year_id" class="form-select" required>
                                     <option value="">Selecione um ano letivo...</option>
                                     @foreach ($academicYears as $academicYearOption)
@@ -82,43 +82,20 @@
                                     @endforeach
                                 </select>
                             </div>
-                            <div class="col-lg-2">
-                                <label for="course_id" class="form-label">Curso</label>
-                                <select name="course_id" id="course_id" class="form-select">
-                                    <option value="">Todos os cursos...</option>
-                                    @foreach ($courses as $course)
-                                        <option value="{{ $course->id }}" @selected($courseId === (string) $course->id)>
-                                            {{ $course->courseName }}
-                                        </option>
-                                    @endforeach
-                                </select>
-                            </div>
-                            <div class="col-lg-2">
-                                <label for="class_level_id" class="form-label">Classe</label>
-                                <select name="class_level_id" id="class_level_id" class="form-select">
-                                    <option value="">Todas as classes...</option>
-                                    @foreach ($classLevels as $classLevel)
-                                        <option value="{{ $classLevel->classLevelId }}"
-                                            @selected($classLevelId === (string) $classLevel->classLevelId)>
-                                            {{ $classLevel->classLevelName }}
-                                        </option>
-                                    @endforeach
-                                </select>
-                            </div>
-                            <div class="col-lg-2">
+                            <div class="col-12 col-sm-6 col-xl-3">
                                 <label for="school_class_id" class="form-label">Turma</label>
                                 <select name="school_class_id" id="school_class_id" class="form-select" required>
                                     <option value="">Selecione uma turma...</option>
-                                    @foreach ($schoolClasses as $schoolClassOption)
-                                        <option value="{{ $schoolClassOption->id }}"
-                                            @selected($schoolClassId === (string) $schoolClassOption->id)>
-                                            {{ $schoolClassOption->classLevel?->classLevelName }}
-                                            {{ $schoolClassOption->className }} — {{ $schoolClassOption->course->courseName }}
+                                    @foreach ($schoolClassOptions as $schoolClassOption)
+                                        <option value="{{ $schoolClassOption['id'] }}"
+                                            data-academic-year-id="{{ $schoolClassOption['academicYearId'] }}"
+                                            @selected($schoolClassId === $schoolClassOption['id'])>
+                                            {{ $schoolClassOption['label'] }}
                                         </option>
                                     @endforeach
                                 </select>
                             </div>
-                            <div class="col-lg-2">
+                            <div class="col-12 col-sm-6 col-xl-3">
                                 <label for="period" class="form-label">Período</label>
                                 <select name="period" id="period" class="form-select" required>
                                     <option value="">Selecione...</option>
@@ -129,8 +106,16 @@
                                     @endforeach
                                 </select>
                             </div>
-                            <div class="col-lg-2">
-                                <button type="submit" class="btn btn-primary w-100">Pesquisar</button>
+                            <div class="col-12 col-sm-6 col-xl-3">
+                                <div class="d-flex gap-2">
+                                    <button type="submit" class="btn btn-primary flex-fill">Pesquisar</button>
+                                    @if ($selectedSchoolClass && $academicYear && $period !== '')
+                                        <a href="{{ route('gradeSheet.index', ['academic_year_id' => $academicYearId]) }}"
+                                            class="btn btn-outline-secondary flex-fill">
+                                            Limpar
+                                        </a>
+                                    @endif
+                                </div>
                             </div>
                         </form>
                     </div>
@@ -138,7 +123,7 @@
 
                 @if ($academicYearId !== '' && $schoolClasses->isEmpty())
                     <div class="alert alert-info" role="status">
-                        Não existem turmas para o ano lectivo e os filtros seleccionados.
+                        Não existem turmas para o ano lectivo seleccionado.
                     </div>
                 @endif
 
@@ -196,4 +181,27 @@
         </main>
         @include('layouts._admin.footer')
     </div>
+    <script>
+        const academicYearSelect = document.getElementById('academic_year_id');
+        const schoolClassSelect = document.getElementById('school_class_id');
+
+        function updateSchoolClasses() {
+            for (const option of schoolClassSelect.options) {
+                if (option.value === '') {
+                    continue;
+                }
+
+                const matchesYear = option.dataset.academicYearId === academicYearSelect.value;
+                option.hidden = !matchesYear;
+                option.disabled = !matchesYear;
+            }
+        }
+
+        academicYearSelect.addEventListener('change', () => {
+            schoolClassSelect.value = '';
+            updateSchoolClasses();
+        });
+
+        updateSchoolClasses();
+    </script>
 @endsection

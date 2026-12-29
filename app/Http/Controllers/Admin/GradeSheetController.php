@@ -4,8 +4,6 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\AcademicYear;
-use App\Models\ClassLevel;
-use App\Models\Course;
 use App\Models\Curriculum;
 use App\Models\Registration;
 use App\Models\SchoolClass;
@@ -51,12 +49,9 @@ class GradeSheetController extends Controller
      *     academicYears: EloquentCollection<int, AcademicYear>,
      *     academicYear: AcademicYear|null,
      *     schoolClasses: EloquentCollection<int, SchoolClass>,
-     *     courses: EloquentCollection<int, Course>,
-     *     classLevels: EloquentCollection<int, ClassLevel>,
+     *     schoolClassOptions: Collection<int, array{id: string, academicYearId: string, label: string}>,
      *     selectedSchoolClass: SchoolClass|null,
      *     academicYearId: string,
-     *     courseId: string,
-     *     classLevelId: string,
      *     schoolClassId: string,
      *     period: string,
      *     periodLabel: string,
@@ -86,8 +81,6 @@ class GradeSheetController extends Controller
         $requiredOrNullable = $required ? 'required' : 'nullable';
         $filters = $request->validate([
             'academic_year_id' => [$requiredOrNullable, 'integer', Rule::exists('academic_years', 'id')],
-            'course_id' => ['nullable', 'integer', Rule::exists('courses', 'id')],
-            'class_level_id' => ['nullable', 'integer', Rule::exists('class_levels', 'classLevelId')],
             'school_class_id' => [
                 $requiredOrNullable,
                 'integer',
@@ -104,10 +97,8 @@ class GradeSheetController extends Controller
             ->where('designation', '2026/2027')
             ->value('id');
         $academicYearId = (string) ($filters['academic_year_id'] ?? $defaultAcademicYearId ?? '');
-        $courseId = (string) ($filters['course_id'] ?? '');
-        $classLevelId = (string) ($filters['class_level_id'] ?? '');
         $schoolClassId = (string) ($filters['school_class_id'] ?? '');
-        $period = (string) ($filters['period'] ?? 'final');
+        $period = (string) ($filters['period'] ?? ($schoolClassId === '' ? '' : 'final'));
         $academicYearsQuery = AcademicYear::query();
         if ($professorId !== null) {
             $academicYearsQuery->whereIn(
@@ -143,11 +134,29 @@ class GradeSheetController extends Controller
                 $professorId !== null,
                 fn (Builder $query) => $query->whereIn('id', $schoolClassIds)
             )
-            ->when($courseId !== '', fn (Builder $query) => $query->where('course_id', $courseId))
-            ->when($classLevelId !== '', fn (Builder $query) => $query->where('class_level_id', $classLevelId))
             ->with(['course', 'classLevel'])
             ->orderBy('className')
             ->get();
+        $schoolClassOptions = SchoolClass::query()
+            ->whereIn('academic_year_id', $academicYears->modelKeys())
+            ->when(
+                $professorId !== null,
+                fn (Builder $query) => $query->whereIn(
+                    'id',
+                    TeachingAssignment::query()
+                        ->where('professor_id', $professorId)
+                        ->select('school_class_id')
+                )
+            )
+            ->with('course')
+            ->orderBy('className')
+            ->get()
+            ->map(fn (SchoolClass $schoolClass): array => [
+                'id' => (string) $schoolClass->id,
+                'academicYearId' => (string) $schoolClass->academic_year_id,
+                'label' => $schoolClass->className.' - '.$schoolClass->course->courseName.' - '
+                    .(Registration::SHIFTS[$schoolClass->period] ?? ucfirst($schoolClass->period)),
+            ]);
         $academicYear = $academicYears->firstWhere('id', (int) $academicYearId);
         $selectedSchoolClass = $schoolClasses->firstWhere('id', (int) $schoolClassId);
 
@@ -278,12 +287,9 @@ class GradeSheetController extends Controller
             'academicYears' => $academicYears,
             'academicYear' => $academicYear,
             'schoolClasses' => $schoolClasses,
-            'courses' => Course::query()->orderBy('courseName')->get(),
-            'classLevels' => ClassLevel::query()->orderBy('classLevelName')->get(),
+            'schoolClassOptions' => $schoolClassOptions,
             'selectedSchoolClass' => $selectedSchoolClass,
             'academicYearId' => $academicYearId,
-            'courseId' => $courseId,
-            'classLevelId' => $classLevelId,
             'schoolClassId' => $schoolClassId,
             'period' => $period,
             'periodLabel' => [
