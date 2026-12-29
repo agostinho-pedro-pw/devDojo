@@ -25,6 +25,15 @@
             height: 300px;
         }
 
+        .course-performance-chart-scroll {
+            max-height: 65vh;
+            overflow: auto;
+        }
+
+        .course-performance-chart-scroll .chart-container-main {
+            min-width: 480px;
+        }
+
         @media (max-width: 991.98px) {
             .dashboard-grid.dashboard-stats-grid {
                 grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -83,7 +92,7 @@
                                     </div>
                                     <div class="stat-value text-{{ $statistic['color'] }} fw-bold mb-1"
                                         style="font-size: 2rem;">
-                                        {{ $statistic['value'] > 0 ? $statistic['value'] : 'Sem dados' }}
+                                        {{ $statistic['label'] === 'Cursos' || $statistic['value'] > 0 ? $statistic['value'] : 'Sem dados' }}
                                     </div>
                                     <div class="stat-label text-muted">{{ $statistic['label'] }}</div>
                                 </div>
@@ -100,8 +109,11 @@
                             </div>
                             <div class="dashboard-card-body">
                                 @if (count($coursePerformanceData['labels']) > 0)
-                                    <div class="chart-container-main">
-                                        <canvas id="coursePerformanceChart"></canvas>
+                                    <div class="course-performance-chart-scroll">
+                                        <div class="chart-container-main"
+                                            style="height: {{ max(240, count($coursePerformanceData['labels']) * 48) }}px;">
+                                            <canvas id="coursePerformanceChart"></canvas>
+                                        </div>
                                     </div>
                                 @else
                                     <p class="text-muted mb-0">Sem dados</p>
@@ -295,7 +307,8 @@
         document.addEventListener('DOMContentLoaded', function() {
             const coursePerformanceData = {
                 labels: {{ Illuminate\Support\Js::from($coursePerformanceData['labels']) }},
-                values: {{ Illuminate\Support\Js::from($coursePerformanceData['values']) }}
+                values: {{ Illuminate\Support\Js::from($coursePerformanceData['values']) }},
+                hasScores: {{ Illuminate\Support\Js::from($coursePerformanceData['hasScores']) }}
             };
             const studentProgressData = {
                 labels: {{ Illuminate\Support\Js::from($studentProgressData['labels']) }},
@@ -323,15 +336,39 @@
                         }]
                     },
                     options: {
+                        indexAxis: 'y',
                         responsive: true,
                         maintainAspectRatio: false,
                         plugins: {
                             legend: {
                                 display: false
+                            },
+                            tooltip: {
+                                callbacks: {
+                                    label: function(context) {
+                                        const average = Number(context.raw).toLocaleString('pt-PT', {
+                                            maximumFractionDigits: 2
+                                        });
+                                        const status = coursePerformanceData.hasScores[context.dataIndex] ?
+                                            '' : ' (Sem notas)';
+
+                                        return `Média das notas: ${average}${status}`;
+                                    }
+                                }
                             }
                         },
                         scales: {
                             y: {
+                                ticks: {
+                                    autoSkip: false,
+                                    callback: function(value, index) {
+                                        const label = this.getLabelForValue(value);
+
+                                        return coursePerformanceData.hasScores[index] ? label : [label, 'Sem notas'];
+                                    }
+                                }
+                            },
+                            x: {
                                 beginAtZero: true,
                                 max: 20,
                                 title: {

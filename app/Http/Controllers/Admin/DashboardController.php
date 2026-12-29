@@ -22,9 +22,12 @@ class DashboardController extends Controller
     {
         // O registo mais recente define o ano lectivo actual, como no formulário de candidaturas.
         $currentAcademicYear = AcademicYear::query()->latest('id')->first();
+        $courses = Course::query()
+            ->orderBy('courseName')
+            ->get(['id', 'courseName']);
         $totalEnrollments = 0;
         $totalRegistrations = 0;
-        $totalCourses = 0;
+        $totalCourses = $courses->count();
         $totalSchoolClasses = 0;
         $totalProfessors = 0;
         $pendingEnrollmentCount = 0;
@@ -33,7 +36,11 @@ class DashboardController extends Controller
         $nearlyFullClasses = collect();
         $pendingEnrollments = collect();
         $pendingPayments = collect();
-        $coursePerformanceData = ['labels' => [], 'values' => []];
+        $coursePerformanceData = [
+            'labels' => $courses->pluck('courseName')->all(),
+            'values' => $courses->map(fn (Course $course): float => 0.0)->all(),
+            'hasScores' => $courses->map(fn (Course $course): bool => false)->all(),
+        ];
         $studentProgressData = [
             'labels' => ['I', 'II', 'III'],
             'values' => [null, null, null],
@@ -72,14 +79,6 @@ class DashboardController extends Controller
                 ->count();
             $totalRegistrations = Registration::query()
                 ->whereIn('schoolClassId', $currentSchoolClassIds)
-                ->count();
-            $totalCourses = Course::query()
-                ->whereIn(
-                    'id',
-                    SchoolClass::query()
-                        ->whereIn('id', $currentSchoolClassIds)
-                        ->select('course_id')
-                )
                 ->count();
             $totalSchoolClasses = SchoolClass::query()
                 ->whereIn('id', $currentSchoolClassIds)
@@ -162,14 +161,19 @@ class DashboardController extends Controller
                 ->join('school_classes', 'school_classes.id', '=', 'teaching_assignments.school_class_id')
                 ->join('courses', 'courses.id', '=', 'school_classes.course_id')
                 ->where('teaching_assignments.academic_year_id', $academicYearId)
-                ->selectRaw("courses.courseName as label, AVG({$scoreAverage}) as average")
+                ->selectRaw("courses.id as course_id, AVG({$scoreAverage}) as average")
                 ->groupBy('courses.id', 'courses.courseName')
-                ->orderBy('courses.courseName')
                 ->get();
+            $coursePerformanceById = $coursePerformance->keyBy('course_id');
             $coursePerformanceData = [
-                'labels' => $coursePerformance->pluck('label')->all(),
-                'values' => $coursePerformance->pluck('average')
-                    ->map(fn (string|float $average): float => round((float) $average, 2))
+                'labels' => $courses->pluck('courseName')->all(),
+                'values' => $courses
+                    ->map(fn (Course $course): float => $coursePerformanceById->has($course->id)
+                        ? round((float) $coursePerformanceById->get($course->id)->average, 2)
+                        : 0.0)
+                    ->all(),
+                'hasScores' => $courses
+                    ->map(fn (Course $course): bool => $coursePerformanceById->has($course->id))
                     ->all(),
             ];
 

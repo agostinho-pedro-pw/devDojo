@@ -36,6 +36,10 @@ class DashboardControllerTest extends TestCase
             'courseCode' => 'BIO',
             'courseName' => 'Biologia antiga',
         ]);
+        Course::create([
+            'courseCode' => 'PROG',
+            'courseName' => 'Programação',
+        ]);
         $currentRoom = Room::create(['designation' => 'Sala A', 'capacity' => 5]);
         $previousRoom = Room::create(['designation' => 'Sala B', 'capacity' => 5]);
         $currentClass = SchoolClass::create([
@@ -136,7 +140,7 @@ class DashboardControllerTest extends TestCase
             ->assertViewHas('currentAcademicYear', fn (AcademicYear $year): bool => $year->is($currentAcademicYear))
             ->assertViewHas('totalEnrollments', 1)
             ->assertViewHas('totalRegistrations', 4)
-            ->assertViewHas('totalCourses', 1)
+            ->assertViewHas('totalCourses', 3)
             ->assertViewHas('totalSchoolClasses', 1)
             ->assertViewHas('totalProfessors', 1)
             ->assertViewHas('pendingEnrollmentCount', 1)
@@ -144,8 +148,9 @@ class DashboardControllerTest extends TestCase
             ->assertViewHas('nearlyFullClasses', fn (Collection $classes): bool => $classes->count() === 1
                 && $classes[0]['occupancyPercentage'] === 80)
             ->assertViewHas('coursePerformanceData', fn (array $data): bool => $data === [
-                'labels' => ['Informática'],
-                'values' => [15.0],
+                'labels' => ['Biologia antiga', 'Informática', 'Programação'],
+                'values' => [0.0, 15.0, 0.0],
+                'hasScores' => [false, true, false],
             ])
             ->assertViewHas('studentProgressData', fn (array $data): bool => $data['values'] === [15.0, null, null])
             ->assertViewHas('applicationsByCourseData', fn (array $data): bool => $data === [
@@ -170,7 +175,8 @@ class DashboardControllerTest extends TestCase
             ->assertSee('Alunos por género')
             ->assertSee('Candidatura do ano actual')
             ->assertDontSee('Candidatura do ano anterior')
-            ->assertDontSee('Biologia antiga');
+            ->assertSee('Biologia antiga')
+            ->assertSee('Programação');
     }
 
     public function test_applications_chart_ranks_only_first_course_choices_for_2026_2027(): void
@@ -321,18 +327,31 @@ class DashboardControllerTest extends TestCase
             ->assertViewHas('coursePerformanceData', [
                 'labels' => ['Informática'],
                 'values' => [15.0],
+                'hasScores' => [true],
             ])
             ->assertViewHas('studentProgressData', fn (array $data): bool => $data['values'] === [15.0, null, null]);
     }
 
     public function test_dashboard_shows_sem_dados_when_there_is_no_academic_year(): void
     {
+        Course::create([
+            'courseCode' => 'NOV',
+            'courseName' => 'Curso novo',
+        ]);
+
         $this->actingAs(User::factory()->create())
             ->get(route('dashboard'))
             ->assertOk()
             ->assertSee('Sem dados')
             ->assertViewHas('applicationsByCourseData', ['labels' => [], 'values' => []])
-            ->assertViewHas('coursePerformanceData', ['labels' => [], 'values' => []])
-            ->assertViewHas('totalEnrollments', 0);
+            ->assertViewHas('coursePerformanceData', [
+                'labels' => ['Curso novo'],
+                'values' => [0.0],
+                'hasScores' => [false],
+            ])
+            ->assertViewHas('totalEnrollments', 0)
+            ->assertViewHas('totalCourses', 1)
+            ->assertSee('Sem notas')
+            ->assertSee('Curso novo');
     }
 }
