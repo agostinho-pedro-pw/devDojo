@@ -3,6 +3,7 @@
 namespace Database\Seeders;
 
 use App\Models\Enrollment;
+use Database\Factories\AngolanStudentIdentity;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
@@ -12,6 +13,7 @@ class DatabaseSeeder extends Seeder
     public function run(): void
     {
         $now = now();
+        $firstStudent = AngolanStudentIdentity::forSequence(1);
         $academicYearId = DB::table('academic_years')->insertGetId([
             'designation' => '2026/2027',
             'created_at' => $now,
@@ -50,7 +52,7 @@ class DatabaseSeeder extends Seeder
                 'updated_at' => $now,
             ],
             [
-                'name' => 'Ana Manuel',
+                'name' => $firstStudent['fullName'],
                 'username' => 'aluno@sgschool.com',
                 'role' => 'aluno',
                 'password' => $passwordHashes['aluno@sgschool.com'],
@@ -239,25 +241,17 @@ class DatabaseSeeder extends Seeder
             for ($index = 0; $index < $course['enrollments']; $index++) {
                 $candidateNumber++;
                 $isEnrolled = $index < $course['students'];
-                $email = $candidateNumber === 1
-                    ? 'aluno@sgschool.com'
-                    : sprintf('candidato.%03d@sgschool.test', $candidateNumber);
-                $fullName = $candidateNumber === 1
-                    ? 'Ana Manuel'
-                    : sprintf('Aluno %03d', $candidateNumber);
+                $identity = AngolanStudentIdentity::forSequence($candidateNumber);
                 $enrollmentCode = Enrollment::generateEnrollmentCode($candidateNumber, $now);
                 $dateOfBirth = sprintf('2008-%02d-%02d', ($candidateNumber % 12) + 1, ($candidateNumber % 28) + 1);
-                $phone = sprintf('9%08d', $candidateNumber);
-                $gender = $candidateNumber % 2 === 0 ? 'Feminino' : 'Masculino';
-                $idCard = sprintf('%09dLA%03d', 100000000 + $candidateNumber, $candidateNumber);
                 $enrollmentRows[] = [
                     'enrollmentCode' => $enrollmentCode,
-                    'fullName' => $fullName,
+                    'fullName' => $identity['fullName'],
                     'dateOfBirth' => $dateOfBirth,
-                    'phone' => $phone,
-                    'email' => $email,
-                    'gender' => $gender,
-                    'idCard' => $idCard,
+                    'phone' => $identity['phone'],
+                    'email' => $identity['email'],
+                    'gender' => $identity['gender'],
+                    'idCard' => $identity['idCard'],
                     'course_id' => $courseIds[$course['code']],
                     'courseId2' => null,
                     'courseId3' => null,
@@ -276,17 +270,17 @@ class DatabaseSeeder extends Seeder
                 $studentId = sprintf('AL-%03d26', $studentNumber);
                 $registrationRows[] = [
                     'user_id' => $studentNumber === 1 ? $userIds['aluno@sgschool.com'] : null,
-                    'fullName' => $fullName,
+                    'fullName' => $identity['fullName'],
                     'studentId' => $studentId,
                     'courseId' => $courseIds[$course['code']],
                     'dateOfBirth' => $dateOfBirth,
-                    'idCard' => $idCard,
-                    'gender' => $gender,
-                    'phone' => $phone,
-                    'email' => $email,
-                    'fatherName' => 'Manuel António',
-                    'motherName' => 'Maria Manuel',
-                    'guardianPhone' => '923000002',
+                    'idCard' => $identity['idCard'],
+                    'gender' => $identity['gender'],
+                    'phone' => $identity['phone'],
+                    'email' => $identity['email'],
+                    'fatherName' => $identity['fatherName'],
+                    'motherName' => $identity['motherName'],
+                    'guardianPhone' => $identity['phone'],
                     'schoolClassId' => $schoolClass['id'],
                     'academic_year_id' => $academicYearId,
                     'period' => $schoolClass['period'],

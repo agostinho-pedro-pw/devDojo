@@ -5,7 +5,6 @@ namespace Database\Factories;
 use App\Models\AcademicYear;
 use App\Models\Course;
 use App\Models\Enrollment;
-use App\Models\Registration;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use RuntimeException;
 
@@ -21,6 +20,8 @@ class EnrollmentFactory extends Factory
      */
     public function definition(): array
     {
+        $identity = AngolanStudentIdentity::random();
+
         // Escolhe cursos já existentes, sem repetir IDs.
         $courseIds = Course::query()
             ->inRandomOrder()
@@ -41,13 +42,12 @@ class EnrollmentFactory extends Factory
         }
 
         return [
-            'fullName' => fake()->randomElement(['Ana', 'João', 'Maria', 'Pedro', 'Luís', 'Rosa'])
-                .' '.fake()->randomElement(['Manuel', 'Domingos', 'Afonso', 'António', 'Joaquim', 'Baptista']),
+            'fullName' => $identity['fullName'],
             'dateOfBirth' => fake()->dateTimeBetween('-20 years', '-14 years')->format('Y-m-d'),
-            'phone' => fake()->numerify('9########'),
-            'email' => fake()->unique()->safeEmail(),
-            'gender' => fake()->randomElement(array_keys(Registration::GENDERS)),
-            'idCard' => fake()->unique()->numerify('#########LA###'),
+            'phone' => $identity['phone'],
+            'email' => $identity['email'],
+            'gender' => $identity['gender'],
+            'idCard' => $identity['idCard'],
             'course_id' => $courseIds[0] ?? null,
             'courseId2' => $courseIds[1] ?? null,
             'courseId3' => $courseIds[2] ?? null,

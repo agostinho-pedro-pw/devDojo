@@ -24,9 +24,11 @@ class UserFactory extends Factory
      */
     public function definition(): array
     {
+        $identity = AngolanStudentIdentity::random();
+
         return [
-            'name' => fake()->name(),
-            'username' => fake()->unique()->userName(),
+            'name' => $identity['fullName'],
+            'username' => $identity['email'],
             'role' => 'admin',
             'email_verified_at' => now(),
             'password' => static::$password ??= Hash::make('password'),

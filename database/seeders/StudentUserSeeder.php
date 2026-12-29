@@ -11,26 +11,27 @@ class StudentUserSeeder extends Seeder
     public function run(): void
     {
         $registration = Registration::withTrashed()
-            ->where('email', 'aluno@sgschool.com')
-            ->first()
-            ?? Registration::withTrashed()
-                ->where('studentId', 'AL-00126')
-                ->firstOrFail();
-        $user = User::query()->updateOrCreate(
-            ['username' => 'aluno@sgschool.com'],
-            [
-                'name' => $registration->fullName,
-                'role' => 'aluno',
-                'password' => 'Aluno@2026',
-            ]
-        );
+            ->where('studentId', 'AL-00126')
+            ->firstOrFail();
+        $user = User::query()->firstOrNew(['username' => 'aluno@sgschool.com']);
+        $isNewUser = ! $user->exists;
 
-        $registration->email = $user->username;
-        $registration->user_id = $user->id;
+        if ($isNewUser) {
+            $user->role = 'aluno';
+            $user->password = 'Aluno@2026';
+        }
 
-        if ($registration->trashed()) {
-            $registration->restore();
-        } else {
+        if (
+            $isNewUser
+            || ! in_array(mb_strtolower(trim((string) $user->name)), ['luís afonso', 'luis afonso'], true)
+        ) {
+            $user->name = $registration->fullName;
+        }
+
+        $user->save();
+
+        if ($registration->user_id === null) {
+            $registration->user_id = $user->id;
             $registration->save();
         }
     }

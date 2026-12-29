@@ -20,6 +20,8 @@ class RegistrationFactory extends Factory
      */
     public function definition(): array
     {
+        $identity = AngolanStudentIdentity::random();
+
         $academicYearId = AcademicYear::query()
             ->where('designation', '2026/2027')
             ->value('id');
@@ -35,30 +37,21 @@ class RegistrationFactory extends Factory
         }
 
         return [
-            'fullName' => fake()->randomElement([
-                'Ana Manuel',
-                'João Domingos',
-                'Maria Afonso',
-                'Pedro António',
-                'Rosa Joaquim',
-                'Luís Baptista',
-                'Teresa Mateus',
-                'Paulo Manuel',
-            ]),
+            'fullName' => $identity['fullName'],
             'studentId' => fake()->unique()->numerify('AL-###'.now()->format('y')),
             'courseId' => $schoolClass->course_id,
             'schoolClassId' => $schoolClass->id,
             'academic_year_id' => $academicYearId,
             'dateOfBirth' => fake()->dateTimeBetween('-22 years', '-14 years')->format('Y-m-d'),
-            'idCard' => fake()->unique()->numerify('#########LA###'),
-            'gender' => fake()->randomElement(array_keys(Registration::GENDERS)),
-            'phone' => fake()->numerify('9########'),
-            'email' => fake()->unique()->safeEmail(),
+            'idCard' => $identity['idCard'],
+            'gender' => $identity['gender'],
+            'phone' => $identity['phone'],
+            'email' => $identity['email'],
             'observation' => null,
             'photoPath' => null,
-            'fatherName' => fake()->randomElement(['Manuel António', 'João Domingos', 'Pedro Afonso']),
-            'motherName' => fake()->randomElement(['Maria Manuel', 'Ana Domingos', 'Rosa Afonso']),
-            'guardianPhone' => fake()->numerify('9########'),
+            'fatherName' => $identity['fatherName'],
+            'motherName' => $identity['motherName'],
+            'guardianPhone' => $identity['phone'],
             'period' => $schoolClass->period,
         ];
     }

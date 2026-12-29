@@ -434,6 +434,7 @@ class StudentPortalTest extends TestCase
             'Aluno Semeado',
             'AL-00126'
         );
+        $existingPassword = $student['user']->password;
         Score::create([
             'registration_id' => $student['registration']->id,
             'teaching_assignment_id' => $data['assignment']->id,
@@ -449,8 +450,33 @@ class StudentPortalTest extends TestCase
         $this->assertSame('aluno', $user->role);
         $this->assertSame($student['registration']->id, $user->registration->id);
         $this->assertSame('aluno@sgschool.com', $user->registration->email);
-        $this->assertTrue(Hash::check('Aluno@2026', $user->password));
+        $this->assertSame($existingPassword, $user->password);
         $this->assertTrue($user->registration->scores()->exists());
+    }
+
+    public function test_student_seeder_preserves_luis_account_credentials_and_registration_email(): void
+    {
+        $data = $this->createAcademicData('I', '2026/2027');
+        $student = $this->createStudent(
+            $data,
+            'luis.afonso@example.test',
+            'Luís Afonso',
+            'AL-00126'
+        );
+        $student['user']->username = 'aluno@sgschool.com';
+        $student['user']->password = 'Preserve@2026';
+        $student['user']->save();
+
+        $this->seed(StudentUserSeeder::class);
+
+        $student['user']->refresh();
+        $student['registration']->refresh();
+
+        $this->assertSame('Luís Afonso', $student['user']->name);
+        $this->assertSame('aluno@sgschool.com', $student['user']->username);
+        $this->assertTrue(Hash::check('Preserve@2026', $student['user']->password));
+        $this->assertSame('luis.afonso@example.test', $student['registration']->email);
+        $this->assertSame($student['user']->id, $student['registration']->user_id);
     }
 
     /**
