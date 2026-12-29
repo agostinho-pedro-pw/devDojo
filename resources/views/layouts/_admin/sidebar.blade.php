@@ -53,53 +53,19 @@
             <div class="menu-section-title">Secretaria</div>
             <ul class="nav flex-column">
                 <li class="nav-item">
-                    <a class="nav-link has-submenu {{ request()->routeIs('enrollments.*') ? 'active' : '' }}"
-                        href="javascript:void(0)" data-bs-toggle="collapse" data-bs-target="#enrollmentsSubmenu"
-                        aria-expanded="{{ request()->routeIs('enrollments.*') ? 'true' : 'false' }}">
+                    <a class="nav-link {{ request()->routeIs('enrollments.*') ? 'active' : '' }}"
+                        href="{{ route('enrollments.index') }}">
                         <i class="bi bi-card-checklist"></i>
                         <span>Inscrição</span>
                     </a>
-
-                    <ul id="enrollmentsSubmenu"
-                        class="submenu collapse {{ request()->routeIs('enrollments.*') ? 'show' : '' }} list-unstyled">
-                        <li>
-                            <a class="nav-link {{ request()->routeIs('enrollments.create') ? 'active' : '' }}"
-                                href="{{ route('enrollments.create') }}">
-                                Fazer inscrição
-                            </a>
-                        </li>
-                        <li>
-                            <a class="nav-link {{ request()->routeIs('enrollments.index', 'enrollments.show', 'enrollments.edit', 'enrollments.downloadReceipt') ? 'active' : '' }}"
-                                href="{{ route('enrollments.index') }}">
-                                Listar inscrições
-                            </a>
-                        </li>
-                    </ul>
                 </li>
 
                 <li class="nav-item">
-                    <a class="nav-link has-submenu {{ request()->routeIs('registrations.*') ? 'active' : '' }}"
-                        href="javascript:void(0)" data-bs-toggle="collapse" data-bs-target="#studentsSubmenu"
-                        aria-expanded="{{ request()->routeIs('registrations.*') ? 'true' : 'false' }}">
+                    <a class="nav-link {{ request()->routeIs('registrations.*') ? 'active' : '' }}"
+                        href="{{ route('registrations.index') }}">
                         <i class="bi bi-people"></i>
                         <span>Matrícula</span>
                     </a>
-
-                    <ul id="studentsSubmenu"
-                        class="submenu collapse {{ request()->routeIs('registrations.*') ? 'show' : '' }} list-unstyled">
-                        <li>
-                            <a class="nav-link {{ request()->routeIs('registrations.create') ? 'active' : '' }}"
-                                href="{{ route('registrations.create') }}">
-                                Adicionar matrícula
-                            </a>
-                        </li>
-                        <li>
-                            <a class="nav-link {{ request()->routeIs('registrations.index', 'registrations.show', 'registrations.edit') ? 'active' : '' }}"
-                                href="{{ route('registrations.index') }}">
-                                Listar matrículas
-                            </a>
-                        </li>
-                    </ul>
                 </li>
             </ul>
         </div>
@@ -206,119 +172,42 @@
             <div class="menu-section-title">Gestão Académica</div>
             <ul class="nav flex-column">
                 <li class="nav-item">
-                    <a class="nav-link has-submenu {{ request()->routeIs('academicYears.*') ? 'active' : '' }}"
-                        href="javascript:void(0)" data-bs-toggle="collapse" data-bs-target="#academicYearsSubmenu"
-                        aria-expanded="{{ request()->routeIs('academicYears.*') ? 'true' : 'false' }}">
+                    <a class="nav-link {{ request()->routeIs('academicYears.*') ? 'active' : '' }}"
+                        href="{{ route('academicYears.index') }}">
                         <i class="bi bi-calendar-range"></i>
                         <span>Anos Letivos</span>
                     </a>
-
-                    <ul id="academicYearsSubmenu"
-                        class="submenu collapse {{ request()->routeIs('academicYears.*') ? 'show' : '' }} list-unstyled">
-                        <li>
-                            <a class="nav-link {{ request()->routeIs('academicYears.create') ? 'active' : '' }}"
-                                href="{{ route('academicYears.create') }}">
-                                Adicionar Ano Letivo
-                            </a>
-                        </li>
-                        <li>
-                            <a class="nav-link {{ request()->routeIs('academicYears.index', 'academicYears.show', 'academicYears.edit') ? 'active' : '' }}"
-                                href="{{ route('academicYears.index') }}">
-                                Listar Anos Letivos
-                            </a>
-                        </li>
-                    </ul>
                 </li>
                 <li class="nav-item">
-                    <a class="nav-link has-submenu {{ request()->routeIs('courses.*') ? 'active' : '' }}"
-                        href="javascript:void(0)" data-bs-toggle="collapse" data-bs-target="#coursesSubmenu"
-                        aria-expanded="{{ request()->routeIs('courses.*') ? 'true' : 'false' }}">
+                    <a class="nav-link {{ request()->routeIs('courses.*') ? 'active' : '' }}"
+                        href="{{ route('courses.index') }}">
                         <i class="bi bi-book"></i>
                         <span>Cursos</span>
                     </a>
-
-                    <ul id="coursesSubmenu"
-                        class="submenu collapse {{ request()->routeIs('courses.*') ? 'show' : '' }} list-unstyled">
-                        <li>
-                            <a class="nav-link {{ request()->routeIs('courses.create') ? 'active' : '' }}"
-                                href="{{ route('courses.create') }}">
-                                Adicionar Curso
-                            </a>
-                        </li>
-                        <li>
-                            <a class="nav-link {{ request()->routeIs('courses.index', 'courses.show', 'courses.edit') ? 'active' : '' }}"
-                                href="{{ route('courses.index') }}">
-                                Listar Cursos
-                            </a>
-                        </li>
-                    </ul>
                 </li>
 
                 <li class="nav-item">
-                    <a class="nav-link has-submenu {{ request()->routeIs('classes.*') ? 'active' : '' }}"
-                        href="javascript:void(0)" data-bs-toggle="collapse" data-bs-target="#classesSubmenu"
-                        aria-expanded="{{ request()->routeIs('classes.*') ? 'true' : 'false' }}">
+                    <a class="nav-link {{ request()->routeIs('classes.*') ? 'active' : '' }}"
+                        href="{{ route('classes.index') }}">
                         <i class="bi bi-bar-chart-steps"></i>
                         <span>Classes</span>
                     </a>
-
-                    <ul id="classesSubmenu"
-                        class="submenu collapse {{ request()->routeIs('classes.*') ? 'show' : '' }} list-unstyled">
-                        <li>
-                            <a class="nav-link {{ request()->routeIs('classes.create') ? 'active' : '' }}"
-                                href="{{ route('classes.create') }}">
-                                Adicionar Classe
-                            </a>
-                        </li>
-                        <li>
-                            <a class="nav-link {{ request()->routeIs('classes.index', 'classes.show', 'classes.edit') ? 'active' : '' }}"
-                                href="{{ route('classes.index') }}">
-                                Listar Classes
-                            </a>
-                        </li>
-                    </ul>
                 </li>
 
                 <li class="nav-item">
-                    <a class="nav-link has-submenu {{ request()->routeIs('subjects.*') ? 'active' : '' }}"
-                        href="javascript:void(0)" data-bs-toggle="collapse" data-bs-target="#subjectsSubmenu"
-                        aria-expanded="{{ request()->routeIs('subjects.*') ? 'true' : 'false' }}">
+                    <a class="nav-link {{ request()->routeIs('subjects.*') ? 'active' : '' }}"
+                        href="{{ route('subjects.index') }}">
                         <i class="bi bi-journal-text"></i>
                         <span>Disciplinas</span>
                     </a>
-
-                    <ul id="subjectsSubmenu"
-                        class="submenu collapse {{ request()->routeIs('subjects.*') ? 'show' : '' }} list-unstyled">
-                        <li>
-                            <a class="nav-link {{ request()->routeIs('subjects.create') ? 'active' : '' }}"
-                                href="{{ route('subjects.create') }}">Adicionar Disciplina</a>
-                        </li>
-                        <li>
-                            <a class="nav-link {{ request()->routeIs('subjects.index', 'subjects.show', 'subjects.edit') ? 'active' : '' }}"
-                                href="{{ route('subjects.index') }}">Listar Disciplinas</a>
-                        </li>
-                    </ul>
                 </li>
 
                 <li class="nav-item">
-                    <a class="nav-link has-submenu {{ request()->routeIs('curriculums.*') ? 'active' : '' }}"
-                        href="javascript:void(0)" data-bs-toggle="collapse" data-bs-target="#curriculumsSubmenu"
-                        aria-expanded="{{ request()->routeIs('curriculums.*') ? 'true' : 'false' }}">
+                    <a class="nav-link {{ request()->routeIs('curriculums.*') ? 'active' : '' }}"
+                        href="{{ route('curriculums.index') }}">
                         <i class="bi bi-journal-bookmark"></i>
                         <span>Plano Curricular</span>
                     </a>
-
-                    <ul id="curriculumsSubmenu"
-                        class="submenu collapse {{ request()->routeIs('curriculums.*') ? 'show' : '' }} list-unstyled">
-                        <li>
-                            <a class="nav-link {{ request()->routeIs('curriculums.create') ? 'active' : '' }}"
-                                href="{{ route('curriculums.create') }}">Adicionar Plano</a>
-                        </li>
-                        <li>
-                            <a class="nav-link {{ request()->routeIs('curriculums.index', 'curriculums.show', 'curriculums.edit') ? 'active' : '' }}"
-                                href="{{ route('curriculums.index') }}">Listar Plano Curricular</a>
-                        </li>
-                    </ul>
                 </li>
             </ul>
         </div>
@@ -331,28 +220,11 @@
             <ul class="nav flex-column">
                 @if (auth()->user()->role === 'admin')
                 <li class="nav-item">
-                    <a class="nav-link has-submenu {{ request()->routeIs('schoolClasses.*') ? 'active' : '' }}"
-                        href="javascript:void(0)" data-bs-toggle="collapse" data-bs-target="#schoolClassesSubmenu"
-                        aria-expanded="{{ request()->routeIs('schoolClasses.*') ? 'true' : 'false' }}">
+                    <a class="nav-link {{ request()->routeIs('schoolClasses.*') ? 'active' : '' }}"
+                        href="{{ route('schoolClasses.index') }}">
                         <i class="bi bi-mortarboard"></i>
                         <span>Turmas</span>
                     </a>
-
-                    <ul id="schoolClassesSubmenu"
-                        class="submenu collapse {{ request()->routeIs('schoolClasses.*') ? 'show' : '' }} list-unstyled">
-                        <li>
-                            <a class="nav-link {{ request()->routeIs('schoolClasses.create') ? 'active' : '' }}"
-                                href="{{ route('schoolClasses.create') }}">
-                                Adicionar Turma
-                            </a>
-                        </li>
-                        <li>
-                            <a class="nav-link {{ request()->routeIs('schoolClasses.index', 'schoolClasses.show', 'schoolClasses.edit') ? 'active' : '' }}"
-                                href="{{ route('schoolClasses.index') }}">
-                                Listar Turmas
-                            </a>
-                        </li>
-                    </ul>
                 </li>
                 @endif
 
@@ -394,28 +266,11 @@
 
                 @if (auth()->user()->role === 'admin')
                 <li class="nav-item">
-                    <a class="nav-link has-submenu {{ request()->routeIs('rooms.*') ? 'active' : '' }}"
-                        href="javascript:void(0)" data-bs-toggle="collapse" data-bs-target="#roomsSubmenu"
-                        aria-expanded="{{ request()->routeIs('rooms.*') ? 'true' : 'false' }}">
+                    <a class="nav-link {{ request()->routeIs('rooms.*') ? 'active' : '' }}"
+                        href="{{ route('rooms.index') }}">
                         <i class="bi bi-door-open"></i>
                         <span>Salas</span>
                     </a>
-
-                    <ul id="roomsSubmenu"
-                        class="submenu collapse {{ request()->routeIs('rooms.*') ? 'show' : '' }} list-unstyled">
-                        <li>
-                            <a class="nav-link {{ request()->routeIs('rooms.create') ? 'active' : '' }}"
-                                href="{{ route('rooms.create') }}">
-                                Adicionar Sala
-                            </a>
-                        </li>
-                        <li>
-                            <a class="nav-link {{ request()->routeIs('rooms.index', 'rooms.show', 'rooms.edit') ? 'active' : '' }}"
-                                href="{{ route('rooms.index') }}">
-                                Listar Salas
-                            </a>
-                        </li>
-                    </ul>
                 </li>
                 @endif
             </ul>
@@ -428,45 +283,19 @@
             <div class="menu-section-title">Corpo Docente</div>
             <ul class="nav flex-column">
                 <li class="nav-item">
-                    <a class="nav-link has-submenu {{ request()->routeIs('professors.*') ? 'active' : '' }}"
-                        href="javascript:void(0)" data-bs-toggle="collapse" data-bs-target="#professorsSubmenu"
-                        aria-expanded="{{ request()->routeIs('professors.*') ? 'true' : 'false' }}">
+                    <a class="nav-link {{ request()->routeIs('professors.*') ? 'active' : '' }}"
+                        href="{{ route('professors.index') }}">
                         <i class="bi bi-person-badge"></i>
                         <span>Professores</span>
                     </a>
-
-                    <ul id="professorsSubmenu"
-                        class="submenu collapse {{ request()->routeIs('professors.*') ? 'show' : '' }} list-unstyled">
-                        <li>
-                            <a class="nav-link {{ request()->routeIs('professors.create') ? 'active' : '' }}"
-                                href="{{ route('professors.create') }}">Adicionar Professor</a>
-                        </li>
-                        <li>
-                            <a class="nav-link {{ request()->routeIs('professors.index', 'professors.show', 'professors.edit') ? 'active' : '' }}"
-                                href="{{ route('professors.index') }}">Listar Professores</a>
-                        </li>
-                    </ul>
                 </li>
 
                 <li class="nav-item">
-                    <a class="nav-link has-submenu {{ request()->routeIs('teachingAssignments.*') ? 'active' : '' }}"
-                        href="javascript:void(0)" data-bs-toggle="collapse" data-bs-target="#teachingAssignmentsSubmenu"
-                        aria-expanded="{{ request()->routeIs('teachingAssignments.*') ? 'true' : 'false' }}">
+                    <a class="nav-link {{ request()->routeIs('teachingAssignments.*') ? 'active' : '' }}"
+                        href="{{ route('teachingAssignments.index') }}">
                         <i class="bi bi-person-workspace"></i>
                         <span>Atribuições</span>
                     </a>
-
-                    <ul id="teachingAssignmentsSubmenu"
-                        class="submenu collapse {{ request()->routeIs('teachingAssignments.*') ? 'show' : '' }} list-unstyled">
-                        <li>
-                            <a class="nav-link {{ request()->routeIs('teachingAssignments.create') ? 'active' : '' }}"
-                                href="{{ route('teachingAssignments.create') }}">Adicionar Atribuição</a>
-                        </li>
-                        <li>
-                            <a class="nav-link {{ request()->routeIs('teachingAssignments.index', 'teachingAssignments.show', 'teachingAssignments.edit') ? 'active' : '' }}"
-                                href="{{ route('teachingAssignments.index') }}">Listar Atribuições</a>
-                        </li>
-                    </ul>
                 </li>
 
                 <li class="nav-item">

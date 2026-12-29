@@ -32,12 +32,18 @@
                     </div>
                 @endif
 
-                <div class="mb-4">
-                    <h1 class="h3 fw-bold mb-1">Faltas</h1>
-                    <p class="text-muted mb-0">Escolha a atribuição e a data para marcar os alunos ausentes.</p>
+                <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+                    <div>
+                        <h1 class="h3 fw-bold mb-1">Faltas</h1>
+                        <p class="text-muted mb-0">Escolha a atribuição e a data para marcar os alunos ausentes.</p>
+                    </div>
+                    <a href="{{ $selectedAssignment && $date !== '' ? '#attendance-form' : '#attendance-filter' }}"
+                        class="btn btn-primary">
+                        <i class="bi bi-plus-circle me-2" aria-hidden="true"></i>Lançar faltas
+                    </a>
                 </div>
 
-                <div class="dashboard-card mb-3">
+                <div class="dashboard-card mb-3" id="attendance-filter">
                     <div class="dashboard-card-body">
                         <form action="{{ route('attendances.index') }}" method="GET"
                             class="row g-3 align-items-end">
@@ -70,7 +76,7 @@
                 </div>
 
                 @if ($selectedAssignment && $date !== '')
-                    <div class="dashboard-card">
+                    <div class="dashboard-card" id="attendance-form">
                         <div class="dashboard-card-body border-bottom">
                             <h2 class="h5 mb-0">
                                 {{ $selectedAssignment->subject->name }} —

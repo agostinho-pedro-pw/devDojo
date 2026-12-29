@@ -35,12 +35,18 @@
                     </div>
                 @endif
 
-                <div class="mb-4">
-                    <h1 class="h3 fw-bold mb-1">Notas</h1>
-                    <p class="text-muted mb-0">Lançar e corrigir notas por atribuição e trimestre.</p>
+                <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+                    <div>
+                        <h1 class="h3 fw-bold mb-1">Notas</h1>
+                        <p class="text-muted mb-0">Lançar e corrigir notas por atribuição e trimestre.</p>
+                    </div>
+                    <a href="{{ $registrations->isNotEmpty() ? '#scores-table' : '#scores-filter' }}"
+                        class="btn btn-primary">
+                        <i class="bi bi-plus-circle me-2" aria-hidden="true"></i>Lançar notas
+                    </a>
                 </div>
 
-                <div class="dashboard-card mb-3">
+                <div class="dashboard-card mb-3" id="scores-filter">
                     <div class="dashboard-card-body">
                         <form action="{{ route('scores.index') }}" method="GET" class="row g-3 align-items-end">
                             <div class="col-lg-8">
@@ -78,7 +84,7 @@
                     </div>
                 </div>
 
-                <div class="dashboard-card">
+                <div class="dashboard-card" id="scores-table">
                     <div class="table-responsive">
                         <table class="table table-hover align-middle mb-0">
                             <thead>
