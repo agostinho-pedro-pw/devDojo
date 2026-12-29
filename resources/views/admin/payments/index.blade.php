@@ -296,15 +296,7 @@
                                                     </td>
                                                     <td>{{ $enrollment->course->courseName ?? '' }}</td>
                                                     <td class="text-center text-nowrap py-2">
-                                                        <div class="dropdown">
-                                                            <button type="button" class="btn btn-sm btn-light"
-                                                                data-bs-toggle="dropdown"
-                                                                data-bs-popper-config='{"strategy":"fixed"}'
-                                                                aria-expanded="false" aria-label="Ações">
-                                                                <i class="bi bi-three-dots-vertical"
-                                                                    aria-hidden="true"></i>
-                                                            </button>
-                                                            <ul class="dropdown-menu dropdown-menu-end">
+                                                        <x-admin.action-menu>
                                                                 <li>
                                                                     <a class="dropdown-item item-view"
                                                                         href="{{ route('payments.show', $enrollment) }}">
@@ -312,8 +304,7 @@
                                                                         Ver detalhes
                                                                     </a>
                                                                 </li>
-                                                            </ul>
-                                                        </div>
+                                                        </x-admin.action-menu>
                                                     </td>
                                                 </tr>
                                             @endforeach

@@ -134,42 +134,53 @@
                                             @endif
                                         </td>
                                         <td class="text-center text-nowrap">
-                                            @if ($score)
-                                                <form id="score-form-{{ $registration->id }}"
-                                                    action="{{ route('scores.update', $score) }}" method="POST"
-                                                    class="d-inline">
-                                                    @csrf
-                                                    @method('PATCH')
-                                                    <input type="hidden" name="registration_id"
-                                                        value="{{ $registration->id }}">
-                                                    <button type="submit" class="btn-action btn-edit"
-                                                        title="Guardar notas" aria-label="Guardar notas">
-                                                        <i class="bi bi-pencil" aria-hidden="true"></i>
-                                                    </button>
-                                                </form>
-                                                <form action="{{ route('scores.destroy', $score) }}" method="POST"
-                                                    class="d-inline"
-                                                    onsubmit="return confirm('Eliminar as notas deste aluno?');">
-                                                    @csrf
-                                                    @method('DELETE')
-                                                    <button type="submit" class="btn-action btn-delete"
-                                                        title="Eliminar notas" aria-label="Eliminar notas">
-                                                        <i class="bi bi-trash" aria-hidden="true"></i>
-                                                    </button>
-                                                </form>
-                                            @else
-                                                <form id="score-form-{{ $registration->id }}"
-                                                    action="{{ route('scores.store') }}" method="POST" class="d-inline">
-                                                    @csrf
-                                                    <input type="hidden" name="registration_id" value="{{ $registration->id }}">
-                                                    <input type="hidden" name="teaching_assignment_id" value="{{ $assignmentId }}">
-                                                    <input type="hidden" name="trimester" value="{{ $trimester }}">
-                                                    <button type="submit" class="btn-action btn-edit"
-                                                        title="Guardar notas" aria-label="Guardar notas">
-                                                        <i class="bi bi-pencil" aria-hidden="true"></i>
-                                                    </button>
-                                                </form>
-                                            @endif
+                                            <x-admin.action-menu>
+                                                @if ($score)
+                                                    <li>
+                                                        <form id="score-form-{{ $registration->id }}"
+                                                            action="{{ route('scores.update', $score) }}" method="POST">
+                                                            @csrf
+                                                            @method('PATCH')
+                                                            <input type="hidden" name="registration_id"
+                                                                value="{{ $registration->id }}">
+                                                            <button type="submit" class="dropdown-item item-edit">
+                                                                <i class="bi bi-pencil me-2" aria-hidden="true"></i>
+                                                                Guardar notas
+                                                            </button>
+                                                        </form>
+                                                    </li>
+                                                    <li><hr class="dropdown-divider"></li>
+                                                    <li>
+                                                        <form action="{{ route('scores.destroy', $score) }}" method="POST"
+                                                            onsubmit="return confirm('Eliminar as notas deste aluno?');">
+                                                            @csrf
+                                                            @method('DELETE')
+                                                            <button type="submit"
+                                                                class="dropdown-item item-delete text-danger">
+                                                                <i class="bi bi-trash me-2" aria-hidden="true"></i>
+                                                                Eliminar notas
+                                                            </button>
+                                                        </form>
+                                                    </li>
+                                                @else
+                                                    <li>
+                                                        <form id="score-form-{{ $registration->id }}"
+                                                            action="{{ route('scores.store') }}" method="POST">
+                                                            @csrf
+                                                            <input type="hidden" name="registration_id"
+                                                                value="{{ $registration->id }}">
+                                                            <input type="hidden" name="teaching_assignment_id"
+                                                                value="{{ $assignmentId }}">
+                                                            <input type="hidden" name="trimester"
+                                                                value="{{ $trimester }}">
+                                                            <button type="submit" class="dropdown-item item-edit">
+                                                                <i class="bi bi-pencil me-2" aria-hidden="true"></i>
+                                                                Guardar notas
+                                                            </button>
+                                                        </form>
+                                                    </li>
+                                                @endif
+                                            </x-admin.action-menu>
                                         </td>
                                     </tr>
                                 @empty

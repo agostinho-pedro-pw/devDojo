@@ -65,52 +65,6 @@
         background-color: rgba(13, 110, 253, 0.05)
     }
 
-    /* Botões de ação (detalhes, editar, eliminar) */
-    #departmentTable .btn-action {
-        width: 34px;
-        height: 34px;
-        padding: 0;
-        margin: 0 .125rem;
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        border: 0;
-        border-radius: 8px;
-        text-decoration: none;
-        cursor: pointer;
-        transition: background-color .15s ease, color .15s ease
-    }
-
-    #departmentTable .btn-view {
-        background-color: rgba(13, 110, 253, 0.1);
-        color: #0d6efd
-    }
-
-    #departmentTable .btn-view:hover {
-        background-color: #0d6efd;
-        color: #fff
-    }
-
-    #departmentTable .btn-edit {
-        background-color: rgba(255, 193, 7, 0.18);
-        color: #b58105
-    }
-
-    #departmentTable .btn-edit:hover {
-        background-color: #ffc107;
-        color: #212529
-    }
-
-    #departmentTable .btn-delete {
-        background-color: rgba(220, 53, 69, 0.1);
-        color: #dc3545
-    }
-
-    #departmentTable .btn-delete:hover {
-        background-color: #dc3545;
-        color: #fff
-    }
-
     /* Impressão: esconde tudo o que não é a lista (menu, topo, rodapé, botões, paginação, ações) */
     @media print {
 
@@ -232,28 +186,31 @@
 
                             {{-- Ações: Detalhes, Editar e Eliminar --}}
                             <td class="text-center text-nowrap py-2">
-                                {{-- Ver detalhes do departamento --}}
-                                <a class="btn-action btn-view" href="{{ route('departments.show', $department) }}"
-                                    title="Detalhes" aria-label="Detalhes">
-                                    <i aria-hidden="true" class="bi bi-eye"></i>
-                                </a>
-
-                                {{-- Editar departamento --}}
-                                <a class="btn-action btn-edit" href="{{ route('departments.edit', $department) }}"
-                                    title="Editar" aria-label="Editar">
-                                    <i aria-hidden="true" class="bi bi-pencil"></i>
-                                </a>
-
-                                {{-- Eliminar departamento (DELETE com confirmação) --}}
-                                <form class="d-inline" action="{{ route('departments.destroy', $department) }}"
-                                    method="POST" onsubmit="return confirm('Eliminar este departamento?');">
-                                    @csrf
-                                    @method('DELETE')
-                                    <button type="submit" class="btn-action btn-delete" title="Eliminar"
-                                        aria-label="Eliminar">
-                                        <i aria-hidden="true" class="bi bi-trash"></i>
-                                    </button>
-                                </form>
+                                <x-admin.action-menu>
+                                    <li>
+                                        <a class="dropdown-item item-view"
+                                            href="{{ route('departments.show', $department) }}">
+                                            <i class="bi bi-eye me-2" aria-hidden="true"></i>Detalhes
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a class="dropdown-item item-edit"
+                                            href="{{ route('departments.edit', $department) }}">
+                                            <i class="bi bi-pencil me-2" aria-hidden="true"></i>Editar
+                                        </a>
+                                    </li>
+                                    <li><hr class="dropdown-divider"></li>
+                                    <li>
+                                        <form action="{{ route('departments.destroy', $department) }}" method="POST"
+                                            onsubmit="return confirm('Eliminar este departamento?');">
+                                            @csrf
+                                            @method('DELETE')
+                                            <button type="submit" class="dropdown-item item-delete text-danger">
+                                                <i class="bi bi-trash me-2" aria-hidden="true"></i>Eliminar
+                                            </button>
+                                        </form>
+                                    </li>
+                                </x-admin.action-menu>
                             </td>
                         </tr>
                         @endforeach

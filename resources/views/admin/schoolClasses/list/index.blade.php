@@ -229,28 +229,31 @@
 
                             {{-- Ações: Detalhes, Editar e Eliminar --}}
                             <td class="text-center text-nowrap py-2">
-                                {{-- Ver detalhes da turma --}}
-                                <a class="btn-action btn-view" href="{{ route('schoolClasses.show', $schoolClass) }}"
-                                    title="Detalhes" aria-label="Detalhes">
-                                    <i aria-hidden="true" class="bi bi-eye"></i>
-                                </a>
-
-                                {{-- Editar turma --}}
-                                <a class="btn-action btn-edit" href="{{ route('schoolClasses.edit', $schoolClass) }}"
-                                    title="Editar" aria-label="Editar">
-                                    <i aria-hidden="true" class="bi bi-pencil"></i>
-                                </a>
-
-                                {{-- Eliminar turma (DELETE com confirmação) --}}
-                                <form class="d-inline" action="{{ route('schoolClasses.destroy', $schoolClass) }}"
-                                    method="POST" onsubmit="return confirm('Eliminar esta turma?');">
-                                    @csrf
-                                    @method('DELETE')
-                                    <button type="submit" class="btn-action btn-delete" title="Eliminar"
-                                        aria-label="Eliminar">
-                                        <i aria-hidden="true" class="bi bi-trash"></i>
-                                    </button>
-                                </form>
+                                <x-admin.action-menu>
+                                    <li>
+                                        <a class="dropdown-item item-view"
+                                            href="{{ route('schoolClasses.show', $schoolClass) }}">
+                                            <i class="bi bi-eye me-2" aria-hidden="true"></i>Detalhes
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a class="dropdown-item item-edit"
+                                            href="{{ route('schoolClasses.edit', $schoolClass) }}">
+                                            <i class="bi bi-pencil me-2" aria-hidden="true"></i>Editar
+                                        </a>
+                                    </li>
+                                    <li><hr class="dropdown-divider"></li>
+                                    <li>
+                                        <form action="{{ route('schoolClasses.destroy', $schoolClass) }}" method="POST"
+                                            onsubmit="return confirm('Eliminar esta turma?');">
+                                            @csrf
+                                            @method('DELETE')
+                                            <button type="submit" class="dropdown-item item-delete text-danger">
+                                                <i class="bi bi-trash me-2" aria-hidden="true"></i>Eliminar
+                                            </button>
+                                        </form>
+                                    </li>
+                                </x-admin.action-menu>
                             </td>
                         </tr>
                         @endforeach

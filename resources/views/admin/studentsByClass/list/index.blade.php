@@ -156,15 +156,23 @@
                                         @if (auth()->user()->role !== 'professor')
                                             <td>{{ $registration->guardianPhone ?? '—' }}</td>
                                             <td class="text-center no-print">
-                                                <a href="{{ route('registrations.show', $registration) }}"
-                                                    class="btn-action btn-view" title="Detalhes" aria-label="Detalhes">
-                                                    <i class="bi bi-eye" aria-hidden="true"></i>
-                                                </a>
-                                                <a href="{{ route('registrations.reportCard', [
-                                                    'registration' => $registration,
-                                                    'academic_year_id' => $academicYearId,
-                                                ]) }}" class="btn btn-sm btn-outline-secondary" title="Boletim"
-                                                    aria-label="Boletim">Boletim</a>
+                                                <x-admin.action-menu>
+                                                    <li>
+                                                        <a class="dropdown-item item-view"
+                                                            href="{{ route('registrations.show', $registration) }}">
+                                                            <i class="bi bi-eye me-2" aria-hidden="true"></i>Detalhes
+                                                        </a>
+                                                    </li>
+                                                    <li>
+                                                        <a class="dropdown-item item-view"
+                                                            href="{{ route('registrations.reportCard', [
+                                                                'registration' => $registration,
+                                                                'academic_year_id' => $academicYearId,
+                                                            ]) }}">
+                                                            <i class="bi bi-journal-text me-2" aria-hidden="true"></i>Boletim
+                                                        </a>
+                                                    </li>
+                                                </x-admin.action-menu>
                                             </td>
                                         @endif
                                     </tr>

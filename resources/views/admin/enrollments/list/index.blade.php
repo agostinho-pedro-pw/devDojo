@@ -95,50 +95,6 @@
             background-color: #f4f5ff;
         }
 
-        /* Menu de ações */
-        .enrollment-page .dropdown-menu {
-            padding: 0;
-            overflow: hidden;
-            border-radius: 8px;
-        }
-
-        .enrollment-page .dropdown-menu .dropdown-item {
-            display: flex;
-            align-items: center;
-            width: 100%;
-            margin: 0;
-            padding: 0.6rem 1rem;
-            border-radius: 0;
-        }
-
-        .enrollment-page .dropdown-menu .dropdown-item i {
-            color: inherit;
-        }
-
-        .enrollment-page .dropdown-menu .dropdown-divider {
-            margin: 0;
-        }
-
-        .enrollment-page .dropdown-menu .item-view:hover {
-            background-color: rgba(13, 110, 253, 0.1);
-            color: #0d6efd !important;
-        }
-
-        .enrollment-page .dropdown-menu .item-edit:hover {
-            background-color: rgba(253, 126, 20, 0.1);
-            color: #d9650a !important;
-        }
-
-        .enrollment-page .dropdown-menu .item-accept:hover {
-            background-color: rgba(25, 135, 84, 0.1);
-            color: #198754 !important;
-        }
-
-        .enrollment-page .dropdown-menu .item-delete:hover {
-            background-color: rgba(220, 53, 69, 0.1);
-            color: #dc3545 !important;
-        }
-
         .enrollment-page .print-only {
             display: none;
         }
@@ -564,32 +520,20 @@
 
                                                     {{-- Ações --}}
                                                     <td class="text-center text-nowrap py-2">
-
-                                                        <div class="dropdown">
-
-                                                            <button type="button" class="btn btn-sm btn-light"
-                                                                data-bs-toggle="dropdown"
-                                                                data-bs-popper-config='{"strategy":"fixed"}'
-                                                                aria-expanded="false" aria-label="Ações">
-                                                                <i class="bi bi-three-dots-vertical"
-                                                                    aria-hidden="true"></i>
-                                                            </button>
-
-                                                            <ul class="dropdown-menu dropdown-menu-end">
-
+                                                        <x-admin.action-menu>
                                                                 <li>
                                                                     <a class="dropdown-item item-view"
                                                                         href="{{ route('enrollments.show', $enrollment) }}">
-                                                                        <i class="bi bi-eye me-2"></i>
-                                                                        Detalhes
+                                                                        <i class="bi bi-eye me-2"
+                                                                            aria-hidden="true"></i>Detalhes
                                                                     </a>
                                                                 </li>
 
                                                                 <li>
                                                                     <a class="dropdown-item item-edit"
                                                                         href="{{ Route::has('enrollments.edit') ? route('enrollments.edit', $enrollment) : '#' }}">
-                                                                        <i class="bi bi-pencil me-2"></i>
-                                                                        Editar
+                                                                        <i class="bi bi-pencil me-2"
+                                                                            aria-hidden="true"></i>Editar
                                                                     </a>
                                                                 </li>
 
@@ -630,18 +574,15 @@
 
                                                                         <button type="submit"
                                                                             class="dropdown-item item-delete text-danger">
-                                                                            <i class="bi bi-trash me-2"></i>
-                                                                            Eliminar
+                                                                            <i class="bi bi-trash me-2"
+                                                                                aria-hidden="true"></i>Eliminar
                                                                         </button>
 
                                                                     </form>
 
                                                                 </li>
 
-                                                            </ul>
-
-                                                        </div>
-
+                                                        </x-admin.action-menu>
                                                     </td>
 
                                                 </tr>

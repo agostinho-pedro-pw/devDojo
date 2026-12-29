@@ -157,20 +157,27 @@
                                         </td>
                                         <td class="text-center">
                                             @if (! $yearResult->confirmed_at && $yearResult->result !== 'incompleto')
-                                                <form action="{{ route('yearResults.confirmEnrollment', $yearResult) }}"
-                                                    method="POST">
-                                                    @csrf
-                                                    <button type="submit" class="btn btn-sm btn-outline-primary">
-                                                        @if (
-                                                            $yearResult->result === 'aprovado'
-                                                            && (int) $yearResult->schoolClass->class_level_id === $lastClassLevelId
-                                                        )
-                                                            Concluir curso
-                                                        @else
-                                                            Confirmar matrícula
-                                                        @endif
-                                                    </button>
-                                                </form>
+                                                <x-admin.action-menu>
+                                                    <li>
+                                                        <form
+                                                            action="{{ route('yearResults.confirmEnrollment', $yearResult) }}"
+                                                            method="POST">
+                                                            @csrf
+                                                            <button type="submit" class="dropdown-item item-accept">
+                                                                <i class="bi bi-check-circle me-2"
+                                                                    aria-hidden="true"></i>
+                                                                @if (
+                                                                    $yearResult->result === 'aprovado'
+                                                                    && (int) $yearResult->schoolClass->class_level_id === $lastClassLevelId
+                                                                )
+                                                                    Concluir curso
+                                                                @else
+                                                                    Confirmar matrícula
+                                                                @endif
+                                                            </button>
+                                                        </form>
+                                                    </li>
+                                                </x-admin.action-menu>
                                             @else
                                                 <span class="text-muted">—</span>
                                             @endif

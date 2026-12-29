@@ -108,24 +108,34 @@
                                         <td>{{ $teachingAssignment->schoolClass->className }}</td>
                                         <td>{{ $teachingAssignment->academicYear->designation }}</td>
                                         <td class="text-center text-nowrap">
-                                            <a href="{{ route('teachingAssignments.show', $teachingAssignment) }}"
-                                                class="btn-action btn-view" title="Detalhes" aria-label="Detalhes">
-                                                <i class="bi bi-eye" aria-hidden="true"></i>
-                                            </a>
-                                            <a href="{{ route('teachingAssignments.edit', $teachingAssignment) }}"
-                                                class="btn-action btn-edit" title="Editar" aria-label="Editar">
-                                                <i class="bi bi-pencil" aria-hidden="true"></i>
-                                            </a>
-                                            <form action="{{ route('teachingAssignments.destroy', $teachingAssignment) }}"
-                                                method="POST" class="d-inline"
-                                                onsubmit="return confirm('Eliminar esta atribuição?');">
-                                                @csrf
-                                                @method('DELETE')
-                                                <button type="submit" class="btn-action btn-delete" title="Eliminar"
-                                                    aria-label="Eliminar">
-                                                    <i class="bi bi-trash" aria-hidden="true"></i>
-                                                </button>
-                                            </form>
+                                            <x-admin.action-menu>
+                                                <li>
+                                                    <a class="dropdown-item item-view"
+                                                        href="{{ route('teachingAssignments.show', $teachingAssignment) }}">
+                                                        <i class="bi bi-eye me-2" aria-hidden="true"></i>Detalhes
+                                                    </a>
+                                                </li>
+                                                <li>
+                                                    <a class="dropdown-item item-edit"
+                                                        href="{{ route('teachingAssignments.edit', $teachingAssignment) }}">
+                                                        <i class="bi bi-pencil me-2" aria-hidden="true"></i>Editar
+                                                    </a>
+                                                </li>
+                                                <li><hr class="dropdown-divider"></li>
+                                                <li>
+                                                    <form
+                                                        action="{{ route('teachingAssignments.destroy', $teachingAssignment) }}"
+                                                        method="POST"
+                                                        onsubmit="return confirm('Eliminar esta atribuição?');">
+                                                        @csrf
+                                                        @method('DELETE')
+                                                        <button type="submit"
+                                                            class="dropdown-item item-delete text-danger">
+                                                            <i class="bi bi-trash me-2" aria-hidden="true"></i>Eliminar
+                                                        </button>
+                                                    </form>
+                                                </li>
+                                            </x-admin.action-menu>
                                         </td>
                                     </tr>
                                 @empty

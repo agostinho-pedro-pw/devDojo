@@ -67,20 +67,28 @@
                                     <tr>
                                         <td>{{ $subjectCurriculum->subject->name }}</td>
                                         <td class="text-center text-nowrap">
-                                            <a href="{{ route('curriculums.edit', $subjectCurriculum) }}"
-                                                class="btn-action btn-edit" title="Editar" aria-label="Editar disciplina">
-                                                <i class="bi bi-pencil" aria-hidden="true"></i>
-                                            </a>
-                                            <form action="{{ route('curriculums.destroySubject', $subjectCurriculum) }}"
-                                                method="POST" class="d-inline"
-                                                onsubmit="return confirm('Remover esta disciplina do plano?');">
-                                                @csrf
-                                                @method('DELETE')
-                                                <button type="submit" class="btn-action btn-delete" title="Remover"
-                                                    aria-label="Remover disciplina">
-                                                    <i class="bi bi-trash" aria-hidden="true"></i>
-                                                </button>
-                                            </form>
+                                            <x-admin.action-menu>
+                                                <li>
+                                                    <a class="dropdown-item item-edit"
+                                                        href="{{ route('curriculums.edit', $subjectCurriculum) }}">
+                                                        <i class="bi bi-pencil me-2" aria-hidden="true"></i>Editar
+                                                    </a>
+                                                </li>
+                                                <li><hr class="dropdown-divider"></li>
+                                                <li>
+                                                    <form
+                                                        action="{{ route('curriculums.destroySubject', $subjectCurriculum) }}"
+                                                        method="POST"
+                                                        onsubmit="return confirm('Remover esta disciplina do plano?');">
+                                                        @csrf
+                                                        @method('DELETE')
+                                                        <button type="submit"
+                                                            class="dropdown-item item-delete text-danger">
+                                                            <i class="bi bi-trash me-2" aria-hidden="true"></i>Remover
+                                                        </button>
+                                                    </form>
+                                                </li>
+                                            </x-admin.action-menu>
                                         </td>
                                     </tr>
                                 @empty
