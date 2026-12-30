@@ -112,6 +112,24 @@ class AttendanceModuleTest extends TestCase
             ->assertSee('Não justificadas');
         $this->assertSame(2, $response->viewData('totalsByRegistration')->get($registration->id)->total_absences);
         $this->assertSame(1, $response->viewData('totalsByRegistration')->get($registration->id)->unexcused_absences);
+        $this->assertFalse((bool) $response->viewData('attendanceByRegistration')->get($registration->id)->justified);
+    }
+
+    public function test_lista_de_faltas_mostra_atribuicoes_e_data_atual_por_defeito(): void
+    {
+        $this->createAssignmentData();
+
+        $response = $this->get(route('attendances.index'));
+
+        $response->assertOk()
+            ->assertSee('10.ª A')
+            ->assertSee('Matemática')
+            ->assertSee('Informática')
+            ->assertSee('Professor de Matemática')
+            ->assertSee('Manhã')
+            ->assertSee('data-admin-client-pagination', false);
+
+        $this->assertSame(now()->toDateString(), $response->viewData('date'));
     }
 
     /**

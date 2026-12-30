@@ -32,56 +32,46 @@
                     </div>
                 @endif
 
-                <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
-                    <div>
-                        <h1 class="h3 fw-bold mb-1">Faltas</h1>
-                        <p class="text-muted mb-0">Escolha a atribuição e a data para marcar os alunos ausentes.</p>
+                @if ($selectedAssignment)
+                    <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+                        <div>
+                            <h1 class="h3 fw-bold mb-1">
+                                {{ $selectedAssignment->schoolClass->classLevel?->classLevelName }}
+                                {{ $selectedAssignment->schoolClass->className }} —
+                                {{ $selectedAssignment->subject->name }}
+                            </h1>
+                            <p class="text-muted mb-0">Marcar faltas dos alunos desta turma.</p>
+                        </div>
+                        <a href="{{ route('attendances.index', ['search' => $search]) }}"
+                            class="btn btn-outline-secondary">
+                            <i class="bi bi-arrow-left me-2" aria-hidden="true"></i>Voltar
+                        </a>
                     </div>
-                    <a href="{{ $selectedAssignment && $date !== '' ? '#attendance-form' : '#attendance-filter' }}"
-                        class="btn btn-primary">
-                        <i class="bi bi-plus-circle me-2" aria-hidden="true"></i>Lançar faltas
-                    </a>
-                </div>
 
-                <div class="dashboard-card mb-3" id="attendance-filter">
-                    <div class="dashboard-card-body">
-                        <form action="{{ route('attendances.index') }}" method="GET"
-                            class="row g-3 align-items-end">
-                            <div class="col-lg-7">
-                                <label for="teaching_assignment_id" class="form-label">Atribuição</label>
-                                <select name="teaching_assignment_id" id="teaching_assignment_id"
-                                    class="form-select" required>
-                                    <option value="">Selecione uma atribuição...</option>
-                                    @foreach ($assignments as $assignment)
-                                        <option value="{{ $assignment->id }}"
-                                            @selected($assignmentId === (string) $assignment->id)>
-                                            {{ $assignment->schoolClass->classLevel?->classLevelName }}
-                                            {{ $assignment->schoolClass->className }} |
-                                            {{ $assignment->subject->name }} |
-                                            {{ $assignment->academicYear->designation }}
-                                        </option>
-                                    @endforeach
-                                </select>
-                            </div>
-                            <div class="col-lg-3">
-                                <label for="date" class="form-label">Data</label>
-                                <input type="date" name="date" id="date" class="form-control"
-                                    value="{{ $date !== '' ? $date : now()->toDateString() }}" required>
-                            </div>
-                            <div class="col-lg-2">
-                                <button type="submit" class="btn btn-primary w-100">Pesquisar</button>
-                            </div>
-                        </form>
+                    <div class="dashboard-card mb-3" id="attendance-filter">
+                        <div class="dashboard-card-body">
+                            <form action="{{ route('attendances.index') }}" method="GET"
+                                class="row g-3 align-items-end">
+                                <input type="hidden" name="teaching_assignment_id"
+                                    value="{{ $selectedAssignment->id }}">
+                                <input type="hidden" name="search" value="{{ $search }}">
+                                <div class="col-sm-8 col-md-6 col-lg-4">
+                                    <label for="date" class="form-label">Data</label>
+                                    <input type="date" name="date" id="date" class="form-control"
+                                        value="{{ $date }}" required onchange="this.form.submit()">
+                                </div>
+                                <div class="col-sm-4 col-md-3 col-lg-2">
+                                    <button type="submit" class="btn btn-outline-primary w-100">Carregar</button>
+                                </div>
+                            </form>
+                        </div>
                     </div>
-                </div>
 
-                @if ($selectedAssignment && $date !== '')
                     <div class="dashboard-card" id="attendance-form">
                         <div class="dashboard-card-body border-bottom">
                             <h2 class="h5 mb-0">
-                                {{ $selectedAssignment->subject->name }} —
-                                {{ $selectedAssignment->schoolClass->classLevel?->classLevelName }}
-                                {{ $selectedAssignment->schoolClass->className }}
+                                Faltas de {{ $selectedAssignment->schoolClass->className }} —
+                                {{ $selectedAssignment->subject->name }}
                                 <span class="text-muted fw-normal">({{ \Illuminate\Support\Carbon::parse($date)->format('d/m/Y') }})</span>
                             </h2>
                         </div>
@@ -140,7 +130,7 @@
                                         @empty
                                             <tr>
                                                 <td colspan="6" class="text-center text-muted py-4">
-                                                    Não existem alunos nesta turma.
+                                                    Sem alunos nesta turma
                                                 </td>
                                             </tr>
                                         @endforelse
@@ -154,6 +144,94 @@
                                 </div>
                             @endif
                         </form>
+                    </div>
+                @else
+                    <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+                        <div>
+                            <h1 class="h3 fw-bold mb-1">Faltas</h1>
+                            <p class="text-muted mb-0">Escolha uma atribuição para marcar as faltas.</p>
+                        </div>
+                    </div>
+
+                    <div class="dashboard-card mb-3" id="attendance-filter">
+                        <div class="dashboard-card-body">
+                            <form action="{{ route('attendances.index') }}" method="GET"
+                                class="row g-3 align-items-end">
+                                <div class="col-md-8 col-lg-9">
+                                    <label for="attendanceSearch" class="form-label">Pesquisar por turma, disciplina ou curso</label>
+                                    <div class="input-group">
+                                        <span class="input-group-text">
+                                            <i class="bi bi-search" aria-hidden="true"></i>
+                                        </span>
+                                        <input type="search" id="attendanceSearch" name="search" class="form-control"
+                                            value="{{ $search }}" placeholder="Pesquisar atribuições..."
+                                            aria-label="Pesquisar por turma, disciplina ou curso"
+                                            @disabled($assignments->isEmpty())>
+                                    </div>
+                                </div>
+                                <div class="col-md-4 col-lg-3">
+                                    <label for="date" class="form-label">Data</label>
+                                    <input type="date" name="date" id="date" class="form-control"
+                                        value="{{ $date }}" required onchange="this.form.submit()">
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+
+                    <div class="dashboard-card admin-entity-list-container">
+                        <div class="table-responsive">
+                            <table class="table table-custom table-hover align-middle mb-0"
+                                id="attendanceAssignmentTable" data-admin-client-pagination
+                                data-search-input="#attendanceSearch" data-pagination-empty="#noResultsRow">
+                                <thead>
+                                    <tr>
+                                        <th scope="col">Turma</th>
+                                        <th scope="col">Disciplina</th>
+                                        <th scope="col">Curso</th>
+                                        <th scope="col">Professor</th>
+                                        <th scope="col">Turno</th>
+                                        <th scope="col" class="text-center">Ação</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @forelse ($assignments as $assignment)
+                                        @php
+                                            $assignmentUrl = route('attendances.index', [
+                                                'teaching_assignment_id' => $assignment->id,
+                                                'date' => $date,
+                                                'search' => $search,
+                                            ]);
+                                        @endphp
+                                        <tr>
+                                            <td class="fw-semibold">
+                                                {{ $assignment->schoolClass->classLevel?->classLevelName }}
+                                                {{ $assignment->schoolClass->className }}
+                                            </td>
+                                            <td>{{ $assignment->subject->name }}</td>
+                                            <td>{{ $assignment->schoolClass->course?->courseName ?? '—' }}</td>
+                                            <td>{{ $assignment->professor->fullName }}</td>
+                                            <td>{{ ucfirst($assignment->schoolClass->period) }}</td>
+                                            <td class="text-center text-nowrap">
+                                                <a href="{{ $assignmentUrl }}" class="btn btn-sm btn-outline-primary">
+                                                    Marcar faltas
+                                                </a>
+                                            </td>
+                                        </tr>
+                                    @empty
+                                        <tr>
+                                            <td colspan="6" class="text-center text-muted py-4">
+                                                Nenhuma atribuição encontrada.
+                                            </td>
+                                        </tr>
+                                    @endforelse
+                                    <tr id="noResultsRow" hidden>
+                                        <td colspan="6" class="text-center text-muted py-4">
+                                            Nenhuma atribuição corresponde à pesquisa.
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
                     </div>
                 @endif
             </div>

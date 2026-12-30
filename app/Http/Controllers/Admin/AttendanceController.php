@@ -24,12 +24,20 @@ class AttendanceController extends Controller
                 'integer',
             ],
             'date' => ['nullable', 'date'],
+            'search' => ['nullable', 'string', 'max:255'],
         ]);
 
         $assignmentId = (string) ($filters['teaching_assignment_id'] ?? '');
-        $date = (string) ($filters['date'] ?? '');
+        $date = (string) ($filters['date'] ?? now()->toDateString());
+        $search = trim($filters['search'] ?? '');
         $assignmentsQuery = TeachingAssignment::query()
-            ->with(['subject', 'schoolClass.classLevel', 'academicYear']);
+            ->with([
+                'professor',
+                'subject',
+                'schoolClass.classLevel',
+                'schoolClass.course',
+                'academicYear',
+            ]);
 
         if ($professorId !== null) {
             $assignmentsQuery->where('professor_id', $professorId);
@@ -79,6 +87,7 @@ class AttendanceController extends Controller
             'totalsByRegistration' => $totalsByRegistration,
             'assignmentId' => $assignmentId,
             'date' => $date,
+            'search' => $search,
         ]);
     }
 
