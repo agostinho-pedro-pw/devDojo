@@ -202,7 +202,9 @@
                 <div class="py-4 text-center text-muted">Nenhuma sala encontrada.</div>
                 @else
                 {{-- Tabela de salas --}}
-                <table class="table table-custom table-hover align-middle mb-0" id="roomTable">
+                <table class="table table-custom table-hover align-middle mb-0" id="roomTable"
+                    data-admin-client-pagination data-search-input="#roomSearch"
+                    data-pagination-empty="#noResultsRow">
                     {{-- Títulos das colunas --}}
                     <thead>
                         <tr>

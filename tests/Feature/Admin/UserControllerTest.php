@@ -32,6 +32,39 @@ class UserControllerTest extends TestCase
         $this->assertTrue(Hash::check('Sgschool@2026', $user->password));
     }
 
+    public function test_user_pagination_keeps_search_and_resets_to_first_page_for_a_new_search(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin']);
+
+        foreach (range(1, 11) as $number) {
+            User::factory()->create([
+                'name' => 'Pesquisa '.$number,
+                'username' => 'pesquisa'.$number.'@sgschool.com',
+            ]);
+        }
+
+        $response = $this->actingAs($admin)->get(route('users.index', [
+            'search' => 'Pesquisa',
+            'page' => 2,
+        ]));
+
+        $response->assertOk()
+            ->assertSee('Mostrando 11 de 11')
+            ->assertSee('search=Pesquisa', false)
+            ->assertViewHas('users', fn ($users): bool => $users->currentPage() === 2
+                && $users->total() === 11);
+
+        $this->get(route('users.index', ['search' => 'Pesquisa']))
+            ->assertOk()
+            ->assertViewHas('users', fn ($users): bool => $users->currentPage() === 1);
+
+        $this->get(route('users.index', ['search' => 'Pesquisa 0']))
+            ->assertOk()
+            ->assertDontSee('A mostrar')
+            ->assertDontSee('Anterior')
+            ->assertDontSee('Seguinte');
+    }
+
     public function test_admin_can_read_update_and_delete_a_user(): void
     {
         $admin = User::factory()->create([

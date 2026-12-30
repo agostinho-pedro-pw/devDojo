@@ -106,7 +106,7 @@
                         </table>
                     </div>
                     <div class="dashboard-card-body">
-                        {{ $subjects->links('pagination::bootstrap-5') }}
+                        {{ $subjects->links('admin.partials.pagination') }}
                     </div>
                 </div>
             </div>

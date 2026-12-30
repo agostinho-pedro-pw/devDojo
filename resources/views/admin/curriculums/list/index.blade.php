@@ -138,7 +138,7 @@
                         </table>
                     </div>
                     <div class="dashboard-card-body">
-                        {{ $curriculums->links('pagination::bootstrap-5') }}
+                        {{ $curriculums->links('admin.partials.pagination') }}
                     </div>
                 </div>
             </div>

@@ -330,7 +330,7 @@
 
                                             <input type="search" id="enrollmentSearch" class="form-control"
                                                 placeholder="Pesquisar candidaturas..." aria-label="Pesquisar candidaturas"
-                                                @disabled($enrollments->isEmpty())>
+                                                name="search" value="{{ $search }}">
 
                                         </div>
 
@@ -341,7 +341,7 @@
                             </form>
 
                             {{-- Limpar filtros --}}
-                            @if ($status || $paymentStatus || $courseId)
+                            @if ($status || $paymentStatus || $courseId || $search !== '')
                                 <div class="px-3 pb-3">
 
                                     <a href="{{ route('enrollments.index') }}" class="btn btn-sm btn-outline-secondary">
@@ -385,8 +385,7 @@
 
                                     <table id="enrollmentsTable" class="table table-custom table-hover align-middle mb-0"
                                         data-toggle="table" data-theme="bootstrap5" data-locale="pt-PT"
-                                        data-classes="table table-custom table-hover align-middle mb-0" data-search="true"
-                                        data-search-selector="#enrollmentSearch">
+                                        data-classes="table table-custom table-hover align-middle mb-0">
 
                                         <thead>
 
@@ -592,34 +591,7 @@
 
                                     </table>
 
-                                    {{-- Paginação --}}
-                                    @if ($enrollments->hasPages())
-                                        <div class="px-4 py-3 no-print">
-
-                                            <ul class="pagination justify-content-end mb-0">
-
-                                                <li class="page-item {{ $enrollments->onFirstPage() ? 'disabled' : '' }}">
-
-                                                    <a class="page-link"
-                                                        href="{{ $enrollments->previousPageUrl() ?? '#' }}">
-                                                        Anterior
-                                                    </a>
-
-                                                </li>
-
-                                                <li
-                                                    class="page-item {{ $enrollments->hasMorePages() ? '' : 'disabled' }}">
-
-                                                    <a class="page-link" href="{{ $enrollments->nextPageUrl() ?? '#' }}">
-                                                        Seguinte
-                                                    </a>
-
-                                                </li>
-
-                                            </ul>
-
-                                        </div>
-                                    @endif
+                                    {{ $enrollments->links('admin.partials.pagination') }}
 
                                 @endif
 

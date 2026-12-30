@@ -203,7 +203,9 @@
                 <div class="py-4 text-center text-muted">Nenhuma turma encontrada.</div>
                 @else
                 {{-- Tabela de turmas --}}
-                <table class="table table-custom table-hover align-middle mb-0" id="schoolClassTable">
+                <table class="table table-custom table-hover align-middle mb-0" id="schoolClassTable"
+                    data-admin-client-pagination data-search-input="#schoolClassSearch"
+                    data-pagination-empty="#noResultsRow">
                     {{-- Títulos das colunas --}}
                     <thead>
                         <tr>

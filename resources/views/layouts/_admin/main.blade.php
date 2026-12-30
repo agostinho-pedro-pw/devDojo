@@ -19,6 +19,7 @@
 
 <body>
     @yield('content')
+    <script src="{{ asset('dashboard/assets/js/admin-table-pagination.js') }}" defer></script>
 </body>
 
 </html>

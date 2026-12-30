@@ -155,6 +155,34 @@ class ScoreControllerTest extends TestCase
             ->assertSee('Eliminar notas');
     }
 
+    public function test_score_pagination_keeps_the_assignment_and_trimester_filters(): void
+    {
+        $data = $this->createAssignmentData();
+
+        foreach (range(1, 11) as $number) {
+            $this->createRegistration(
+                $data['schoolClass'],
+                sprintf('AL-%03d', $number),
+                sprintf('Aluno %02d', $number)
+            );
+        }
+
+        $response = $this->get(route('scores.index', [
+            'teaching_assignment_id' => $data['teachingAssignment']->id,
+            'trimester' => 1,
+            'page' => 2,
+        ]));
+
+        $response->assertOk()
+            ->assertSee('Mostrando 11 de 11')
+            ->assertSee('AL-011')
+            ->assertDontSee('AL-001')
+            ->assertViewHas('registrations', fn ($registrations): bool => $registrations->currentPage() === 2
+                && $registrations->total() === 11
+                && str_contains($registrations->previousPageUrl(), 'teaching_assignment_id='.$data['teachingAssignment']->id)
+                && str_contains($registrations->previousPageUrl(), 'trimester=1'));
+    }
+
     public function test_score_can_be_saved_with_a_missing_note_and_calculates_it_as_zero(): void
     {
         $data = $this->createAssignmentData();

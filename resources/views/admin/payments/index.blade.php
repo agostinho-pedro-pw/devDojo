@@ -202,29 +202,33 @@
                         </div>
 
                         <div class="dashboard-card mb-3 no-print">
-                            <div class="dashboard-grid grid-cols-4 mb-3 enrollment-filters">
-                                <div>
-                                    <label for="courseFilter" class="form-label small">Curso</label>
-                                    <select id="courseFilter" class="form-select" aria-label="Filtrar por curso"
-                                        @disabled($enrollments->isEmpty())>
-                                        <option value="">Todos os cursos</option>
-                                        @foreach ($enrollments->pluck('course.courseName')->filter()->unique()->sort() as $courseName)
-                                            <option value="{{ $courseName }}">{{ $courseName }}</option>
-                                        @endforeach
-                                    </select>
-                                </div>
+                            <form action="{{ route('payments.index') }}" method="GET">
+                                <div class="dashboard-grid grid-cols-4 mb-3 enrollment-filters">
+                                    <div>
+                                        <label for="courseFilter" class="form-label small">Curso</label>
+                                        <select id="courseFilter" name="course_id" class="form-select"
+                                            aria-label="Filtrar por curso" onchange="this.form.submit()">
+                                            <option value="">Todos os cursos</option>
+                                            @foreach ($courses as $course)
+                                                <option value="{{ $course->id }}" @selected($courseId === (string) $course->id)>
+                                                    {{ $course->courseName }}
+                                                </option>
+                                            @endforeach
+                                        </select>
+                                    </div>
 
-                                <div style="grid-column: span 3;">
-                                    <label for="enrollmentSearch" class="form-label small">Pesquisa</label>
-                                    <div class="input-group">
-                                        <span class="input-group-text"><i class="bi bi-search"
-                                                aria-hidden="true"></i></span>
-                                        <input type="search" id="enrollmentSearch" class="form-control"
-                                            placeholder="Pesquisar inscrições..." aria-label="Pesquisar inscrições"
-                                            @disabled($enrollments->isEmpty())>
+                                    <div style="grid-column: span 3;">
+                                        <label for="enrollmentSearch" class="form-label small">Pesquisa</label>
+                                        <div class="input-group">
+                                            <span class="input-group-text"><i class="bi bi-search"
+                                                    aria-hidden="true"></i></span>
+                                            <input type="search" id="enrollmentSearch" name="search"
+                                                value="{{ $search }}" class="form-control"
+                                                placeholder="Pesquisar inscrições..." aria-label="Pesquisar inscrições">
+                                        </div>
                                     </div>
                                 </div>
-                            </div>
+                            </form>
                         </div>
 
                         <div class="dashboard-card">
@@ -242,8 +246,7 @@
                                     <br>
                                     <table id="enrollmentsTable" class="table table-custom table-hover align-middle mb-0"
                                         data-toggle="table" data-theme="bootstrap5" data-locale="pt-PT"
-                                        data-classes="table table-custom table-hover align-middle mb-0" data-search="true"
-                                        data-search-selector="#enrollmentSearch">
+                                        data-classes="table table-custom table-hover align-middle mb-0">
                                         <thead>
                                             <tr>
                                                 <th scope="col" data-field="enrollmentCode">Código de inscrição</th>
@@ -311,21 +314,7 @@
                                         </tbody>
                                     </table>
 
-                                    @if ($enrollments->hasPages())
-                                        <div class="px-4 py-3 no-print">
-                                            <ul class="pagination justify-content-end mb-0">
-                                                <li class="page-item {{ $enrollments->onFirstPage() ? 'disabled' : '' }}">
-                                                    <a class="page-link"
-                                                        href="{{ $enrollments->previousPageUrl() }}">Anterior</a>
-                                                </li>
-                                                <li
-                                                    class="page-item {{ $enrollments->hasMorePages() ? '' : 'disabled' }}">
-                                                    <a class="page-link"
-                                                        href="{{ $enrollments->nextPageUrl() }}">Seguinte</a>
-                                                </li>
-                                            </ul>
-                                        </div>
-                                    @endif
+                                    {{ $enrollments->links('admin.partials.pagination') }}
                                 @endif
                             </div>
                         </div>
@@ -383,8 +372,10 @@
                 return;
             }
 
-            const course = courseFilter && courseFilter.value ? courseFilter.value : 'Todos os cursos';
-            const total = table.bootstrapTable('getData').length;
+            const course = courseFilter && courseFilter.value
+                ? courseFilter.selectedOptions[0].text
+                : 'Todos os cursos';
+            const total = {{ $enrollments->total() }};
 
             printSummary.textContent = 'Curso: ' + course + ' — Pagamento: Pagos — ' + total + ' inscrição(ões)';
         }

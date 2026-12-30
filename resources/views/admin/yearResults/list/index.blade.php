@@ -198,6 +198,7 @@
                         </table>
                     </div>
                 </div>
+                {{ $yearResults->links('admin.partials.pagination') }}
             </div>
         </main>
         @include('layouts._admin.footer')

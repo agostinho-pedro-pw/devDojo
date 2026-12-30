@@ -13,11 +13,26 @@ class UserController extends Controller
 {
     private const INITIAL_PASSWORD = 'Sgschool@2026';
 
-    public function index(): View
+    public function index(Request $request): View
     {
-        $users = User::orderBy('name')->paginate(15);
+        $filters = $request->validate([
+            'search' => ['nullable', 'string', 'max:255'],
+        ]);
+        $search = trim($filters['search'] ?? '');
 
-        return view('admin.users.index', compact('users'));
+        $users = User::query()
+            ->when($search !== '', function ($query) use ($search): void {
+                $query->where(function ($query) use ($search): void {
+                    $query->where('name', 'like', "%{$search}%")
+                        ->orWhere('username', 'like', "%{$search}%")
+                        ->orWhere('role', 'like', "%{$search}%");
+                });
+            })
+            ->orderBy('name')
+            ->paginate(10)
+            ->withQueryString();
+
+        return view('admin.users.index', compact('users', 'search'));
     }
 
     public function create(): View

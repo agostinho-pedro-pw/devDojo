@@ -42,7 +42,7 @@ class ScoreController extends Controller
             ->orderBy('academic_year_id')
             ->orderBy('school_class_id')
             ->get();
-        $registrations = collect();
+        $registrationsQuery = Registration::query()->whereNull('id');
         $scoresByRegistration = collect();
 
         if ($assignmentId !== '') {
@@ -50,11 +50,8 @@ class ScoreController extends Controller
             abort_if($teachingAssignment === null, 403);
 
             if ($trimester !== '') {
-                $registrations = Registration::query()
-                    ->where('schoolClassId', $teachingAssignment->school_class_id)
-                    ->orderBy('fullName')
-                    ->orderBy('studentId')
-                    ->get();
+                $registrationsQuery = Registration::query()
+                    ->where('schoolClassId', $teachingAssignment->school_class_id);
 
                 $scoresByRegistration = Score::query()
                     ->where('teaching_assignment_id', $assignmentId)
@@ -63,6 +60,12 @@ class ScoreController extends Controller
                     ->keyBy('registration_id');
             }
         }
+
+        $registrations = $registrationsQuery
+            ->orderBy('fullName')
+            ->orderBy('studentId')
+            ->paginate(10)
+            ->withQueryString();
 
         return view('admin.scores.list.index', [
             'teachingAssignments' => $teachingAssignments,

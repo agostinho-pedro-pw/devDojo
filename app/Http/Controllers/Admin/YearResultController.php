@@ -43,16 +43,30 @@ class YearResultController extends Controller
         $selectedSchoolClass = $schoolClassId === ''
             ? null
             : $schoolClasses->firstWhere('id', (int) $schoolClassId);
-        $yearResults = collect();
+        $yearResultsQuery = YearResult::query()
+            ->with(['registration', 'schoolClass.classLevel', 'academicYear']);
         $calculationsByRegistration = collect();
+        $hasConfirmedResults = false;
 
         if ($selectedSchoolClass !== null && $academicYearId !== '') {
-            $yearResults = YearResult::query()
-                ->with(['registration', 'schoolClass.classLevel', 'academicYear'])
+            $yearResultsQuery
+                ->where('academic_year_id', $academicYearId)
+                ->where('school_class_id', $selectedSchoolClass->id);
+            $hasConfirmedResults = YearResult::query()
                 ->where('academic_year_id', $academicYearId)
                 ->where('school_class_id', $selectedSchoolClass->id)
-                ->orderBy('registration_id')
-                ->get();
+                ->whereNotNull('confirmed_at')
+                ->exists();
+        } else {
+            $yearResultsQuery->whereNull('id');
+        }
+
+        $yearResults = $yearResultsQuery
+            ->orderBy('registration_id')
+            ->paginate(10)
+            ->withQueryString();
+
+        if ($selectedSchoolClass !== null && $academicYearId !== '') {
             $registrations = $yearResults->pluck('registration')->filter()->values();
             $calculationsByRegistration = $calculator->calculateForClass(
                 new EloquentCollection($registrations->all()),
@@ -70,9 +84,7 @@ class YearResultController extends Controller
             'yearResults' => $yearResults,
             'calculationsByRegistration' => $calculationsByRegistration,
             'lastClassLevelId' => (int) ClassLevel::query()->max('classLevelId'),
-            'hasConfirmedResults' => $yearResults->contains(
-                fn (YearResult $yearResult): bool => $yearResult->confirmed_at !== null
-            ),
+            'hasConfirmedResults' => $hasConfirmedResults,
         ]);
     }
 

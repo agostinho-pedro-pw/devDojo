@@ -22,6 +22,10 @@ class EnrollmentController extends Controller
         $status = strtolower(request('status', ''));
         $paymentStatus = request('paymentStatus', '');
         $courseId = request('course_id');
+        $validatedSearch = request()->validate([
+            'search' => ['nullable', 'string', 'max:255'],
+        ]);
+        $search = trim($validatedSearch['search'] ?? '');
 
         $enrollments = Enrollment::with([
             'course',
@@ -42,8 +46,23 @@ class EnrollmentController extends Controller
                         ->orWhere('courseId3', $courseId);
                 });
             })
+            ->when($search !== '', function ($query) use ($search): void {
+                $query->where(function ($query) use ($search): void {
+                    $query->where('enrollmentCode', 'like', "%{$search}%")
+                        ->orWhere('fullName', 'like', "%{$search}%")
+                        ->orWhere('phone', 'like', "%{$search}%")
+                        ->orWhere('idCard', 'like', "%{$search}%")
+                        ->orWhere('created_at', 'like', "%{$search}%")
+                        ->orWhere('status', 'like', "%{$search}%")
+                        ->orWhereHas('payment', fn ($payment) => $payment->where(
+                            'status',
+                            'like',
+                            "%{$search}%"
+                        ));
+                });
+            })
             ->latest('id')
-            ->paginate(7)
+            ->paginate(10)
             ->withQueryString();
 
         $courses = Course::orderBy('courseName')->get();
@@ -54,6 +73,7 @@ class EnrollmentController extends Controller
             'status',
             'paymentStatus',
             'courseId',
+            'search',
             'courses'
         ));
     }

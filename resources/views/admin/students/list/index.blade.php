@@ -214,8 +214,9 @@
                             {{-- Bootstrap Table: paginação e pesquisa --}}
                             <table id="registrationTable" class="table table-custom table-hover align-middle mb-0"
                                 data-toggle="table" data-locale="pt-PT"
-                                data-classes="table table-custom table-hover align-middle mb-0" data-pagination="true"
-                                data-page-size="10" data-page-list="[10, 25, 50]" data-search="true"
+                                data-classes="table table-custom table-hover align-middle mb-0"
+                                data-admin-bootstrap-pagination data-pagination="true"
+                                data-page-size="10" data-page-list="[10]" data-search="true"
                                 data-search-selector="#registrationSearch">
                                 <thead>
                                     <tr>
@@ -339,6 +340,7 @@
             });
 
             table.bootstrapTable('filterBy', active);
+            table.bootstrapTable('selectPage', 1);
         });
 
         // Antes de imprimir: mostra todas as linhas e escreve o resumo

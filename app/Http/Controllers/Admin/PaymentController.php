@@ -3,8 +3,10 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\Course;
 use App\Models\Enrollment;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 class PaymentController extends Controller
@@ -12,15 +14,46 @@ class PaymentController extends Controller
     // Lista inscrições com pagamento confirmado.
     public function index(): View
     {
+        $filters = request()->validate([
+            'course_id' => ['nullable', 'integer', Rule::exists('courses', 'id')],
+            'search' => ['nullable', 'string', 'max:255'],
+        ]);
+        $courseId = (string) ($filters['course_id'] ?? '');
+        $search = trim($filters['search'] ?? '');
+
         $enrollments = Enrollment::with(['course', 'payment'])
             ->whereHas('payment', function ($paymentQuery) {
                 $paymentQuery->where('status', 'pago');
             })
+            ->when($courseId !== '', fn ($query) => $query->where('course_id', $courseId))
+            ->when($search !== '', function ($query) use ($search): void {
+                $query->where(function ($query) use ($search): void {
+                    $query->where('enrollmentCode', 'like', "%{$search}%")
+                        ->orWhere('fullName', 'like', "%{$search}%")
+                        ->orWhere('phone', 'like', "%{$search}%")
+                        ->orWhere('idCard', 'like', "%{$search}%")
+                        ->orWhere('created_at', 'like', "%{$search}%")
+                        ->orWhereHas('course', fn ($courseQuery) => $courseQuery->where(
+                            'courseName',
+                            'like',
+                            "%{$search}%"
+                        ))
+                        ->orWhereHas('payment', fn ($paymentQuery) => $paymentQuery
+                            ->where('status', 'like', "%{$search}%")
+                            ->orWhere('id', 'like', "%{$search}%")
+                        );
+                });
+            })
             ->latest('id')
-            ->paginate(7)
+            ->paginate(10)
             ->withQueryString();
 
-        return view('admin.payments.index', compact('enrollments'));
+        return view('admin.payments.index', [
+            'enrollments' => $enrollments,
+            'courses' => Course::orderBy('courseName')->get(),
+            'courseId' => $courseId,
+            'search' => $search,
+        ]);
     }
 
     // Mostra a inscrição e o respetivo pagamento.

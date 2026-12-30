@@ -168,26 +168,30 @@
             </div>
 
             <div class="dashboard-card mb-3 no-print">
-                <div class="dashboard-grid grid-cols-4 mb-3 user-filters">
-                    <div style="grid-column: span 2;">
-                        <label for="userSearch" class="form-label small">Pesquisa</label>
-                        <div class="input-group">
-                            <span class="input-group-text">
-                                <i class="bi bi-search" aria-hidden="true"></i>
-                            </span>
-                            <input type="search" id="userSearch" class="form-control"
-                                placeholder="Pesquisar utilizadores..." aria-label="Pesquisar utilizadores"
-                                @disabled($users->isEmpty())>
+                <form action="{{ route('users.index') }}" method="GET">
+                    <div class="dashboard-grid grid-cols-4 mb-3 user-filters">
+                        <div style="grid-column: span 2;">
+                            <label for="userSearch" class="form-label small">Pesquisa</label>
+                            <div class="input-group">
+                                <span class="input-group-text">
+                                    <i class="bi bi-search" aria-hidden="true"></i>
+                                </span>
+                                <input type="search" name="search" id="userSearch" class="form-control"
+                                    value="{{ $search }}" placeholder="Pesquisar utilizadores..."
+                                    aria-label="Pesquisar utilizadores">
+                            </div>
                         </div>
                     </div>
-                </div>
+                </form>
             </div>
 
             <div class="dashboard-card">
                 @if ($users->isEmpty())
                     <div class="px-4 py-5 text-center text-muted">
                         <i class="bi bi-inbox fs-2 d-block mb-2" aria-hidden="true"></i>
-                        <p class="fw-semibold mb-0">Ainda não existem utilizadores.</p>
+                        <p class="fw-semibold mb-0">
+                            {{ $search !== '' ? 'Nenhum utilizador encontrado.' : 'Ainda não existem utilizadores.' }}
+                        </p>
                     </div>
                 @else
                     <div class="table-responsive admin-entity-list-container">
@@ -250,40 +254,17 @@
                                     </tr>
                                 @endforeach
 
-                                <tr id="userNoResults" hidden>
-                                    <td colspan="5" class="text-center text-muted py-4">Nenhum registo encontrado</td>
-                                </tr>
                             </tbody>
                         </table>
                     </div>
                 @endif
             </div>
 
-            <div class="mt-3 no-print">{{ $users->links() }}</div>
+            {{ $users->links('admin.partials.pagination') }}
         </div>
     </main>
 
     @include('layouts._admin.footer')
 </div>
 
-<script>
-    const userSearch = document.getElementById('userSearch');
-
-    if (userSearch) {
-        userSearch.addEventListener('input', function () {
-            const text = this.value.toLowerCase();
-            let visibleRows = 0;
-
-            document.querySelectorAll('#userTable tbody tr:not(#userNoResults)').forEach(function (row) {
-                row.hidden = !row.textContent.toLowerCase().includes(text);
-
-                if (!row.hidden) {
-                    visibleRows++;
-                }
-            });
-
-            document.getElementById('userNoResults').hidden = visibleRows > 0;
-        });
-    }
-</script>
 @endsection

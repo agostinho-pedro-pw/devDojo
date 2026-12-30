@@ -193,6 +193,7 @@
                             </tbody>
                         </table>
                     </div>
+                    {{ $registrations->links('admin.partials.pagination') }}
                 </div>
             </div>
         </main>

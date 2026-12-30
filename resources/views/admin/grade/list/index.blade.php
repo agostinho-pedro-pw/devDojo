@@ -113,7 +113,9 @@
                 <div class="py-4 text-center text-muted">Nenhuma classe encontrada.</div>
                 @else
                 {{-- Tabela de classes --}}
-                <table class="table table-custom table-hover align-middle mb-0" id="classTable">
+                <table class="table table-custom table-hover align-middle mb-0" id="classTable"
+                    data-admin-client-pagination data-search-input="#classSearch"
+                    data-pagination-empty="#noResultsRow">
                     {{-- Títulos das colunas --}}
                     <thead>
                         <tr>
