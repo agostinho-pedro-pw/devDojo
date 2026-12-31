@@ -7,27 +7,56 @@ use App\Models\AcademicYear;
 use App\Models\Course;
 use App\Models\Enrollment;
 use Barryvdh\DomPDF\Facade\Pdf;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
+use Illuminate\View\View;
 
 class EnrollmentController extends Controller
 {
     // Lista as inscrições
-    public function index()
+    public function index(Request $request): View
     {
         $statusOptions = Enrollment::STATUS_OPTIONS;
 
-        $status = strtolower(request('status', ''));
-        $paymentStatus = request('paymentStatus', '');
-        $courseId = request('course_id');
-        $validatedSearch = request()->validate([
+        $filters = $request->validate([
+            'status' => ['nullable', 'string', 'max:255'],
+            'paymentStatus' => ['nullable', 'string', Rule::in(['pago', 'naoPago'])],
+            'course_id' => ['nullable', 'integer', Rule::exists('courses', 'id')],
             'search' => ['nullable', 'string', 'max:255'],
         ]);
-        $search = trim($validatedSearch['search'] ?? '');
+        $status = strtolower($filters['status'] ?? '');
+        $paymentStatus = $filters['paymentStatus'] ?? '';
+        $courseId = isset($filters['course_id']) ? (string) $filters['course_id'] : null;
+        $search = trim($filters['search'] ?? '');
 
-        $enrollments = Enrollment::with([
+        $enrollments = $this->enrollmentsQuery($status, $paymentStatus, $courseId, $search)
+            ->paginate(10)
+            ->withQueryString();
+
+        $courses = Course::orderBy('courseName')->get();
+
+        return view('admin.enrollments.list.index', compact(
+            'enrollments',
+            'statusOptions',
+            'status',
+            'paymentStatus',
+            'courseId',
+            'search',
+            'courses'
+        ));
+    }
+
+    public function enrollmentsQuery(
+        string $status,
+        string $paymentStatus,
+        ?string $courseId,
+        string $search
+    ): Builder {
+        return Enrollment::with([
             'course',
             'course2',
             'course3',
@@ -61,21 +90,7 @@ class EnrollmentController extends Controller
                         ));
                 });
             })
-            ->latest('id')
-            ->paginate(10)
-            ->withQueryString();
-
-        $courses = Course::orderBy('courseName')->get();
-
-        return view('admin.enrollments.list.index', compact(
-            'enrollments',
-            'statusOptions',
-            'status',
-            'paymentStatus',
-            'courseId',
-            'search',
-            'courses'
-        ));
+            ->latest('id');
     }
 
     // Abre o formulário de inscrição

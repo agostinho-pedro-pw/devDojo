@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Admin\AcademicYearController;
+use App\Http\Controllers\Admin\AdminPdfController;
 use App\Http\Controllers\Admin\AttendanceController;
 use App\Http\Controllers\Admin\ClassLevelController;
 use App\Http\Controllers\Admin\CourseController;
@@ -27,6 +28,8 @@ use Illuminate\Support\Facades\Route;
 Route::middleware('auth')->group(function (): void {
     // A secretaria só acede às operações administrativas indicadas.
     Route::middleware('role:admin,secretaria')->group(function (): void {
+        Route::get('/enrollments/pdf', [AdminPdfController::class, 'enrollments'])
+            ->name('enrollments.pdf');
         Route::get(
             '/enrollments/download-receipt',
             [EnrollmentController::class, 'downloadReceipt']
@@ -45,6 +48,7 @@ Route::middleware('auth')->group(function (): void {
             [EnrollmentController::class, 'accept']
         )->name('enrollments.accept');
 
+        Route::get('/payments/pdf', [AdminPdfController::class, 'payments'])->name('payments.pdf');
         Route::get('/payments', [PaymentController::class, 'index'])->name('payments.index');
         Route::get('/payments/{enrollment}', [PaymentController::class, 'show'])->name('payments.show');
         Route::patch(
@@ -60,12 +64,18 @@ Route::middleware('auth')->group(function (): void {
             '/registrations/{registration}/report-card',
             [ReportCardController::class, 'show']
         )->name('registrations.reportCard');
+        Route::get('/registrations/pdf', [AdminPdfController::class, 'registrations'])
+            ->name('registrations.pdf');
         Route::resource('registrations', RegistrationController::class);
     });
 
     Route::middleware('role:admin,secretaria,professor')->group(function (): void {
+        Route::get('/students-by-class/pdf', [AdminPdfController::class, 'studentsByClass'])
+            ->name('studentsByClass.pdf');
         Route::get('/students-by-class', [StudentsByClassController::class, 'index'])
             ->name('studentsByClass.index');
+        Route::get('/grade-sheet/print', [AdminPdfController::class, 'gradeSheet'])
+            ->name('gradeSheet.print');
         Route::get('/grade-sheet', [GradeSheetController::class, 'index'])->name('gradeSheet.index');
         Route::get('/grade-sheet/pdf', [GradeSheetController::class, 'download'])->name('gradeSheet.pdf');
     });
@@ -112,13 +122,21 @@ Route::middleware('auth')->group(function (): void {
     Route::middleware('role:admin')->group(function (): void {
         Route::get('/', fn () => redirect()->route('dashboard'));
         Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
+        Route::get('/users/pdf', [AdminPdfController::class, 'users'])->name('users.pdf');
         Route::resource('users', UserController::class);
 
+        Route::get('/schoolClasses/pdf', [AdminPdfController::class, 'schoolClasses'])
+            ->name('schoolClasses.pdf');
         Route::resource('schoolClasses', SchoolClassController::class);
+        Route::get('/academicYears/pdf', [AdminPdfController::class, 'academicYears'])
+            ->name('academicYears.pdf');
         Route::resource('academicYears', AcademicYearController::class);
+        Route::get('/classes/pdf', [AdminPdfController::class, 'classLevels'])->name('classes.pdf');
         Route::resource('classes', ClassLevelController::class)
             ->parameters(['classes' => 'classLevel']);
+        Route::get('/rooms/pdf', [AdminPdfController::class, 'rooms'])->name('rooms.pdf');
         Route::resource('rooms', RoomController::class);
+        Route::get('/courses/pdf', [AdminPdfController::class, 'courses'])->name('courses.pdf');
         Route::resource('courses', CourseController::class);
         Route::resource('subjects', SubjectController::class);
         Route::resource('professors', ProfessorController::class);

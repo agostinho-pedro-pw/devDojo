@@ -159,11 +159,13 @@
                         Adicionar Utilizador
                     </a>
 
-                    <button type="button" class="btn btn-outline-secondary" onclick="window.print()"
-                        @disabled($users->isEmpty())>
+                    <a href="{{ route('users.pdf', request()->query()) }}" target="_blank" rel="noopener"
+                        data-pdf-filters="{{ json_encode(['search' => '#userSearch']) }}"
+                        class="btn btn-outline-secondary {{ $users->isEmpty() ? 'disabled' : '' }}"
+                        @if ($users->isEmpty()) aria-disabled="true" tabindex="-1" @endif>
                         <i class="bi bi-printer me-2" aria-hidden="true"></i>
                         Imprimir
-                    </button>
+                    </a>
                 </div>
             </div>
 
@@ -266,5 +268,7 @@
 
     @include('layouts._admin.footer')
 </div>
+
+@include('pdf.search-link-script')
 
 @endsection

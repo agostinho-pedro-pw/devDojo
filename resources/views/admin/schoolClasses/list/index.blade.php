@@ -169,10 +169,12 @@
                     </a>
 
                     {{-- Imprime a lista de turmas --}}
-                    <button type="button" class="btn btn-outline-secondary" onclick="window.print()"
-                        @disabled($schoolClasses->isEmpty())>
+                    <a href="{{ route('schoolClasses.pdf', request()->query()) }}" target="_blank" rel="noopener"
+                        data-pdf-filters="{{ json_encode(['search' => '#schoolClassSearch']) }}"
+                        class="btn btn-outline-secondary {{ $schoolClasses->isEmpty() ? 'disabled' : '' }}"
+                        @if ($schoolClasses->isEmpty()) aria-disabled="true" tabindex="-1" @endif>
                         <i class="bi bi-printer me-2" aria-hidden="true"></i>Imprimir
-                    </button>
+                    </a>
                 </div>
             </div>
 
@@ -304,4 +306,5 @@
         });
     }
 </script>
+@include('pdf.search-link-script')
 @endsection

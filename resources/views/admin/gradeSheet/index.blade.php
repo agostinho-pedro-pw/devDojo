@@ -138,9 +138,15 @@
                             </div>
                         </div>
                         <div class="d-flex gap-2 no-print">
-                            <button type="button" class="btn btn-outline-secondary" onclick="window.print()">
+                            <a href="{{ route('gradeSheet.print', request()->query()) }}" target="_blank" rel="noopener"
+                                data-pdf-filters="{{ json_encode([
+                                    'academic_year_id' => '#academic_year_id',
+                                    'school_class_id' => '#school_class_id',
+                                    'period' => '#period',
+                                ]) }}"
+                                class="btn btn-outline-secondary">
                                 Imprimir
-                            </button>
+                            </a>
                             <a class="btn btn-primary"
                                 href="{{ route('gradeSheet.pdf', [
                                     'academic_year_id' => $academicYearId,
@@ -204,4 +210,5 @@
 
         updateSchoolClasses();
     </script>
+    @include('pdf.search-link-script')
 @endsection

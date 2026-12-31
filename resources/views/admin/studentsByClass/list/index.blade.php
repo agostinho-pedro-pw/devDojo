@@ -60,10 +60,15 @@
                         <h1 class="h3 fw-bold mb-1">Alunos por turma</h1>
                         <p class="text-muted mb-0">Lista de matrículas por ano letivo e turma.</p>
                     </div>
-                    <button type="button" class="btn btn-outline-secondary no-print"
-                        onclick="window.print()" @disabled($registrations->isEmpty())>
+                    <a href="{{ route('studentsByClass.pdf', request()->query()) }}" target="_blank" rel="noopener"
+                        data-pdf-filters="{{ json_encode([
+                            'academic_year_id' => '#academic_year_id',
+                            'school_class_id' => '#school_class_id',
+                        ]) }}"
+                        class="btn btn-outline-secondary no-print {{ $registrations->isEmpty() ? 'disabled' : '' }}"
+                        @if ($registrations->isEmpty()) aria-disabled="true" tabindex="-1" @endif>
                         <i class="bi bi-printer me-2" aria-hidden="true"></i>Imprimir lista
-                    </button>
+                    </a>
                 </div>
 
                 <div class="dashboard-card mb-3 no-print">
@@ -198,4 +203,5 @@
         </main>
         @include('layouts._admin.footer')
     </div>
+    @include('pdf.search-link-script')
 @endsection

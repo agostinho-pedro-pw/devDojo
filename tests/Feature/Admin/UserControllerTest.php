@@ -3,8 +3,11 @@
 namespace Tests\Feature\Admin;
 
 use App\Models\User;
+use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Hash;
+use Mockery;
 use Tests\TestCase;
 
 class UserControllerTest extends TestCase
@@ -63,6 +66,43 @@ class UserControllerTest extends TestCase
             ->assertDontSee('A mostrar')
             ->assertDontSee('Anterior')
             ->assertDontSee('Seguinte');
+    }
+
+    public function test_users_pdf_streams_all_matching_records_not_only_the_current_page(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin']);
+
+        foreach (range(1, 12) as $number) {
+            User::factory()->create([
+                'name' => 'Exportação '.$number,
+                'username' => 'exportacao'.$number.'@sgschool.com',
+            ]);
+        }
+
+        $pdf = Mockery::mock(\Barryvdh\DomPDF\PDF::class);
+        $pdf->shouldReceive('setPaper')->once()->with('A4', 'portrait')->andReturnSelf();
+        $pdf->shouldReceive('stream')->once()->with('listar-utilizadores.pdf')
+            ->andReturn(new Response('%PDF-teste', 200, ['Content-Type' => 'application/pdf']));
+        Pdf::shouldReceive('loadView')
+            ->once()
+            ->with('pdf.table', Mockery::on(fn (array $data): bool => count($data['rows']) === 12
+                && $data['filters'] === ['Pesquisa' => 'Exportação']))
+            ->andReturn($pdf);
+
+        $this->actingAs($admin)
+            ->get(route('users.pdf', ['search' => 'Exportação']))
+            ->assertOk()
+            ->assertHeader('content-type', 'application/pdf')
+            ->assertSee('%PDF-teste');
+    }
+
+    public function test_users_pdf_streams_as_an_inline_pdf_document(): void
+    {
+        $this->actingAs(User::factory()->create(['role' => 'admin']))
+            ->get(route('users.pdf'))
+            ->assertOk()
+            ->assertHeader('content-type', 'application/pdf')
+            ->assertHeader('content-disposition', 'inline; filename=listar-utilizadores.pdf');
     }
 
     public function test_admin_can_read_update_and_delete_a_user(): void

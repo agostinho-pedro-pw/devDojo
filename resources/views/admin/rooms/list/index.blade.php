@@ -169,10 +169,12 @@
                     </a>
 
                     {{-- Imprime a lista de salas --}}
-                    <button type="button" class="btn btn-outline-secondary" onclick="window.print()"
-                        @disabled($rooms->isEmpty())>
+                    <a href="{{ route('rooms.pdf', request()->query()) }}" target="_blank" rel="noopener"
+                        data-pdf-filters="{{ json_encode(['search' => '#roomSearch']) }}"
+                        class="btn btn-outline-secondary {{ $rooms->isEmpty() ? 'disabled' : '' }}"
+                        @if ($rooms->isEmpty()) aria-disabled="true" tabindex="-1" @endif>
                         <i class="bi bi-printer me-2" aria-hidden="true"></i>Imprimir
-                    </button>
+                    </a>
                 </div>
             </div>
 
@@ -296,4 +298,5 @@
         });
     }
 </script>
+@include('pdf.search-link-script')
 @endsection

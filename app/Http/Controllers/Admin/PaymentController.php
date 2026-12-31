@@ -5,23 +5,39 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Course;
 use App\Models\Enrollment;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 class PaymentController extends Controller
 {
     // Lista inscrições com pagamento confirmado.
-    public function index(): View
+    public function index(Request $request): View
     {
-        $filters = request()->validate([
+        $filters = $request->validate([
             'course_id' => ['nullable', 'integer', Rule::exists('courses', 'id')],
             'search' => ['nullable', 'string', 'max:255'],
         ]);
         $courseId = (string) ($filters['course_id'] ?? '');
         $search = trim($filters['search'] ?? '');
 
-        $enrollments = Enrollment::with(['course', 'payment'])
+        $enrollments = $this->paymentsQuery($courseId, $search)
+            ->paginate(10)
+            ->withQueryString();
+
+        return view('admin.payments.index', [
+            'enrollments' => $enrollments,
+            'courses' => Course::orderBy('courseName')->get(),
+            'courseId' => $courseId,
+            'search' => $search,
+        ]);
+    }
+
+    public function paymentsQuery(string $courseId, string $search): Builder
+    {
+        return Enrollment::with(['course', 'payment'])
             ->whereHas('payment', function ($paymentQuery) {
                 $paymentQuery->where('status', 'pago');
             })
@@ -44,16 +60,7 @@ class PaymentController extends Controller
                         );
                 });
             })
-            ->latest('id')
-            ->paginate(10)
-            ->withQueryString();
-
-        return view('admin.payments.index', [
-            'enrollments' => $enrollments,
-            'courses' => Course::orderBy('courseName')->get(),
-            'courseId' => $courseId,
-            'search' => $search,
-        ]);
+            ->latest('id');
     }
 
     // Mostra a inscrição e o respetivo pagamento.

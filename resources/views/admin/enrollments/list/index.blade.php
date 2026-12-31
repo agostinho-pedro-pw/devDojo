@@ -228,11 +228,19 @@
                                     Nova Candidatura
                                 </a>
 
-                                <button type="button" id="printEnrollments" class="btn btn-outline-secondary"
-                                    @disabled($enrollments->isEmpty())>
+                                <a id="printEnrollments" href="{{ route('enrollments.pdf', request()->query()) }}"
+                                    target="_blank" rel="noopener"
+                                    data-pdf-filters="{{ json_encode([
+                                        'course_id' => '#courseFilter',
+                                        'status' => '#statusFilter',
+                                        'paymentStatus' => '#paymentFilter',
+                                        'search' => '#enrollmentSearch',
+                                    ]) }}"
+                                    class="btn btn-outline-secondary {{ $enrollments->isEmpty() ? 'disabled' : '' }}"
+                                    @if ($enrollments->isEmpty()) aria-disabled="true" tabindex="-1" @endif>
                                     <i class="bi bi-printer me-2" aria-hidden="true"></i>
                                     Imprimir
-                                </button>
+                                </a>
 
                             </div>
 
@@ -356,8 +364,6 @@
 
                         {{-- Tabela --}}
                         <div class="dashboard-card">
-
-                            <p class="print-only px-4 pt-3 mb-0 fw-semibold" id="printSummary"></p>
 
                             <div class="dashboard-card-body p-0 admin-entity-list-container">
 
@@ -617,12 +623,8 @@
     <script src="https://cdn.jsdelivr.net/npm/bootstrap-table@1.22.6/dist/locale/bootstrap-table-pt-PT.min.js"></script>
 
     <script>
-        const printButton = document.getElementById('printEnrollments');
         const table = $('#enrollmentsTable');
-        const printSummary = document.getElementById('printSummary');
         const enrollmentsTableBody = document.querySelector('#enrollmentsTable tbody');
-
-        const totalEnrollments = {{ $enrollments->total() }};
 
         if (enrollmentsTableBody) {
 
@@ -659,38 +661,7 @@
 
         }
 
-        // Atualiza o resumo apresentado na impressão
-        function updatePrintSummary() {
-
-            if (!printSummary) {
-                return;
-            }
-
-            const courseFilter = document.getElementById('courseFilter');
-            const statusFilter = document.getElementById('statusFilter');
-            const paymentFilter = document.getElementById('paymentFilter');
-
-            const course = courseFilter?.selectedOptions[0]?.text || 'Todos os cursos';
-            const status = statusFilter?.selectedOptions[0]?.text || 'Todos os estados';
-            const payment = paymentFilter?.selectedOptions[0]?.text || 'Todos os pagamentos';
-
-            printSummary.textContent =
-                'Curso: ' + course +
-                ' | Estado: ' + status +
-                ' | Pagamento: ' + payment +
-                ' | Total: ' + totalEnrollments + ' candidatura(s)';
-
-        }
-
-        if (printButton) {
-
-            window.addEventListener('beforeprint', updatePrintSummary);
-
-            printButton.addEventListener('click', function() {
-                window.print();
-            });
-
-        }
     </script>
+    @include('pdf.search-link-script')
 
 @endsection

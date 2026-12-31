@@ -194,10 +194,16 @@
                                 <p class="text-muted mb-0">Consultar e aceitar pagamentos das inscrições</p>
                             </div>
                             <div class="d-flex flex-wrap gap-2 no-print">
-                                <button type="button" id="printEnrollments" class="btn btn-outline-secondary"
-                                    @disabled($enrollments->isEmpty())>
+                                <a id="printEnrollments" href="{{ route('payments.pdf', request()->query()) }}"
+                                    target="_blank" rel="noopener"
+                                    data-pdf-filters="{{ json_encode([
+                                        'course_id' => '#courseFilter',
+                                        'search' => '#enrollmentSearch',
+                                    ]) }}"
+                                    class="btn btn-outline-secondary {{ $enrollments->isEmpty() ? 'disabled' : '' }}"
+                                    @if ($enrollments->isEmpty()) aria-disabled="true" tabindex="-1" @endif>
                                     <i class="bi bi-printer me-2" aria-hidden="true"></i>Imprimir
-                                </button>
+                                </a>
                             </div>
                         </div>
 
@@ -232,7 +238,6 @@
                         </div>
 
                         <div class="dashboard-card">
-                            <p class="print-only px-4 pt-3 mb-0 fw-semibold" id="printSummary"></p>
                             <div class="dashboard-card-body p-0 admin-entity-list-container">
                                 @if ($enrollments->isEmpty())
                                     <div class="px-4 py-5 text-center">
@@ -330,10 +335,8 @@
     <script src="https://cdn.jsdelivr.net/npm/bootstrap-table@1.22.6/dist/bootstrap-table.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap-table@1.22.6/dist/locale/bootstrap-table-pt-PT.min.js"></script>
     <script>
-        const printButton = document.getElementById('printEnrollments');
         const table = $('#enrollmentsTable');
         const courseFilter = document.getElementById('courseFilter');
-        const printSummary = document.getElementById('printSummary');
         const enrollmentsTableBody = document.querySelector('#enrollmentsTable tbody');
 
         if (enrollmentsTableBody) {
@@ -367,24 +370,6 @@
             });
         }
 
-        function updatePrintSummary() {
-            if (!printSummary) {
-                return;
-            }
-
-            const course = courseFilter && courseFilter.value
-                ? courseFilter.selectedOptions[0].text
-                : 'Todos os cursos';
-            const total = {{ $enrollments->total() }};
-
-            printSummary.textContent = 'Curso: ' + course + ' — Pagamento: Pagos — ' + total + ' inscrição(ões)';
-        }
-
-        if (printButton) {
-            window.addEventListener('beforeprint', updatePrintSummary);
-            printButton.addEventListener('click', function() {
-                window.print();
-            });
-        }
     </script>
+    @include('pdf.search-link-script')
 @endsection

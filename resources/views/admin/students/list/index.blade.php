@@ -152,10 +152,18 @@
                             <a href="{{ route('registrations.create') }}" class="btn btn-primary">
                                 <i class="bi bi-plus-circle me-2" aria-hidden="true"></i>Adicionar Matrícula
                             </a>
-                            <button type="button" id="printRegistrations" class="btn btn-outline-secondary"
-                                @disabled($registrations->isEmpty())>
+                            <a id="printRegistrations"
+                                href="{{ route('registrations.pdf', request()->query()) }}"
+                                target="_blank" rel="noopener"
+                                data-pdf-filters="{{ json_encode([
+                                    'course' => '#courseFilter',
+                                    'schoolClass' => '#classFilter',
+                                    'search' => '#registrationSearch',
+                                ]) }}"
+                                class="btn btn-outline-secondary {{ $registrations->isEmpty() ? 'disabled' : '' }}"
+                                @if ($registrations->isEmpty()) aria-disabled="true" tabindex="-1" @endif>
                                 <i class="bi bi-printer me-2" aria-hidden="true"></i>Imprimir
-                            </button>
+                            </a>
                         </div>
                     </div>
 
@@ -343,21 +351,7 @@
             table.bootstrapTable('selectPage', 1);
         });
 
-        // Antes de imprimir: mostra todas as linhas e escreve o resumo
-        $(window).on('beforeprint', function () {
-            table.bootstrapTable('togglePagination');
-
-            const course = $('#courseFilter').val() || 'Todos os cursos';
-            const schoolClass = $('#classFilter').val() || 'Todas as turmas';
-            const total = table.bootstrapTable('getData').length;
-
-            $('#printSummary').text(`Curso: ${course} — Turma: ${schoolClass} — ${total} estudante(s)`);
-        });
-
-        // Depois de imprimir: volta a paginar
-        $(window).on('afterprint', () => table.bootstrapTable('togglePagination'));
-
-        $('#printRegistrations').on('click', () => window.print());
     }
 </script>
+@include('pdf.search-link-script')
 @endsection

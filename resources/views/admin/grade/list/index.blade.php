@@ -79,10 +79,12 @@
                     </a>
 
                     {{-- Imprime a lista de classes --}}
-                    <button type="button" class="btn btn-outline-secondary" onclick="window.print()"
-                        @disabled($classLevels->isEmpty())>
+                    <a href="{{ route('classes.pdf', request()->query()) }}" target="_blank" rel="noopener"
+                        data-pdf-filters="{{ json_encode(['search' => '#classSearch']) }}"
+                        class="btn btn-outline-secondary {{ $classLevels->isEmpty() ? 'disabled' : '' }}"
+                        @if ($classLevels->isEmpty()) aria-disabled="true" tabindex="-1" @endif>
                         <i class="bi bi-printer me-2" aria-hidden="true"></i>Imprimir
-                    </button>
+                    </a>
                 </div>
             </div>
 
@@ -207,4 +209,5 @@
         });
     }
 </script>
+@include('pdf.search-link-script')
 @endsection

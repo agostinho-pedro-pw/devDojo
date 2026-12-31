@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -20,7 +21,16 @@ class UserController extends Controller
         ]);
         $search = trim($filters['search'] ?? '');
 
-        $users = User::query()
+        $users = $this->usersQuery($search)
+            ->paginate(10)
+            ->withQueryString();
+
+        return view('admin.users.index', compact('users', 'search'));
+    }
+
+    public function usersQuery(string $search): Builder
+    {
+        return User::query()
             ->when($search !== '', function ($query) use ($search): void {
                 $query->where(function ($query) use ($search): void {
                     $query->where('name', 'like', "%{$search}%")
@@ -28,11 +38,7 @@ class UserController extends Controller
                         ->orWhere('role', 'like', "%{$search}%");
                 });
             })
-            ->orderBy('name')
-            ->paginate(10)
-            ->withQueryString();
-
-        return view('admin.users.index', compact('users', 'search'));
+            ->orderBy('name');
     }
 
     public function create(): View
