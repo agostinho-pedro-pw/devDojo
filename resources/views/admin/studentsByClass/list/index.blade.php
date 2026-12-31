@@ -1,6 +1,6 @@
 @extends('layouts._admin.main')
 
-@section('title', 'Alunos por turma - sgSchool')
+@section('title', 'Alunos - sgSchool')
 @section('language', 'pt-PT')
 
 @section('head')
@@ -57,13 +57,14 @@
 
                 <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
                     <div>
-                        <h1 class="h3 fw-bold mb-1">Alunos por turma</h1>
-                        <p class="text-muted mb-0">Lista de matrículas por ano letivo e turma.</p>
+                        <h1 class="h3 fw-bold mb-1">Alunos</h1>
+                        <p class="text-muted mb-0">Lista de alunos matriculados por ano letivo e turma.</p>
                     </div>
                     <a href="{{ route('studentsByClass.pdf', request()->query()) }}" target="_blank" rel="noopener"
                         data-pdf-filters="{{ json_encode([
                             'academic_year_id' => '#academic_year_id',
                             'school_class_id' => '#school_class_id',
+                            'search' => '#studentSearch',
                         ]) }}"
                         class="btn btn-outline-secondary no-print {{ $registrations->isEmpty() ? 'disabled' : '' }}"
                         @if ($registrations->isEmpty()) aria-disabled="true" tabindex="-1" @endif>
@@ -87,10 +88,10 @@
                                     @endforeach
                                 </select>
                             </div>
-                            <div class="col-md-6">
+                            <div class="col-md-3">
                                 <label for="school_class_id" class="form-label">Turma</label>
                                 <select name="school_class_id" id="school_class_id" class="form-select">
-                                    <option value="">Selecione uma turma...</option>
+                                    <option value="">Todas as turmas</option>
                                     @foreach ($schoolClasses as $schoolClass)
                                         <option value="{{ $schoolClass->id }}"
                                             @selected($schoolClassId === (string) $schoolClass->id)>
@@ -102,10 +103,28 @@
                                     @endforeach
                                 </select>
                             </div>
-                            <div class="col-md-3">
+                            <div class="col-md-4">
+                                <label for="studentSearch" class="form-label">Pesquisa</label>
+                                <div class="input-group">
+                                    <span class="input-group-text">
+                                        <i class="bi bi-search" aria-hidden="true"></i>
+                                    </span>
+                                    <input type="search" id="studentSearch" name="search" class="form-control"
+                                        value="{{ $search }}" placeholder="Pesquisar alunos..."
+                                        aria-label="Pesquisar por nome ou número de estudante">
+                                </div>
+                            </div>
+                            <div class="col-md-2">
                                 <button type="submit" class="btn btn-primary w-100">Pesquisar</button>
                             </div>
                         </form>
+                        @if ($hasActiveFilters)
+                            <div class="pt-3">
+                                <a href="{{ route('studentsByClass.index') }}" class="btn btn-sm btn-outline-secondary">
+                                    <i class="bi bi-x-circle me-1" aria-hidden="true"></i>Limpar
+                                </a>
+                            </div>
+                        @endif
                     </div>
                 </div>
 
@@ -128,11 +147,12 @@
                         <table class="table admin-table table-striped table-hover align-middle mb-0">
                             <thead>
                                 <tr>
-                                    <th scope="col">N.º chamada</th>
                                     <th scope="col">Foto</th>
                                     <th scope="col">N.º estudante</th>
                                     <th scope="col">Nome</th>
                                     <th scope="col">Género</th>
+                                    <th scope="col">Turma</th>
+                                    <th scope="col">Curso</th>
                                     @if (auth()->user()->role !== 'professor')
                                         <th scope="col">Telefone do encarregado</th>
                                         <th scope="col" class="text-center no-print">Ações</th>
@@ -142,7 +162,6 @@
                             <tbody>
                                 @forelse ($registrations as $registration)
                                     <tr>
-                                        <td>{{ $loop->iteration }}</td>
                                         <td>
                                             @if ($registration->photoPath)
                                                 <img src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($registration->photoPath) }}"
@@ -158,6 +177,8 @@
                                         <td>{{ $registration->studentId }}</td>
                                         <td>{{ $registration->fullName }}</td>
                                         <td>{{ $registration->gender ?? '—' }}</td>
+                                        <td>{{ $registration->schoolClass?->className ?? 'Sem turma' }}</td>
+                                        <td>{{ $registration->course?->courseName ?? '—' }}</td>
                                         @if (auth()->user()->role !== 'professor')
                                             <td>{{ $registration->guardianPhone ?? '—' }}</td>
                                             <td class="text-center no-print">
@@ -183,21 +204,22 @@
                                     </tr>
                                 @empty
                                     <tr>
-                                        <td colspan="{{ auth()->user()->role === 'professor' ? 5 : 7 }}"
+                                        <td colspan="{{ auth()->user()->role === 'professor' ? 6 : 8 }}"
                                             class="text-center text-muted py-4">
-                                            @if ($selectedSchoolClass)
-                                                Nenhum aluno encontrado nesta turma.
-                                            @elseif ($classIsUnavailable)
-                                                Esta turma não corresponde aos filtros selecionados.
-                                            @else
-                                                Selecione o ano letivo e a turma para ver os alunos.
-                                            @endif
+                                            Nenhum aluno encontrado
                                         </td>
                                     </tr>
                                 @endforelse
                             </tbody>
                         </table>
                     </div>
+                    @if ($registrations->hasPages())
+                        {{ $registrations->links('admin.partials.pagination') }}
+                    @elseif ($registrations->total() > 0)
+                        <p class="text-muted mb-0 px-4 py-3 no-print">
+                            Mostrando {{ $registrations->count() }} de {{ $registrations->total() }}
+                        </p>
+                    @endif
                 </div>
             </div>
         </main>

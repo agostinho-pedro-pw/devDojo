@@ -232,7 +232,7 @@
                     <a class="nav-link {{ request()->routeIs('studentsByClass.*') ? 'active' : '' }}"
                         href="{{ route('studentsByClass.index') }}">
                         <i class="bi bi-people"></i>
-                        <span>Alunos por turma</span>
+                        <span>Alunos</span>
                     </a>
                 </li>
 

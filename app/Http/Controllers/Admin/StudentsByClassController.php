@@ -4,16 +4,36 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\AcademicYear;
+use App\Models\Registration;
 use App\Models\SchoolClass;
 use App\Models\TeachingAssignment;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\Request;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Validation\Rule;
 
 class StudentsByClassController extends Controller
 {
     public function index(Request $request): View
+    {
+        return view('admin.studentsByClass.list.index', $this->pageData($request));
+    }
+
+    /**
+     * @return array{
+     *     academicYears: Collection<int, AcademicYear>,
+     *     schoolClasses: Collection<int, SchoolClass>,
+     *     registrations: LengthAwarePaginator|Collection<int, Registration>,
+     *     academicYearId: string,
+     *     schoolClassId: string,
+     *     search: string,
+     *     selectedSchoolClass: SchoolClass|null,
+     *     hasActiveFilters: bool
+     * }
+     */
+    public function pageData(Request $request, bool $paginate = true): array
     {
         $professorId = null;
         if ($request->user()->role === 'professor') {
@@ -24,6 +44,7 @@ class StudentsByClassController extends Controller
         $filters = $request->validate([
             'academic_year_id' => ['nullable', 'integer', Rule::exists('academic_years', 'id')],
             'school_class_id' => ['nullable', 'integer', Rule::exists('school_classes', 'id')],
+            'search' => ['nullable', 'string', 'max:255'],
         ]);
 
         $defaultAcademicYearId = AcademicYear::query()
@@ -31,6 +52,7 @@ class StudentsByClassController extends Controller
             ->value('id');
         $academicYearId = (string) ($filters['academic_year_id'] ?? $defaultAcademicYearId ?? '');
         $schoolClassId = (string) ($filters['school_class_id'] ?? '');
+        $search = trim($filters['search'] ?? '');
         $schoolClassIds = $professorId === null || $academicYearId === ''
             ? collect()
             : TeachingAssignment::query()
@@ -69,16 +91,32 @@ class StudentsByClassController extends Controller
         $selectedSchoolClass = $schoolClassId === ''
             ? null
             : $schoolClasses->firstWhere('id', (int) $schoolClassId);
-        $classIsUnavailable = $schoolClassId !== '' && $selectedSchoolClass === null;
-        $registrations = $selectedSchoolClass
-            ? $selectedSchoolClass->registrations()
-                ->where('academic_year_id', $academicYearId)
-                ->orderBy('fullName')
-                ->orderBy('studentId')
-                ->get()
-            : collect();
 
-        return view('admin.studentsByClass.list.index', [
+        $registrationsQuery = Registration::query()
+            ->with(['schoolClass', 'course'])
+            ->where('academic_year_id', $academicYearId)
+            ->when(
+                $schoolClassId !== '',
+                fn (Builder $query) => $query->where('schoolClassId', $schoolClassId)
+            )
+            ->when(
+                $professorId !== null,
+                fn (Builder $query) => $query->whereIn('schoolClassId', $schoolClassIds)
+            )
+            ->when($search !== '', function (Builder $query) use ($search): void {
+                $query->where(function (Builder $query) use ($search): void {
+                    $query->where('fullName', 'like', "%{$search}%")
+                        ->orWhere('studentId', 'like', "%{$search}%");
+                });
+            })
+            ->orderBy('fullName')
+            ->orderBy('studentId');
+
+        $registrations = $paginate
+                ? $registrationsQuery->paginate(10)->withQueryString()
+                : $registrationsQuery->get();
+
+        return [
             'academicYears' => AcademicYear::query()
                 ->when(
                     $professorId !== null,
@@ -95,8 +133,11 @@ class StudentsByClassController extends Controller
             'registrations' => $registrations,
             'academicYearId' => $academicYearId,
             'schoolClassId' => $schoolClassId,
+            'search' => $search,
             'selectedSchoolClass' => $selectedSchoolClass,
-            'classIsUnavailable' => $classIsUnavailable,
-        ]);
+            'hasActiveFilters' => $search !== ''
+                || $schoolClassId !== ''
+                || $request->query->has('academic_year_id'),
+        ];
     }
 }

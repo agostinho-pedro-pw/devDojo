@@ -58,23 +58,22 @@ class AdminPdfController extends Controller
 
     public function studentsByClass(Request $request): Response
     {
-        $data = app(StudentsByClassController::class)->index($request)->getData();
+        $data = app(StudentsByClassController::class)->pageData($request, false);
         $registrations = $data['registrations'];
-        $columns = ['N.º chamada', 'N.º estudante', 'Nome', 'Género'];
+        $columns = ['N.º estudante', 'Nome', 'Género', 'Turma', 'Curso'];
         $includeGuardianPhone = $request->user()->role !== 'professor';
 
         if ($includeGuardianPhone) {
             $columns[] = 'Telefone do encarregado';
         }
 
-        $rows = $registrations->values()->map(function (Registration $registration, int $index) use (
-            $includeGuardianPhone
-        ): array {
+        $rows = $registrations->values()->map(function (Registration $registration) use ($includeGuardianPhone): array {
             $row = [
-                $index + 1,
                 $registration->studentId ?? '—',
                 $registration->fullName ?? '—',
                 $registration->gender ?? '—',
+                $registration->schoolClass?->className ?? 'Sem turma',
+                $registration->course?->courseName ?? '—',
             ];
 
             if ($includeGuardianPhone) {
@@ -92,8 +91,11 @@ class AdminPdfController extends Controller
         if ($data['selectedSchoolClass'] !== null) {
             $filters['Turma'] = $data['selectedSchoolClass']->className;
         }
+        if ($data['search'] !== '') {
+            $filters['Pesquisa'] = $data['search'];
+        }
 
-        return $this->tablePdf('Alunos por turma', $filters, $columns, $rows, true);
+        return $this->tablePdf('Alunos', $filters, $columns, $rows, true);
     }
 
     public function registrations(Request $request): Response
