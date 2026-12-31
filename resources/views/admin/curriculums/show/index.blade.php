@@ -55,7 +55,7 @@
 
                 <div class="dashboard-card mt-3">
                     <div class="table-responsive">
-                        <table class="table table-hover align-middle mb-0">
+                        <table class="table table-striped table-hover align-middle mb-0">
                             <thead>
                                 <tr>
                                     <th scope="col">Disciplina</th>

@@ -4,7 +4,7 @@
         + ($period === 'final' ? 1 : 0);
 @endphp
 
-<table class="table table-bordered table-hover align-middle mb-0 grade-sheet-table">
+<table class="table table-bordered table-striped table-hover align-middle mb-0 grade-sheet-table">
     <thead>
         <tr>
             <th scope="col" rowspan="2">N.º chamada</th>

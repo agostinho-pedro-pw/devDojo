@@ -383,9 +383,9 @@
                                 @else
                                     <br>
 
-                                    <table id="enrollmentsTable" class="table table-custom table-hover align-middle mb-0"
+                                    <table id="enrollmentsTable" class="table table-custom table-striped table-hover align-middle mb-0"
                                         data-toggle="table" data-theme="bootstrap5" data-locale="pt-PT"
-                                        data-classes="table table-custom table-hover align-middle mb-0">
+                                        data-classes="table table-custom table-striped table-hover align-middle mb-0">
 
                                         <thead>
 

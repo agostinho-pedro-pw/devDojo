@@ -23,14 +23,17 @@ class ScoreController extends Controller
                 'integer',
             ],
             'trimester' => ['nullable', 'integer', Rule::in([1, 2, 3])],
+            'search' => ['nullable', 'string', 'max:255'],
         ]);
 
         $assignmentId = (string) ($filters['teaching_assignment_id'] ?? '');
         $trimester = (string) ($filters['trimester'] ?? '');
+        $search = trim($filters['search'] ?? '');
         $assignmentsQuery = TeachingAssignment::with([
             'professor',
             'subject',
             'schoolClass.classLevel',
+            'schoolClass.course',
             'academicYear',
         ]);
 
@@ -44,15 +47,16 @@ class ScoreController extends Controller
             ->get();
         $registrationsQuery = Registration::query()->whereNull('id');
         $scoresByRegistration = collect();
+        $selectedAssignment = null;
 
         if ($assignmentId !== '') {
-            $teachingAssignment = $teachingAssignments->firstWhere('id', (int) $assignmentId);
-            abort_if($teachingAssignment === null, 403);
+            $selectedAssignment = $teachingAssignments->firstWhere('id', (int) $assignmentId);
+            abort_if($selectedAssignment === null, 403);
+
+            $registrationsQuery = Registration::query()
+                ->where('schoolClassId', $selectedAssignment->school_class_id);
 
             if ($trimester !== '') {
-                $registrationsQuery = Registration::query()
-                    ->where('schoolClassId', $teachingAssignment->school_class_id);
-
                 $scoresByRegistration = Score::query()
                     ->where('teaching_assignment_id', $assignmentId)
                     ->where('trimester', $trimester)
@@ -69,10 +73,12 @@ class ScoreController extends Controller
 
         return view('admin.scores.list.index', [
             'teachingAssignments' => $teachingAssignments,
+            'selectedAssignment' => $selectedAssignment,
             'registrations' => $registrations,
             'scoresByRegistration' => $scoresByRegistration,
             'assignmentId' => $assignmentId,
             'trimester' => $trimester,
+            'search' => $search,
         ]);
     }
 

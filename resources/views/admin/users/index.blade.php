@@ -195,7 +195,7 @@
                     </div>
                 @else
                     <div class="table-responsive admin-entity-list-container">
-                        <table class="table table-custom table-hover align-middle mb-0" id="userTable">
+                        <table class="table table-custom table-striped table-hover align-middle mb-0" id="userTable">
                             <thead>
                                 <tr>
                                     <th scope="col">Nome</th>

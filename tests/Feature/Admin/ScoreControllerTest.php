@@ -155,6 +155,32 @@ class ScoreControllerTest extends TestCase
             ->assertSee('Eliminar notas');
     }
 
+    public function test_assignment_list_shows_searchable_details_and_selection_shows_students(): void
+    {
+        $data = $this->createAssignmentData();
+        $this->createRegistration($data['schoolClass'], 'AL-008', 'Aluno da turma');
+
+        $this->get(route('scores.index'))
+            ->assertOk()
+            ->assertSee('10.ª Classe')
+            ->assertSee('Matemática')
+            ->assertSee('Professor de Matemática')
+            ->assertSee('Informática')
+            ->assertSee('2026/2027')
+            ->assertSee('Pesquisar por turma, disciplina, professor ou curso')
+            ->assertSee('data-admin-client-pagination', false)
+            ->assertSee('data-search-input="#scoresSearch"', false)
+            ->assertSee('Lançar notas');
+
+        $this->get(route('scores.index', [
+            'teaching_assignment_id' => $data['teachingAssignment']->id,
+        ]))
+            ->assertOk()
+            ->assertSee('Aluno da turma')
+            ->assertSee('Selecione um trimestre para consultar ou lançar notas.')
+            ->assertSee('name="trimester"', false);
+    }
+
     public function test_score_pagination_keeps_the_assignment_and_trimester_filters(): void
     {
         $data = $this->createAssignmentData();

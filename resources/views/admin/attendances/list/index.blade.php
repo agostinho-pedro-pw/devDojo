@@ -81,7 +81,7 @@
                             <input type="hidden" name="date" value="{{ $date }}">
 
                             <div class="table-responsive admin-entity-list-container">
-                                <table class="table table-hover align-middle mb-0">
+                                <table class="table table-hover align-middle mb-0 {{ auth()->user()->role === 'admin' ? 'table-striped' : '' }}">
                                     <thead>
                                         <tr>
                                             <th scope="col">N.º estudante</th>
@@ -180,7 +180,7 @@
 
                     <div class="dashboard-card admin-entity-list-container">
                         <div class="table-responsive">
-                            <table class="table table-custom table-hover align-middle mb-0"
+                            <table class="table table-custom table-hover align-middle mb-0 {{ auth()->user()->role === 'admin' ? 'table-striped' : '' }}"
                                 id="attendanceAssignmentTable" data-admin-client-pagination
                                 data-search-input="#attendanceSearch" data-pagination-empty="#noResultsRow">
                                 <thead>

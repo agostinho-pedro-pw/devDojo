@@ -209,7 +209,7 @@
                     <p class="fw-semibold mb-0">Ainda não existem cursos.</p>
                 </div>
                 @else
-                <table class="table table-custom table-hover align-middle mb-0" id="courseTable"
+                <table class="table table-custom table-striped table-hover align-middle mb-0" id="courseTable"
                     data-admin-client-pagination data-search-input="#courseSearch"
                     data-pagination-empty="#noResultsRow">
                     <thead>
