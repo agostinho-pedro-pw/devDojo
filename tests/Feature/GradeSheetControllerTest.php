@@ -132,12 +132,14 @@ class GradeSheetControllerTest extends TestCase
 
     public function test_grade_sheet_initial_page_has_final_period_and_no_list_button(): void
     {
-        $this->createGradeSheetData();
+        $data = $this->createGradeSheetData();
+        $registration = $this->createRegistration($data['schoolClass'], 'AL-010', 'Ana');
 
         $this->get(route('gradeSheet.index'))
             ->assertOk()
             ->assertViewHas('period', 'final')
-            ->assertDontSee('Listar');
+            ->assertDontSee('Listar')
+            ->assertSee($registration->fullName);
     }
 
     public function test_grade_sheet_explains_when_no_classes_match_the_filters(): void
@@ -257,6 +259,30 @@ class GradeSheetControllerTest extends TestCase
         ]))
             ->assertOk()
             ->assertHeader('content-type', 'application/pdf');
+    }
+
+    public function test_grade_sheet_and_pdf_support_every_period(): void
+    {
+        $data = $this->createGradeSheetData();
+        $registration = $this->createRegistration($data['schoolClass'], 'AL-011', 'Bento');
+        $this->createScores($registration, $data['assignment'], 12, 14, 13);
+
+        foreach (['1', '2', '3', 'final'] as $period) {
+            $filters = [
+                'academic_year_id' => $data['academicYear']->id,
+                'school_class_id' => $data['schoolClass']->id,
+                'period' => $period,
+            ];
+
+            $this->get(route('gradeSheet.index', $filters))
+                ->assertOk()
+                ->assertViewHas('period', $period)
+                ->assertSee($registration->fullName);
+
+            $this->get(route('gradeSheet.pdf', $filters))
+                ->assertOk()
+                ->assertHeader('content-type', 'application/pdf');
+        }
     }
 
     /**

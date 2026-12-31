@@ -27,12 +27,21 @@ class GradeSheetController extends Controller
 {
     public function index(Request $request, YearResultCalculator $calculator): View
     {
-        return view('admin.gradeSheet.index', $this->gradeSheetData($request, $calculator));
+        $period = $request->query('period', 'final');
+        $period = is_string($period) ? $period : 'final';
+
+        return view('admin.gradeSheet.index', $this->gradeSheetData(
+            $request,
+            $calculator,
+            period: $period
+        ));
     }
 
     public function download(Request $request, YearResultCalculator $calculator): Response
     {
-        $gradeSheetData = $this->gradeSheetData($request, $calculator, true);
+        $period = $request->query('period', 'final');
+        $period = is_string($period) ? $period : 'final';
+        $gradeSheetData = $this->gradeSheetData($request, $calculator, true, $period);
         $fileName = $gradeSheetData['selectedSchoolClass'] === null
             ? 'pauta-virtual'
             : 'grade-sheet-'.$gradeSheetData['selectedSchoolClass']->className;
@@ -77,7 +86,8 @@ class GradeSheetController extends Controller
     private function gradeSheetData(
         Request $request,
         YearResultCalculator $calculator,
-        bool $required = false
+        bool $required = false,
+        string $period = 'final'
     ): array {
         $professorId = $this->professorId($request);
 
@@ -104,7 +114,7 @@ class GradeSheetController extends Controller
             ?? AcademicYear::query()->latest('id')->value('id');
         $academicYearId = (string) ($filters['academic_year_id'] ?? $defaultAcademicYearId ?? '');
         $schoolClassId = (string) ($filters['school_class_id'] ?? '');
-        $period = (string) ($filters['period'] ?? 'final');
+        $period = (string) ($filters['period'] ?? $period);
         $search = trim($filters['search'] ?? '');
         $academicYearsQuery = AcademicYear::query();
         if ($professorId !== null) {
@@ -318,7 +328,8 @@ class GradeSheetController extends Controller
                 ->map(function (EloquentCollection $classRegistrations) use (
                     $calculator,
                     $academicYear,
-                    $yearResults
+                    $yearResults,
+                    $period
                 ): Collection {
                     $schoolClass = $classRegistrations->first()->schoolClass;
                     $calculations = $calculator->calculateForClass(
