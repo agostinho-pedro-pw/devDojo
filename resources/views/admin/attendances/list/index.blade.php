@@ -1,6 +1,6 @@
 @extends('layouts._admin.main')
 
-@section('title', 'Faltas - sgSchool')
+@section('title', 'Assiduidade - SGSchool')
 @section('language', 'pt-PT')
 
 @section('head')
@@ -40,7 +40,7 @@
                                 {{ $selectedAssignment->schoolClass->className }} —
                                 {{ $selectedAssignment->subject->name }}
                             </h1>
-                            <p class="text-muted mb-0">Marcar faltas dos alunos desta turma.</p>
+                            <p class="text-muted mb-0">Marcar a assiduidade dos alunos desta turma.</p>
                         </div>
                         <a href="{{ route('attendances.index', ['search' => $search]) }}"
                             class="btn btn-outline-secondary">
@@ -70,7 +70,7 @@
                     <div class="dashboard-card" id="attendance-form">
                         <div class="dashboard-card-body border-bottom">
                             <h2 class="h5 mb-0">
-                                Faltas de {{ $selectedAssignment->schoolClass->className }} —
+                                Assiduidade de {{ $selectedAssignment->schoolClass->className }} —
                                 {{ $selectedAssignment->subject->name }}
                                 <span class="text-muted fw-normal">({{ \Illuminate\Support\Carbon::parse($date)->format('d/m/Y') }})</span>
                             </h2>
@@ -86,7 +86,7 @@
                                         <tr>
                                             <th scope="col">N.º estudante</th>
                                             <th scope="col">Nome</th>
-                                            <th scope="col" class="text-center">Faltas na disciplina</th>
+                                            <th scope="col" class="text-center">Total de faltas</th>
                                             <th scope="col" class="text-center">Não justificadas</th>
                                             <th scope="col" class="text-center">Faltou</th>
                                             <th scope="col" class="text-center">Justificada</th>
@@ -140,7 +140,7 @@
 
                             @if ($registrations->isNotEmpty())
                                 <div class="dashboard-card-body text-end">
-                                    <button type="submit" class="btn btn-primary">Guardar faltas</button>
+                                    <button type="submit" class="btn btn-primary">Guardar assiduidade</button>
                                 </div>
                             @endif
                         </form>
@@ -148,8 +148,8 @@
                 @else
                     <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
                         <div>
-                            <h1 class="h3 fw-bold mb-1">Faltas</h1>
-                            <p class="text-muted mb-0">Escolha uma atribuição para marcar as faltas.</p>
+                            <h1 class="h3 fw-bold mb-1">Assiduidade</h1>
+                            <p class="text-muted mb-0">Escolha uma atribuição para consultar ou marcar a assiduidade.</p>
                         </div>
                     </div>
 
@@ -213,7 +213,7 @@
                                             <td>{{ ucfirst($assignment->schoolClass->period) }}</td>
                                             <td class="text-center text-nowrap">
                                                 <a href="{{ $assignmentUrl }}" class="btn btn-sm btn-outline-primary">
-                                                    Marcar faltas
+                                                    Marcar assiduidade
                                                 </a>
                                             </td>
                                         </tr>

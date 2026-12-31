@@ -145,6 +145,24 @@ class AdminPdfController extends Controller
     public function gradeSheet(Request $request, YearResultCalculator $calculator): Response
     {
         $data = app(GradeSheetController::class)->index($request, $calculator)->getData();
+        if ($data['selectedSchoolClass'] === null) {
+            $columns = ['N.º estudante', 'Nome', 'Turma', 'Média', 'Resultado'];
+            $rows = $data['summaryRows']->map(fn (array $row): array => [
+                $row['registration']->studentId ?? '—',
+                $row['registration']->fullName ?? '—',
+                $row['schoolClass']->className ?? '—',
+                $this->formatGrade($row['average']),
+                $data['resultLabels'][$row['result']] ?? $data['resultLabels']['incompleto'],
+            ])->all();
+            $filters = array_filter([
+                'Ano letivo' => $data['academicYear']?->designation,
+                'Período' => $data['periodLabel'],
+                'Pesquisa' => $data['search'],
+            ]);
+
+            return $this->tablePdf('Pauta virtual', $filters, $columns, $rows, true);
+        }
+
         $columns = ['N.º chamada', 'N.º estudante', 'Nome'];
         $gradeColumns = $data['period'] === 'final'
             ? ['1.º tri.', '2.º tri.', '3.º tri.', 'Média final']
@@ -193,6 +211,7 @@ class AdminPdfController extends Controller
             'Ano letivo' => $data['academicYear']?->designation,
             'Turma' => $data['selectedSchoolClass']?->className,
             'Período' => $data['periodLabel'],
+            'Pesquisa' => $data['search'],
         ]);
 
         return $this->tablePdf('Pauta virtual', $filters, $columns, $rows, true);

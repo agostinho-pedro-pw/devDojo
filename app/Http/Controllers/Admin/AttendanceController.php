@@ -166,7 +166,7 @@ class AttendanceController extends Controller
                 'teaching_assignment_id' => $assignmentId,
                 'date' => $date,
             ])
-            ->with('success', 'Faltas guardadas com sucesso.');
+            ->with('success', 'Assiduidade guardada com sucesso.');
     }
 
     private function professorId(Request $request): ?int

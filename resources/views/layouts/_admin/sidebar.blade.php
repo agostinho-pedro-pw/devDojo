@@ -241,7 +241,7 @@
                     <a class="nav-link {{ request()->routeIs('attendances.*') ? 'active' : '' }}"
                         href="{{ route('attendances.index') }}">
                         <i class="bi bi-calendar2-check"></i>
-                        <span>Faltas</span>
+                        <span>Assiduidade</span>
                     </a>
                 </li>
                 @endif

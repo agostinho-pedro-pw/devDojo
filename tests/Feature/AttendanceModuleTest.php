@@ -108,7 +108,7 @@ class AttendanceModuleTest extends TestCase
         $response->assertOk()
             ->assertSee('Matemática')
             ->assertSee('Ana Manuel')
-            ->assertSee('Faltas na disciplina')
+            ->assertSee('Total de faltas')
             ->assertSee('Não justificadas');
         $this->assertSame(2, $response->viewData('totalsByRegistration')->get($registration->id)->total_absences);
         $this->assertSame(1, $response->viewData('totalsByRegistration')->get($registration->id)->unexcused_absences);

@@ -1,6 +1,6 @@
 @extends('layouts._admin.main')
 
-@section('title', 'Pauta virtual - sgSchool')
+@section('title', 'Pauta virtual - SGSchool')
 @section('language', 'pt-PT')
 
 @section('head')
@@ -64,16 +64,15 @@
 
                 <div class="mb-4">
                     <h1 class="h3 fw-bold mb-1">Pauta virtual</h1>
-                    <p class="text-muted mb-0">Consulte as notas e os resultados da turma.</p>
+                    <p class="text-muted mb-0">Consulte as notas e os resultados dos alunos.</p>
                 </div>
 
                 <div class="dashboard-card mb-3 no-print">
                     <div class="dashboard-card-body">
-                        <form action="{{ route('gradeSheet.index') }}" method="GET" class="row g-3 align-items-end">
+                        <form action="{{ route('gradeSheet.index') }}" method="GET" class="row g-3 align-items-end" id="gradeSheetFilters">
                             <div class="col-12 col-sm-6 col-xl-3">
                                 <label for="academic_year_id" class="form-label">Ano lectivo</label>
-                                <select name="academic_year_id" id="academic_year_id" class="form-select" required>
-                                    <option value="">Selecione um ano letivo...</option>
+                                <select name="academic_year_id" id="academic_year_id" class="form-select" onchange="this.form.submit()">
                                     @foreach ($academicYears as $academicYearOption)
                                         <option value="{{ $academicYearOption->id }}"
                                             @selected($academicYearId === (string) $academicYearOption->id)>
@@ -84,8 +83,8 @@
                             </div>
                             <div class="col-12 col-sm-6 col-xl-3">
                                 <label for="school_class_id" class="form-label">Turma</label>
-                                <select name="school_class_id" id="school_class_id" class="form-select" required>
-                                    <option value="">Selecione uma turma...</option>
+                                <select name="school_class_id" id="school_class_id" class="form-select" onchange="this.form.submit()">
+                                    <option value="">Todas as turmas</option>
                                     @foreach ($schoolClassOptions as $schoolClassOption)
                                         <option value="{{ $schoolClassOption['id'] }}"
                                             data-academic-year-id="{{ $schoolClassOption['academicYearId'] }}"
@@ -97,8 +96,7 @@
                             </div>
                             <div class="col-12 col-sm-6 col-xl-3">
                                 <label for="period" class="form-label">Período</label>
-                                <select name="period" id="period" class="form-select" required>
-                                    <option value="">Selecione...</option>
+                                <select name="period" id="period" class="form-select" onchange="this.form.submit()">
                                     @foreach (['1' => '1.º trimestre', '2' => '2.º trimestre', '3' => '3.º trimestre', 'final' => 'Pauta final'] as $periodValue => $periodName)
                                         <option value="{{ $periodValue }}" @selected($period === $periodValue)>
                                             {{ $periodName }}
@@ -107,17 +105,21 @@
                                 </select>
                             </div>
                             <div class="col-12 col-sm-6 col-xl-3">
-                                <div class="d-flex gap-2">
-                                    <button type="submit" class="btn btn-primary flex-fill">Pesquisar</button>
-                                    @if ($selectedSchoolClass && $academicYear && $period !== '')
-                                        <a href="{{ route('gradeSheet.index', ['academic_year_id' => $academicYearId]) }}"
-                                            class="btn btn-outline-secondary flex-fill">
-                                            Limpar
-                                        </a>
-                                    @endif
+                                <label for="gradeSheetSearch" class="form-label">Pesquisa</label>
+                                <div class="input-group">
+                                    <span class="input-group-text"><i class="bi bi-search" aria-hidden="true"></i></span>
+                                    <input type="search" id="gradeSheetSearch" name="search" class="form-control"
+                                        value="{{ $search }}" placeholder="Nome ou N.º estudante (AL-XXX26)">
                                 </div>
                             </div>
                         </form>
+                        @if ($search !== '' || $schoolClassId !== '' || $period !== 'final')
+                            <div class="px-0 pt-3">
+                                <a href="{{ route('gradeSheet.index') }}" class="btn btn-sm btn-outline-secondary">
+                                    <i class="bi bi-x-circle me-1" aria-hidden="true"></i>Listar
+                                </a>
+                            </div>
+                        @endif
                     </div>
                 </div>
 
@@ -127,31 +129,27 @@
                     </div>
                 @endif
 
-                @if ($selectedSchoolClass && $academicYear && $period !== '')
+                @if ($academicYear)
                     <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-3">
                         <div>
                             <h2 class="h5 mb-1">{{ $schoolName }}</h2>
-                            <div>{{ $academicYear->designation }} — {{ $selectedSchoolClass->course->courseName }}</div>
-                            <div>
-                                {{ $selectedSchoolClass->classLevel?->classLevelName }}
-                                {{ $selectedSchoolClass->className }} — {{ $periodLabel }}
-                            </div>
+                            @if ($selectedSchoolClass)
+                                <div>{{ $academicYear->designation }} — {{ $selectedSchoolClass->course->courseName }}</div>
+                                <div>
+                                    {{ $selectedSchoolClass->classLevel?->classLevelName }}
+                                    {{ $selectedSchoolClass->className }} — {{ $periodLabel }}
+                                </div>
+                            @else
+                                <div>{{ $academicYear->designation }} — {{ $periodLabel }}</div>
+                            @endif
                         </div>
                         <div class="d-flex gap-2 no-print">
-                            <a href="{{ route('gradeSheet.print', request()->query()) }}" target="_blank" rel="noopener"
-                                data-pdf-filters="{{ json_encode([
-                                    'academic_year_id' => '#academic_year_id',
-                                    'school_class_id' => '#school_class_id',
-                                    'period' => '#period',
-                                ]) }}"
-                                class="btn btn-outline-secondary">
-                                Imprimir
-                            </a>
                             <a class="btn btn-primary"
                                 href="{{ route('gradeSheet.pdf', [
                                     'academic_year_id' => $academicYearId,
                                     'school_class_id' => $schoolClassId,
                                     'period' => $period,
+                                    'search' => $search,
                                 ]) }}">
                                 Descarregar PDF
                             </a>
@@ -160,8 +158,66 @@
 
                     <div class="dashboard-card">
                         <div class="table-responsive">
-                            @include('admin.gradeSheet._table')
+                            @if ($selectedSchoolClass)
+                                @include('admin.gradeSheet._table', ['rows' => $paginatedRows])
+                            @else
+                                <table class="table table-striped table-hover align-middle mb-0">
+                                    <thead>
+                                        <tr>
+                                            <th scope="col">N.º estudante</th>
+                                            <th scope="col">Nome</th>
+                                            <th scope="col">Turma</th>
+                                            <th scope="col" class="text-center">Média</th>
+                                            <th scope="col" class="text-center">Resultado</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @forelse ($paginatedRows as $summaryRow)
+                                            <tr>
+                                                <td>{{ $summaryRow['registration']->studentId }}</td>
+                                                <td>{{ $summaryRow['registration']->fullName }}</td>
+                                                <td>{{ $summaryRow['schoolClass']->className }}</td>
+                                                <td class="text-center {{ $summaryRow['average'] < 10 ? 'text-danger' : '' }}">
+                                                    {{ number_format($summaryRow['average'], 2, ',', '.') }}
+                                                </td>
+                                                <td>{{ $resultLabels[$summaryRow['result']] ?? $resultLabels['incompleto'] }}</td>
+                                            </tr>
+                                        @empty
+                                            <tr>
+                                                <td colspan="5" class="text-center text-muted py-4">
+                                                    Não existem alunos para esta pauta.
+                                                </td>
+                                            </tr>
+                                        @endforelse
+                                    </tbody>
+                                </table>
+                            @endif
                         </div>
+                        @if ($paginatedRows)
+                            <div class="d-flex flex-column flex-sm-row justify-content-between align-items-start align-items-sm-center gap-3 px-4 py-3 no-print">
+                                <p class="text-muted mb-0 text-start">
+                                    Mostrando {{ $paginatedRows->lastItem() ?? 0 }} de {{ $paginatedRows->total() }}
+                                </p>
+                                <nav aria-label="Paginação">
+                                    <ul class="pagination mb-0">
+                                        <li class="page-item {{ $paginatedRows->onFirstPage() ? 'disabled' : '' }}">
+                                            @if ($paginatedRows->onFirstPage())
+                                                <span class="page-link" aria-disabled="true">Anterior</span>
+                                            @else
+                                                <a class="page-link" href="{{ $paginatedRows->previousPageUrl() }}">Anterior</a>
+                                            @endif
+                                        </li>
+                                        <li class="page-item {{ $paginatedRows->hasMorePages() ? '' : 'disabled' }}">
+                                            @if ($paginatedRows->hasMorePages())
+                                                <a class="page-link" href="{{ $paginatedRows->nextPageUrl() }}">Seguinte</a>
+                                            @else
+                                                <span class="page-link" aria-disabled="true">Seguinte</span>
+                                            @endif
+                                        </li>
+                                    </ul>
+                                </nav>
+                            </div>
+                        @endif
                     </div>
 
                     @if ($period === 'final')

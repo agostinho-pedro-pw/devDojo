@@ -126,20 +126,18 @@ class GradeSheetControllerTest extends TestCase
             ->assertViewHas('academicYearId', (string) $data['academicYear']->id)
             ->assertViewHas('schoolClassId', (string) $data['schoolClass']->id)
             ->assertViewHas('period', '2')
-            ->assertSee('href="'.route('gradeSheet.index', [
-                'academic_year_id' => $data['academicYear']->id,
-            ]).'"', false)
-            ->assertSee('Limpar');
+            ->assertSee('href="'.route('gradeSheet.index').'"', false)
+            ->assertSee('Listar');
     }
 
-    public function test_grade_sheet_initial_page_has_no_period_or_clear_button(): void
+    public function test_grade_sheet_initial_page_has_final_period_and_no_list_button(): void
     {
         $this->createGradeSheetData();
 
         $this->get(route('gradeSheet.index'))
             ->assertOk()
-            ->assertViewHas('period', '')
-            ->assertDontSee('Limpar');
+            ->assertViewHas('period', 'final')
+            ->assertDontSee('Listar');
     }
 
     public function test_grade_sheet_explains_when_no_classes_match_the_filters(): void

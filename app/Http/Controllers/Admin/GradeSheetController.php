@@ -18,10 +18,10 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
-use Illuminate\Validation\ValidationException;
 
 class GradeSheetController extends Controller
 {
@@ -33,12 +33,15 @@ class GradeSheetController extends Controller
     public function download(Request $request, YearResultCalculator $calculator): Response
     {
         $gradeSheetData = $this->gradeSheetData($request, $calculator, true);
+        $fileName = $gradeSheetData['selectedSchoolClass'] === null
+            ? 'pauta-virtual'
+            : 'grade-sheet-'.$gradeSheetData['selectedSchoolClass']->className;
 
         return Pdf::loadView('admin.gradeSheet.pdf', $gradeSheetData)
             ->setPaper('A4', 'landscape')
             ->download(Str::slug(
-                'grade-sheet-'.$gradeSheetData['selectedSchoolClass']->className
-                    .'-'.$gradeSheetData['academicYear']->designation.'-'.$gradeSheetData['period']
+                $fileName
+                    .'-'.$gradeSheetData['academicYear']?->designation.'-'.$gradeSheetData['period']
             ).'.pdf');
     }
 
@@ -82,23 +85,27 @@ class GradeSheetController extends Controller
         $filters = $request->validate([
             'academic_year_id' => [$requiredOrNullable, 'integer', Rule::exists('academic_years', 'id')],
             'school_class_id' => [
-                $requiredOrNullable,
+                'nullable',
                 'integer',
                 Rule::exists('school_classes', 'id'),
             ],
             'period' => [
-                $requiredOrNullable,
+                'nullable',
                 'string',
                 Rule::in(['1', '2', '3', 'final']),
             ],
+            'search' => ['nullable', 'string', 'max:255'],
         ]);
 
+        $currentDesignation = now()->format('Y').'/'.(now()->year + 1);
         $defaultAcademicYearId = AcademicYear::query()
-            ->where('designation', '2026/2027')
-            ->value('id');
+            ->where('designation', $currentDesignation)
+            ->value('id')
+            ?? AcademicYear::query()->latest('id')->value('id');
         $academicYearId = (string) ($filters['academic_year_id'] ?? $defaultAcademicYearId ?? '');
         $schoolClassId = (string) ($filters['school_class_id'] ?? '');
-        $period = (string) ($filters['period'] ?? ($schoolClassId === '' ? '' : 'final'));
+        $period = (string) ($filters['period'] ?? 'final');
+        $search = trim($filters['search'] ?? '');
         $academicYearsQuery = AcademicYear::query();
         if ($professorId !== null) {
             $academicYearsQuery->whereIn(
@@ -160,14 +167,10 @@ class GradeSheetController extends Controller
         $academicYear = $academicYears->firstWhere('id', (int) $academicYearId);
         $selectedSchoolClass = $schoolClasses->firstWhere('id', (int) $schoolClassId);
 
-        if ($required && $selectedSchoolClass === null) {
-            throw ValidationException::withMessages([
-                'school_class_id' => 'A turma não pertence ao ano letivo selecionado.',
-            ]);
-        }
-
         $gradeSheetSubjects = collect();
         $rows = collect();
+        $summaryRows = collect();
+        $paginatedRows = null;
         $summary = [
             YearResult::APPROVED => 0,
             YearResult::FAILED => 0,
@@ -204,6 +207,12 @@ class GradeSheetController extends Controller
                 ->values();
             $registrations = Registration::withTrashed()
                 ->whereIn('id', $registrationIds)
+                ->when($search !== '', function (Builder $query) use ($search): void {
+                    $query->where(function (Builder $searchQuery) use ($search): void {
+                        $searchQuery->where('fullName', 'like', "%{$search}%")
+                            ->orWhere('studentId', 'like', "%{$search}%");
+                    });
+                })
                 ->orderBy('fullName')
                 ->orderBy('studentId')
                 ->get();
@@ -283,6 +292,113 @@ class GradeSheetController extends Controller
             }
         }
 
+        if ($selectedSchoolClass === null && $academicYear !== null) {
+            $registrations = Registration::withTrashed()
+                ->with(['schoolClass.course', 'schoolClass.classLevel'])
+                ->where('academic_year_id', $academicYear->id)
+                ->when($search !== '', function (Builder $query) use ($search): void {
+                    $query->where(function (Builder $searchQuery) use ($search): void {
+                        $searchQuery->where('fullName', 'like', "%{$search}%")
+                            ->orWhere('studentId', 'like', "%{$search}%");
+                    });
+                })
+                ->orderBy('fullName')
+                ->orderBy('studentId')
+                ->get();
+
+            $yearResults = YearResult::query()
+                ->where('academic_year_id', $academicYear->id)
+                ->get()
+                ->keyBy('registration_id');
+            $registrationsByClass = $registrations
+                ->filter(fn (Registration $registration): bool => $registration->schoolClass !== null)
+                ->groupBy('schoolClassId');
+
+            $summaryRows = $registrationsByClass
+                ->map(function (EloquentCollection $classRegistrations) use (
+                    $calculator,
+                    $academicYear,
+                    $yearResults
+                ): Collection {
+                    $schoolClass = $classRegistrations->first()->schoolClass;
+                    $calculations = $calculator->calculateForClass(
+                        $classRegistrations,
+                        $academicYear->id,
+                        $schoolClass
+                    );
+
+                    return $calculations->map(function (array $calculation) use (
+                        $yearResults,
+                        $period
+                    ): array {
+                        $registration = $calculation['registration'];
+                        $yearResult = $yearResults->get($registration->id);
+                        $calculatedResult = $calculation['result'];
+                        $result = $calculatedResult === YearResult::INCOMPLETE
+                            ? YearResult::INCOMPLETE
+                            : ($yearResult?->confirmed_at !== null ? $yearResult->result : $calculatedResult);
+                        $subjectAverages = collect($calculation['subjects'])
+                            ->pluck(
+                                $period === 'final'
+                                    ? 'final_average'
+                                    : 'trimester_averages'
+                            )
+                            ->map(function (mixed $average) use ($period): float {
+                                if (is_array($average)) {
+                                    return (float) ($average[(int) $period] ?? 0.0);
+                                }
+
+                                return (float) $average;
+                            });
+
+                        return [
+                            'registration' => $registration,
+                            'schoolClass' => $registration->schoolClass,
+                            'average' => $subjectAverages->isEmpty()
+                                ? 0.0
+                                : round($subjectAverages->avg(), 2),
+                            'result' => $result,
+                        ];
+                    });
+                })
+                ->flatten(1)
+                ->sortBy([
+                    ['registration.fullName', 'asc'],
+                    ['registration.studentId', 'asc'],
+                ])
+                ->values();
+
+            foreach ($summaryRows as $summaryRow) {
+                if (array_key_exists($summaryRow['result'], $summary)) {
+                    $summary[$summaryRow['result']]++;
+                }
+            }
+
+            $currentPage = LengthAwarePaginator::resolveCurrentPage();
+            $paginatedRows = new LengthAwarePaginator(
+                $summaryRows->forPage($currentPage, 10)->values(),
+                $summaryRows->count(),
+                10,
+                $currentPage,
+                [
+                    'path' => $request->url(),
+                    'query' => $request->query(),
+                ]
+            );
+        } elseif ($selectedSchoolClass !== null) {
+            $currentPage = LengthAwarePaginator::resolveCurrentPage();
+            $paginatedRows = new LengthAwarePaginator(
+                $rows->forPage($currentPage, 10)->values(),
+                $rows->count(),
+                10,
+                $currentPage,
+                [
+                    'path' => $request->url(),
+                    'query' => $request->query(),
+                ]
+            );
+        }
+
         return [
             'academicYears' => $academicYears,
             'academicYear' => $academicYear,
@@ -300,13 +416,16 @@ class GradeSheetController extends Controller
             ][$period] ?? '',
             'gradeSheetSubjects' => $gradeSheetSubjects,
             'rows' => $rows,
+            'paginatedRows' => $paginatedRows,
+            'summaryRows' => $summaryRows,
+            'search' => $search,
             'summary' => $summary,
             'resultLabels' => [
                 YearResult::APPROVED => 'Aprovado',
                 YearResult::FAILED => 'Reprovado',
                 YearResult::INCOMPLETE => 'Em curso',
             ],
-            'schoolName' => 'sgSchool',
+            'schoolName' => 'SGSchool',
         ];
     }
 

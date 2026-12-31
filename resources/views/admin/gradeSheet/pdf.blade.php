@@ -3,7 +3,7 @@
 
 <head>
     <meta charset="utf-8">
-    <title>Pauta - {{ $selectedSchoolClass->className }}</title>
+    <title>Pauta - {{ $selectedSchoolClass?->className ?? 'Todas as turmas' }}</title>
     <style>
         @page {
             size: A4 landscape;
@@ -82,13 +82,47 @@
     <h1>{{ $schoolName }}</h1>
     <h2>Pauta escolar — {{ $periodLabel }}</h2>
     <p>
-        Ano letivo: {{ $academicYear->designation }} |
-        Curso: {{ $selectedSchoolClass->course->courseName }} |
-        Classe: {{ $selectedSchoolClass->classLevel?->classLevelName }} |
-        Turma: {{ $selectedSchoolClass->className }}
+        Ano letivo: {{ $academicYear->designation }}
+        @if ($selectedSchoolClass)
+            |
+            Curso: {{ $selectedSchoolClass->course->courseName }} |
+            Classe: {{ $selectedSchoolClass->classLevel?->classLevelName }} |
+            Turma: {{ $selectedSchoolClass->className }}
+        @else
+            | Turma: Todas
+        @endif
     </p>
 
-    @include('admin.gradeSheet._table')
+    @if ($selectedSchoolClass)
+        @include('admin.gradeSheet._table', ['rows' => $rows])
+    @else
+        <table>
+            <thead>
+                <tr>
+                    <th>N.º estudante</th>
+                    <th>Nome</th>
+                    <th>Turma</th>
+                    <th>Média</th>
+                    <th>Resultado</th>
+                </tr>
+            </thead>
+            <tbody>
+                @forelse ($summaryRows as $summaryRow)
+                    <tr>
+                        <td>{{ $summaryRow['registration']->studentId }}</td>
+                        <td>{{ $summaryRow['registration']->fullName }}</td>
+                        <td>{{ $summaryRow['schoolClass']->className }}</td>
+                        <td>{{ number_format($summaryRow['average'], 2, ',', '.') }}</td>
+                        <td>{{ $resultLabels[$summaryRow['result']] ?? $resultLabels['incompleto'] }}</td>
+                    </tr>
+                @empty
+                    <tr>
+                        <td colspan="5">Não existem alunos para esta pauta.</td>
+                    </tr>
+                @endforelse
+            </tbody>
+        </table>
+    @endif
 
     @if ($period === 'final')
         <div class="totais">
