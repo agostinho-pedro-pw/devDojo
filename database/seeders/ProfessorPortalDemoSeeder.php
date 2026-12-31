@@ -21,11 +21,11 @@ class ProfessorPortalDemoSeeder extends Seeder
     {
         $academicYear = AcademicYear::query()->where('designation', '2026/2027')->firstOrFail();
         $schoolClasses = SchoolClass::query()
-            ->whereIn('className', ['10.ª A', '10.ª B'])
             ->where('academic_year_id', $academicYear->id)
+            ->whereHas('course', fn ($query) => $query->where('courseCode', 'INF'))
             ->with('course')
             ->get()
-            ->keyBy('className');
+            ->keyBy('period');
         $names = [
             'Ana Manuel',
             'João Domingos',
@@ -49,7 +49,7 @@ class ProfessorPortalDemoSeeder extends Seeder
         ];
 
         foreach ($names as $index => $name) {
-            $schoolClass = $schoolClasses->get($index < 9 ? '10.ª A' : '10.ª B');
+            $schoolClass = $schoolClasses->get($index < 9 ? 'manha' : 'tarde');
             $email = sprintf('pd%06d@demo.sgschool.test', $index + 1);
 
             Registration::query()->firstOrCreate(
@@ -71,13 +71,13 @@ class ProfessorPortalDemoSeeder extends Seeder
         $databases = Subject::query()->where('code', 'INF-BD')->firstOrFail();
 
         $scoreExamples = [
-            ['pd000001@demo.sgschool.test', '10.ª A', $programming, 1, 16, 14, 17],
-            ['pd000010@demo.sgschool.test', '10.ª B', $databases, 1, 12, null, 15],
+            ['pd000001@demo.sgschool.test', 'manha', $programming, 1, 16, 14, 17],
+            ['pd000010@demo.sgschool.test', 'tarde', $databases, 1, 12, null, 15],
         ];
 
         foreach ($scoreExamples as [
             $email,
-            $className,
+            $period,
             $subject,
             $trimester,
             $p1,
@@ -85,7 +85,7 @@ class ProfessorPortalDemoSeeder extends Seeder
             $mac,
         ]) {
             $registration = Registration::query()->where('email', $email)->firstOrFail();
-            $schoolClass = $schoolClasses->get($className);
+            $schoolClass = $schoolClasses->get($period);
             $assignment = TeachingAssignment::query()
                 ->where('professor_id', $professor->id)
                 ->where('school_class_id', $schoolClass->id)

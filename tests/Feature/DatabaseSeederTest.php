@@ -75,7 +75,7 @@ class DatabaseSeederTest extends TestCase
             ),
             Registration::query()->orderBy('id')->pluck('studentId')->all()
         );
-        $this->assertSame('10.ª A', $registration->schoolClass->className);
+        $this->assertSame('INF 10.ª A M', $registration->schoolClass->className);
         $this->assertSame(3, $professor->professor->teachingAssignments()
             ->where('school_class_id', $registration->schoolClassId)
             ->count());
@@ -83,7 +83,7 @@ class DatabaseSeederTest extends TestCase
             ->where('schoolClassId', $registration->schoolClassId)
             ->count());
         $this->assertSame(10, Registration::query()
-            ->where('schoolClassId', SchoolClass::query()->where('className', '10.ª B')->value('id'))
+            ->where('schoolClassId', SchoolClass::query()->where('className', 'INF 10.ª B T')->value('id'))
             ->count());
         $this->assertDatabaseCount('courses', 1);
         $this->assertDatabaseCount('school_classes', 2);

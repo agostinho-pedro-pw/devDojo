@@ -51,7 +51,7 @@
 
 @section('content')
 @php
-$periods = ['manhã', 'tarde', 'noite'];
+$periods = ['manha' => 'Manhã', 'tarde' => 'Tarde', 'noite' => 'Noite'];
 @endphp
 
 <a href="#main-content" class="visually-hidden-focusable">
@@ -90,81 +90,103 @@ $periods = ['manhã', 'tarde', 'noite'];
 
                         <div class="row g-3">
                             <div class="col-md-6">
-                                <label for="className" class="form-label">Sigla da Turma</label>
-                                <input type="text" class="form-control" name="className" id="className"
-                                    value="{{ old('className') }}" placeholder="Ex.: 10.ª A">
-                            </div>
-
-                            <div class="col-md-6">
                                 <label for="class_level_id" class="form-label">Classe</label>
-                                <select class="form-select" name="class_level_id" id="class_level_id">
+                                <select class="form-select @error('class_level_id') is-invalid @enderror"
+                                    name="class_level_id" id="class_level_id" required>
                                     <option value="">Selecione uma classe</option>
-
                                     @foreach ($classLevels as $classLevel)
-                                    <option value="{{ $classLevel->classLevelId }}"
-                                        @selected(old('class_level_id')==$classLevel->classLevelId)
-                                        >
+                                    <option value="{{ $classLevel->classLevelId }}" @selected((string)
+                                        old('class_level_id') === (string) $classLevel->classLevelId)>
                                         {{ $classLevel->classLevelName }}
                                     </option>
                                     @endforeach
                                 </select>
+                                @error('class_level_id')
+                                <div class="invalid-feedback">{{ $message }}</div>
+                                @enderror
                             </div>
 
                             <div class="col-md-6">
                                 <label for="course_id" class="form-label">Curso</label>
-                                <select class="form-select" name="course_id" id="course_id" required>
+                                <select class="form-select @error('course_id') is-invalid @enderror"
+                                    name="course_id" id="course_id" required>
                                     <option value="" disabled @selected(!old('course_id'))>
                                         Selecione o curso
                                     </option>
-
                                     @foreach ($courses as $course)
-                                    <option value="{{ $course->id }}" @selected(old('course_id')==$course->id)
-                                        >
+                                    <option value="{{ $course->id }}" @selected((string) old('course_id') ===
+                                        (string) $course->id)>
                                         {{ $course->courseName }}
                                     </option>
                                     @endforeach
                                 </select>
+                                @error('course_id')
+                                <div class="invalid-feedback">{{ $message }}</div>
+                                @enderror
                             </div>
 
                             <div class="col-md-6">
                                 <label for="academic_year_id" class="form-label">Ano lectivo</label>
-                                <select class="form-select" name="academic_year_id" id="academic_year_id" required>
+                                <select class="form-select @error('academic_year_id') is-invalid @enderror"
+                                    name="academic_year_id" id="academic_year_id" required>
+                                    <option value="">Selecione o ano lectivo</option>
                                     @foreach ($academicYears as $academicYear)
-                                        <option value="{{ $academicYear->id }}"
-                                            @selected(old('academic_year_id', $academicYears->first()?->id) == $academicYear->id)>
-                                            {{ $academicYear->designation }}
-                                        </option>
+                                    <option value="{{ $academicYear->id }}" @selected((string)
+                                        old('academic_year_id', $academicYears->first()?->id) ===
+                                        (string) $academicYear->id)>
+                                        {{ $academicYear->designation }}
+                                    </option>
                                     @endforeach
                                 </select>
+                                @error('academic_year_id')
+                                <div class="invalid-feedback">{{ $message }}</div>
+                                @enderror
                             </div>
 
                             <div class="col-md-6">
                                 <label for="room_id" class="form-label">Sala</label>
-                                <select class="form-select" id="room_id" name="room_id">
+                                <select class="form-select @error('room_id') is-invalid @enderror"
+                                    id="room_id" name="room_id">
                                     <option value="">Selecione uma sala</option>
-
                                     @foreach ($rooms as $room)
-                                    <option value="{{ $room->room_id }}" @selected(old('room_id')==$room->room_id)
-                                        >
+                                    <option value="{{ $room->room_id }}" @selected((string) old('room_id') ===
+                                        (string) $room->room_id)>
                                         {{ $room->designation }}
                                     </option>
                                     @endforeach
                                 </select>
+                                @error('room_id')
+                                <div class="invalid-feedback">{{ $message }}</div>
+                                @enderror
                             </div>
 
                             <div class="col-md-6">
                                 <span class="form-label d-block">Período</span>
-
-                                @foreach ($periods as $period)
+                                @foreach ($periods as $period => $label)
                                 <div class="form-check form-check-inline">
-                                    <input class="form-check-input" type="radio" id="period{{ $loop->index }}"
-                                        name="period" value="{{ $period }}" @checked(old('period', 'manhã' )===$period)
-                                        required>
+                                    <input class="form-check-input @error('period') is-invalid @enderror"
+                                        type="radio" id="period{{ $loop->index }}" name="period"
+                                        value="{{ $period }}" @checked(old('period', 'manha') === $period) required>
                                     <label class="form-check-label" for="period{{ $loop->index }}">
-                                        {{ ucfirst($period) }}
+                                        {{ $label }}
                                     </label>
                                 </div>
                                 @endforeach
+                                @error('period')
+                                <div class="text-danger small mt-1">{{ $message }}</div>
+                                @enderror
+                            </div>
+
+                            <div class="col-md-6">
+                                <label for="className" class="form-label">Nome da turma</label>
+                                <input type="text" class="form-control @error('className') is-invalid @enderror"
+                                    name="className" id="className" value="{{ old('className') }}"
+                                    data-school-class-id="" readonly>
+                                @error('className')
+                                <div class="invalid-feedback">{{ $message }}</div>
+                                @enderror
+                                <div id="classNameError" class="text-danger small mt-1" role="status"
+                                    aria-live="polite"></div>
                             </div>
 
                             <div class="col-12 mt-4">
@@ -182,4 +204,5 @@ $periods = ['manhã', 'tarde', 'noite'];
 
     @include('layouts._admin.footer')
 </div>
+@include('admin.schoolClasses._name-preview')
 @endsection

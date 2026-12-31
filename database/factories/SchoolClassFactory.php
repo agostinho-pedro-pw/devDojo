@@ -7,6 +7,7 @@ use App\Models\ClassLevel;
 use App\Models\Course;
 use App\Models\Room;
 use App\Models\SchoolClass;
+use App\Services\SchoolClassNameGenerator;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
@@ -22,14 +23,30 @@ class SchoolClassFactory extends Factory
     public function definition(): array
     {
         return [
-            'className' => fake()->randomElement(['10.ª A', '11.ª A', '12.ª A']),
+            'className' => null,
             'course_id' => Course::factory(),
-            'period' => fake()->randomElement(['manhã', 'tarde', 'noite']),
+            'period' => fake()->randomElement(['manha', 'tarde', 'noite']),
             'room_id' => Room::factory(),
             'class_level_id' => ClassLevel::factory(),
             'academic_year_id' => AcademicYear::query()
                 ->where('designation', '2026/2027')
                 ->value('id') ?? AcademicYear::factory(),
         ];
+    }
+
+    public function configure(): static
+    {
+        return $this->afterMaking(function (SchoolClass $schoolClass): void {
+            if ($schoolClass->className !== null) {
+                return;
+            }
+
+            $schoolClass->className = app(SchoolClassNameGenerator::class)->generate(
+                Course::query()->findOrFail($schoolClass->course_id),
+                ClassLevel::query()->findOrFail($schoolClass->class_level_id),
+                (int) $schoolClass->academic_year_id,
+                $schoolClass->period
+            );
+        });
     }
 }

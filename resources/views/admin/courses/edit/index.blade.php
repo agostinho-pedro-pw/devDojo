@@ -88,7 +88,7 @@
 
                             <div class="row g-3">
                                 <div class="col-12 col-md-6">
-                                    <label for="courseCode" class="form-label">Código do Curso</label>
+                                    <label for="courseCode" class="form-label">Sigla do Curso</label>
                                     <input type="text" class="form-control @error('courseCode') is-invalid @enderror"
                                         id="courseCode" name="courseCode"
                                         value="{{ old('courseCode', $course->courseCode) }}" placeholder="Ex.: INF">

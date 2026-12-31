@@ -16,297 +16,297 @@
     <nav class="sidebar-nav" aria-label="Navegação principal">
 
         @if (auth()->user()->role === 'admin')
-        {{-- Secção principal. --}}
-        <div class="menu-section">
-            <div class="menu-section-title">Principal</div>
+            {{-- Secção principal. --}}
+            <div class="menu-section">
+                <div class="menu-section-title">Principal</div>
 
-            <ul class="nav flex-column">
-                <li class="nav-item">
-                    <a class="nav-link {{ request()->routeIs('dashboard') ? 'active' : '' }}"
-                        href="{{ route('dashboard') }}">
-                        <i class="bi bi-speedometer2"></i>
-                        <span>Painel Principal</span>
-                    </a>
-                </li>
+                <ul class="nav flex-column">
+                    <li class="nav-item">
+                        <a class="nav-link {{ request()->routeIs('dashboard') ? 'active' : '' }}"
+                            href="{{ route('dashboard') }}">
+                            <i class="bi bi-speedometer2"></i>
+                            <span>Painel Principal</span>
+                        </a>
+                    </li>
 
-                <li class="nav-item">
-                    <a class="nav-link {{ request()->routeIs('homePage') ? 'active' : '' }}"
-                        href="{{ route('homePage') }}">
-                        <i class="bi bi-pencil-square"></i>
-                        <span>Portal de inscrição</span>
-                    </a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link {{ request()->routeIs('users.*') ? 'active' : '' }}"
-                        href="{{ route('users.index') }}">
-                        <i class="bi bi-person-gear"></i>
-                        <span>Utilizadores</span>
-                    </a>
-                </li>
-            </ul>
-        </div>
+                    <li class="nav-item">
+                        <a class="nav-link {{ request()->routeIs('users.*') ? 'active' : '' }}"
+                            href="{{ route('users.index') }}">
+                            <i class="bi bi-person-gear"></i>
+                            <span>Utilizadores</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link {{ request()->routeIs('homePage') ? 'active' : '' }}"
+                            href="{{ route('homePage') }}">
+                            <i class="bi bi-pencil-square"></i>
+                            <span>Portal</span>
+                        </a>
+                    </li>
+                </ul>
+            </div>
         @endif
 
         @if (in_array(auth()->user()->role, ['admin', 'secretaria'], true))
-        {{-- Secção da secretaria. --}}
-        <div class="menu-section">
-            <div class="menu-section-title">Secretaria</div>
-            <ul class="nav flex-column">
-                <li class="nav-item">
-                    <a class="nav-link {{ request()->routeIs('enrollments.*') ? 'active' : '' }}"
-                        href="{{ route('enrollments.index') }}">
-                        <i class="bi bi-card-checklist"></i>
-                        <span>Inscrição</span>
-                    </a>
-                </li>
+            {{-- Secção da secretaria. --}}
+            <div class="menu-section">
+                <div class="menu-section-title">Secretaria</div>
+                <ul class="nav flex-column">
+                    <li class="nav-item">
+                        <a class="nav-link {{ request()->routeIs('enrollments.*') ? 'active' : '' }}"
+                            href="{{ route('enrollments.index') }}">
+                            <i class="bi bi-card-checklist"></i>
+                            <span>Inscrição</span>
+                        </a>
+                    </li>
 
-                <li class="nav-item">
-                    <a class="nav-link {{ request()->routeIs('registrations.*') ? 'active' : '' }}"
-                        href="{{ route('registrations.index') }}">
-                        <i class="bi bi-people"></i>
-                        <span>Matrícula</span>
-                    </a>
-                </li>
-            </ul>
-        </div>
+                    <li class="nav-item">
+                        <a class="nav-link {{ request()->routeIs('registrations.*') ? 'active' : '' }}"
+                            href="{{ route('registrations.index') }}">
+                            <i class="bi bi-people"></i>
+                            <span>Matrícula</span>
+                        </a>
+                    </li>
+                </ul>
+            </div>
         @endif
 
         @if (in_array(auth()->user()->role, ['admin', 'secretaria'], true))
-        {{-- Secção financeira. --}}
-        <div class="menu-section">
-            <div class="menu-section-title">Secção Financeira</div>
-            <ul class="nav flex-column">
-                <li class="nav-item">
-                    <a class="nav-link {{ request()->routeIs('payments.*') ? 'active' : '' }}"
-                        href="{{ route('payments.index') }}">
-                        <i class="bi bi-cash-coin"></i>
-                        <span>Pagamentos</span>
-                    </a>
-                </li>
-            </ul>
-        </div>
+            {{-- Secção financeira. --}}
+            <div class="menu-section">
+                <div class="menu-section-title">Secção Financeira</div>
+                <ul class="nav flex-column">
+                    <li class="nav-item">
+                        <a class="nav-link {{ request()->routeIs('payments.*') ? 'active' : '' }}"
+                            href="{{ route('payments.index') }}">
+                            <i class="bi bi-cash-coin"></i>
+                            <span>Pagamentos</span>
+                        </a>
+                    </li>
+                </ul>
+            </div>
         @endif
 
         @if (auth()->user()->role === 'professor')
-        <div class="menu-section">
-            <div class="menu-section-title">Área do Professor</div>
-            <ul class="nav flex-column">
-                <li class="nav-item">
-                    <a class="nav-link {{ request()->routeIs('professor.portal.profile') ? 'active' : '' }}"
-                        href="{{ route('professor.portal.profile') }}">
-                        <i class="bi bi-person-vcard"></i>
-                        <span>Meus dados</span>
-                    </a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link {{ request()->routeIs('professor.portal.classes') ? 'active' : '' }}"
-                        href="{{ route('professor.portal.classes') }}">
-                        <i class="bi bi-people"></i>
-                        <span>Minhas turmas</span>
-                    </a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link {{ request()->routeIs('professor.portal.scores*') ? 'active' : '' }}"
-                        href="{{ route('professor.portal.scores') }}">
-                        <i class="bi bi-journal-check"></i>
-                        <span>Lançar notas</span>
-                    </a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link {{ request()->routeIs('professor.portal.attendance*') ? 'active' : '' }}"
-                        href="{{ route('professor.portal.attendance') }}">
-                        <i class="bi bi-calendar2-check"></i>
-                        <span>Faltas</span>
-                    </a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link {{ request()->routeIs('professor.portal.gradeSheet*') ? 'active' : '' }}"
-                        href="{{ route('professor.portal.gradeSheet') }}">
-                        <i class="bi bi-table"></i>
-                        <span>Pauta</span>
-                    </a>
-                </li>
-            </ul>
-        </div>
+            <div class="menu-section">
+                <div class="menu-section-title">Área do Professor</div>
+                <ul class="nav flex-column">
+                    <li class="nav-item">
+                        <a class="nav-link {{ request()->routeIs('professor.portal.profile') ? 'active' : '' }}"
+                            href="{{ route('professor.portal.profile') }}">
+                            <i class="bi bi-person-vcard"></i>
+                            <span>Meus dados</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link {{ request()->routeIs('professor.portal.classes') ? 'active' : '' }}"
+                            href="{{ route('professor.portal.classes') }}">
+                            <i class="bi bi-people"></i>
+                            <span>Minhas turmas</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link {{ request()->routeIs('professor.portal.scores*') ? 'active' : '' }}"
+                            href="{{ route('professor.portal.scores') }}">
+                            <i class="bi bi-journal-check"></i>
+                            <span>Lançar notas</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link {{ request()->routeIs('professor.portal.attendance*') ? 'active' : '' }}"
+                            href="{{ route('professor.portal.attendance') }}">
+                            <i class="bi bi-calendar2-check"></i>
+                            <span>Faltas</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link {{ request()->routeIs('professor.portal.gradeSheet*') ? 'active' : '' }}"
+                            href="{{ route('professor.portal.gradeSheet') }}">
+                            <i class="bi bi-table"></i>
+                            <span>Pauta</span>
+                        </a>
+                    </li>
+                </ul>
+            </div>
         @endif
 
         @if (auth()->user()->role === 'aluno')
-        <div class="menu-section">
-            <div class="menu-section-title">Área do Aluno</div>
-            <ul class="nav flex-column">
-                <li class="nav-item">
-                    <a class="nav-link {{ request()->routeIs('student.portal.profile') ? 'active' : '' }}"
-                        href="{{ route('student.portal.profile') }}">
-                        <i class="bi bi-person-vcard"></i>
-                        <span>Meus dados</span>
-                    </a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link {{ request()->routeIs('student.portal.scores') ? 'active' : '' }}"
-                        href="{{ route('student.portal.scores') }}">
-                        <i class="bi bi-journal-text"></i>
-                        <span>Minhas notas</span>
-                    </a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link {{ request()->routeIs('student.portal.gradeSheet') ? 'active' : '' }}"
-                        href="{{ route('student.portal.gradeSheet') }}">
-                        <i class="bi bi-table"></i>
-                        <span>Pauta</span>
-                    </a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link {{ request()->routeIs('student.portal.attendance') ? 'active' : '' }}"
-                        href="{{ route('student.portal.attendance') }}">
-                        <i class="bi bi-calendar2-x"></i>
-                        <span>Faltas</span>
-                    </a>
-                </li>
-            </ul>
-        </div>
+            <div class="menu-section">
+                <div class="menu-section-title">Área do Aluno</div>
+                <ul class="nav flex-column">
+                    <li class="nav-item">
+                        <a class="nav-link {{ request()->routeIs('student.portal.profile') ? 'active' : '' }}"
+                            href="{{ route('student.portal.profile') }}">
+                            <i class="bi bi-person-vcard"></i>
+                            <span>Meus dados</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link {{ request()->routeIs('student.portal.scores') ? 'active' : '' }}"
+                            href="{{ route('student.portal.scores') }}">
+                            <i class="bi bi-journal-text"></i>
+                            <span>Minhas notas</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link {{ request()->routeIs('student.portal.gradeSheet') ? 'active' : '' }}"
+                            href="{{ route('student.portal.gradeSheet') }}">
+                            <i class="bi bi-table"></i>
+                            <span>Pauta</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link {{ request()->routeIs('student.portal.attendance') ? 'active' : '' }}"
+                            href="{{ route('student.portal.attendance') }}">
+                            <i class="bi bi-calendar2-x"></i>
+                            <span>Faltas</span>
+                        </a>
+                    </li>
+                </ul>
+            </div>
         @endif
 
         @if (auth()->user()->role === 'admin')
-        {{-- Secção da gestão académica. --}}
-        <div class="menu-section">
-            <div class="menu-section-title">Gestão Académica</div>
-            <ul class="nav flex-column">
-                <li class="nav-item">
-                    <a class="nav-link {{ request()->routeIs('academicYears.*') ? 'active' : '' }}"
-                        href="{{ route('academicYears.index') }}">
-                        <i class="bi bi-calendar-range"></i>
-                        <span>Anos Letivos</span>
-                    </a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link {{ request()->routeIs('courses.*') ? 'active' : '' }}"
-                        href="{{ route('courses.index') }}">
-                        <i class="bi bi-book"></i>
-                        <span>Cursos</span>
-                    </a>
-                </li>
+            {{-- Secção da gestão académica. --}}
+            <div class="menu-section">
+                <div class="menu-section-title">Gestão Académica</div>
+                <ul class="nav flex-column">
+                    <li class="nav-item">
+                        <a class="nav-link {{ request()->routeIs('academicYears.*') ? 'active' : '' }}"
+                            href="{{ route('academicYears.index') }}">
+                            <i class="bi bi-calendar-range"></i>
+                            <span>Anos Letivos</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link {{ request()->routeIs('courses.*') ? 'active' : '' }}"
+                            href="{{ route('courses.index') }}">
+                            <i class="bi bi-book"></i>
+                            <span>Cursos</span>
+                        </a>
+                    </li>
 
-                <li class="nav-item">
-                    <a class="nav-link {{ request()->routeIs('classes.*') ? 'active' : '' }}"
-                        href="{{ route('classes.index') }}">
-                        <i class="bi bi-bar-chart-steps"></i>
-                        <span>Classes</span>
-                    </a>
-                </li>
+                    <li class="nav-item">
+                        <a class="nav-link {{ request()->routeIs('classes.*') ? 'active' : '' }}"
+                            href="{{ route('classes.index') }}">
+                            <i class="bi bi-bar-chart-steps"></i>
+                            <span>Classes</span>
+                        </a>
+                    </li>
 
-                <li class="nav-item">
-                    <a class="nav-link {{ request()->routeIs('subjects.*') ? 'active' : '' }}"
-                        href="{{ route('subjects.index') }}">
-                        <i class="bi bi-journal-text"></i>
-                        <span>Disciplinas</span>
-                    </a>
-                </li>
+                    <li class="nav-item">
+                        <a class="nav-link {{ request()->routeIs('subjects.*') ? 'active' : '' }}"
+                            href="{{ route('subjects.index') }}">
+                            <i class="bi bi-journal-text"></i>
+                            <span>Disciplinas</span>
+                        </a>
+                    </li>
 
-                <li class="nav-item">
-                    <a class="nav-link {{ request()->routeIs('curriculums.*') ? 'active' : '' }}"
-                        href="{{ route('curriculums.index') }}">
-                        <i class="bi bi-journal-bookmark"></i>
-                        <span>Plano Curricular</span>
-                    </a>
-                </li>
-            </ul>
-        </div>
+                    <li class="nav-item">
+                        <a class="nav-link {{ request()->routeIs('curriculums.*') ? 'active' : '' }}"
+                            href="{{ route('curriculums.index') }}">
+                            <i class="bi bi-journal-bookmark"></i>
+                            <span>Plano Curricular</span>
+                        </a>
+                    </li>
+                </ul>
+            </div>
         @endif
 
         @if (in_array(auth()->user()->role, ['admin', 'secretaria'], true))
-        {{-- Secção da gestão escolar. --}}
-        <div class="menu-section">
-            <div class="menu-section-title">Gestão Escolar</div>
-            <ul class="nav flex-column">
-                @if (auth()->user()->role === 'admin')
-                <li class="nav-item">
-                    <a class="nav-link {{ request()->routeIs('schoolClasses.*') ? 'active' : '' }}"
-                        href="{{ route('schoolClasses.index') }}">
-                        <i class="bi bi-mortarboard"></i>
-                        <span>Turmas</span>
-                    </a>
-                </li>
-                @endif
+            {{-- Secção da gestão escolar. --}}
+            <div class="menu-section">
+                <div class="menu-section-title">Gestão Escolar</div>
+                <ul class="nav flex-column">
+                    @if (auth()->user()->role === 'admin')
+                        <li class="nav-item">
+                            <a class="nav-link {{ request()->routeIs('schoolClasses.*') ? 'active' : '' }}"
+                                href="{{ route('schoolClasses.index') }}">
+                                <i class="bi bi-mortarboard"></i>
+                                <span>Turmas</span>
+                            </a>
+                        </li>
+                    @endif
 
-                <li class="nav-item">
-                    <a class="nav-link {{ request()->routeIs('studentsByClass.*') ? 'active' : '' }}"
-                        href="{{ route('studentsByClass.index') }}">
-                        <i class="bi bi-people"></i>
-                        <span>Alunos</span>
-                    </a>
-                </li>
+                    <li class="nav-item">
+                        <a class="nav-link {{ request()->routeIs('studentsByClass.*') ? 'active' : '' }}"
+                            href="{{ route('studentsByClass.index') }}">
+                            <i class="bi bi-people"></i>
+                            <span>Alunos</span>
+                        </a>
+                    </li>
 
-                @if (auth()->user()->role === 'admin')
-                <li class="nav-item">
-                    <a class="nav-link {{ request()->routeIs('attendances.*') ? 'active' : '' }}"
-                        href="{{ route('attendances.index') }}">
-                        <i class="bi bi-calendar2-check"></i>
-                        <span>Assiduidade</span>
-                    </a>
-                </li>
-                @endif
+                    @if (auth()->user()->role === 'admin')
+                        <li class="nav-item">
+                            <a class="nav-link {{ request()->routeIs('attendances.*') ? 'active' : '' }}"
+                                href="{{ route('attendances.index') }}">
+                                <i class="bi bi-calendar2-check"></i>
+                                <span>Assiduidade</span>
+                            </a>
+                        </li>
+                    @endif
 
-                @if (auth()->user()->role === 'admin')
-                <li class="nav-item d-none">
-                    <a class="nav-link {{ request()->routeIs('yearResults.*') ? 'active' : '' }}"
-                        href="{{ route('yearResults.index') }}">
-                        <i class="bi bi-award"></i>
-                        <span>Fim do ano lectivo</span>
-                    </a>
-                </li>
-                @endif
+                    @if (auth()->user()->role === 'admin')
+                        <li class="nav-item d-none">
+                            <a class="nav-link {{ request()->routeIs('yearResults.*') ? 'active' : '' }}"
+                                href="{{ route('yearResults.index') }}">
+                                <i class="bi bi-award"></i>
+                                <span>Fim do ano lectivo</span>
+                            </a>
+                        </li>
+                    @endif
 
-                <li class="nav-item">
-                    <a class="nav-link {{ request()->routeIs('gradeSheet.*') ? 'active' : '' }}"
-                        href="{{ route('gradeSheet.index') }}">
-                        <i class="bi bi-table"></i>
-                        <span>Pauta virtual</span>
-                    </a>
-                </li>
+                    <li class="nav-item">
+                        <a class="nav-link {{ request()->routeIs('gradeSheet.*') ? 'active' : '' }}"
+                            href="{{ route('gradeSheet.index') }}">
+                            <i class="bi bi-table"></i>
+                            <span>Pauta virtual</span>
+                        </a>
+                    </li>
 
-                @if (auth()->user()->role === 'admin')
-                <li class="nav-item">
-                    <a class="nav-link {{ request()->routeIs('rooms.*') ? 'active' : '' }}"
-                        href="{{ route('rooms.index') }}">
-                        <i class="bi bi-door-open"></i>
-                        <span>Salas</span>
-                    </a>
-                </li>
-                @endif
-            </ul>
-        </div>
+                    @if (auth()->user()->role === 'admin')
+                        <li class="nav-item">
+                            <a class="nav-link {{ request()->routeIs('rooms.*') ? 'active' : '' }}"
+                                href="{{ route('rooms.index') }}">
+                                <i class="bi bi-door-open"></i>
+                                <span>Salas</span>
+                            </a>
+                        </li>
+                    @endif
+                </ul>
+            </div>
         @endif
 
         @if (auth()->user()->role === 'admin')
-        {{-- Secção do corpo docente. --}}
-        <div class="menu-section">
-            <div class="menu-section-title">Corpo Docente</div>
-            <ul class="nav flex-column">
-                <li class="nav-item">
-                    <a class="nav-link {{ request()->routeIs('professors.*') ? 'active' : '' }}"
-                        href="{{ route('professors.index') }}">
-                        <i class="bi bi-person-badge"></i>
-                        <span>Professores</span>
-                    </a>
-                </li>
+            {{-- Secção do corpo docente. --}}
+            <div class="menu-section">
+                <div class="menu-section-title">Corpo Docente</div>
+                <ul class="nav flex-column">
+                    <li class="nav-item">
+                        <a class="nav-link {{ request()->routeIs('professors.*') ? 'active' : '' }}"
+                            href="{{ route('professors.index') }}">
+                            <i class="bi bi-person-badge"></i>
+                            <span>Professores</span>
+                        </a>
+                    </li>
 
-                <li class="nav-item">
-                    <a class="nav-link {{ request()->routeIs('teachingAssignments.*') ? 'active' : '' }}"
-                        href="{{ route('teachingAssignments.index') }}">
-                        <i class="bi bi-person-workspace"></i>
-                        <span>Atribuições</span>
-                    </a>
-                </li>
+                    <li class="nav-item">
+                        <a class="nav-link {{ request()->routeIs('teachingAssignments.*') ? 'active' : '' }}"
+                            href="{{ route('teachingAssignments.index') }}">
+                            <i class="bi bi-person-workspace"></i>
+                            <span>Atribuições</span>
+                        </a>
+                    </li>
 
-                <li class="nav-item">
-                    <a class="nav-link {{ request()->routeIs('scores.*') ? 'active' : '' }}"
-                        href="{{ route('scores.index') }}">
-                        <i class="bi bi-journal-check"></i>
-                        <span>Notas</span>
-                    </a>
-                </li>
-            </ul>
-        </div>
+                    <li class="nav-item">
+                        <a class="nav-link {{ request()->routeIs('scores.*') ? 'active' : '' }}"
+                            href="{{ route('scores.index') }}">
+                            <i class="bi bi-journal-check"></i>
+                            <span>Notas</span>
+                        </a>
+                    </li>
+                </ul>
+            </div>
         @endif
 
     </nav>

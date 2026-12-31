@@ -127,6 +127,8 @@ Route::middleware('auth')->group(function (): void {
 
         Route::get('/schoolClasses/pdf', [AdminPdfController::class, 'schoolClasses'])
             ->name('schoolClasses.pdf');
+        Route::get('/schoolClasses/name', [SchoolClassController::class, 'previewName'])
+            ->name('schoolClasses.previewName');
         Route::resource('schoolClasses', SchoolClassController::class);
         Route::get('/academicYears/pdf', [AdminPdfController::class, 'academicYears'])
             ->name('academicYears.pdf');

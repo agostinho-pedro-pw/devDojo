@@ -18,7 +18,6 @@ class TeachingAssignmentSeeder extends Seeder
     {
         $academicYear = AcademicYear::query()->where('designation', '2026/2027')->firstOrFail();
         $schoolClasses = SchoolClass::query()
-            ->whereIn('className', ['10.ª A', '10.ª B'])
             ->where('academic_year_id', $academicYear->id)
             ->orderBy('className')
             ->get();

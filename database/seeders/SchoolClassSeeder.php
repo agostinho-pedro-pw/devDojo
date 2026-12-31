@@ -20,15 +20,30 @@ class SchoolClassSeeder extends Seeder
         $classLevel = ClassLevel::query()->where('classLevelName', '10.ª Classe')->firstOrFail();
         $room = Room::query()->where('designation', 'Sala 01')->firstOrFail();
         $academicYear = AcademicYear::query()->where('designation', '2026/2027')->firstOrFail();
+        $grade = str_replace(' Classe', '', $classLevel->classLevelName);
 
         foreach ([
-            ['className' => '10.ª A', 'period' => 'manha'],
-            ['className' => '10.ª B', 'period' => 'tarde'],
+            ['letter' => 'A', 'period' => 'manha', 'turn' => 'M'],
+            ['letter' => 'B', 'period' => 'tarde', 'turn' => 'T'],
         ] as $classData) {
+            $className = sprintf(
+                '%s %s %s %s',
+                $course->courseCode,
+                $grade,
+                $classData['letter'],
+                $classData['turn']
+            );
+
             SchoolClass::query()->updateOrCreate(
-                ['className' => $classData['className']],
+                [
+                    'course_id' => $course->id,
+                    'class_level_id' => $classLevel->classLevelId,
+                    'academic_year_id' => $academicYear->id,
+                    'className' => $className,
+                ],
                 SchoolClass::factory()->make([
-                    ...$classData,
+                    'className' => $className,
+                    'period' => $classData['period'],
                     'course_id' => $course->id,
                     'room_id' => $room->room_id,
                     'class_level_id' => $classLevel->classLevelId,

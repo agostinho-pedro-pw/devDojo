@@ -3,6 +3,7 @@
 namespace Database\Seeders;
 
 use App\Models\AcademicYear;
+use App\Models\ClassLevel;
 use App\Models\Course;
 use App\Models\Enrollment;
 use App\Models\Registration;
@@ -42,10 +43,14 @@ class RegistrationSeeder extends Seeder
 
         if (! $registration->exists) {
             $course = Course::query()->where('courseCode', 'INF')->firstOrFail();
+            $classLevel = ClassLevel::query()->where('classLevelName', '10.ª Classe')->firstOrFail();
             $academicYear = AcademicYear::query()->where('designation', '2026/2027')->firstOrFail();
             $schoolClass = SchoolClass::query()
-                ->where('className', '10.ª A')
+                ->where('course_id', $course->id)
+                ->where('class_level_id', $classLevel->classLevelId)
+                ->where('period', 'manha')
                 ->where('academic_year_id', $academicYear->id)
+                ->orderBy('id')
                 ->firstOrFail();
 
             $registration->fill([

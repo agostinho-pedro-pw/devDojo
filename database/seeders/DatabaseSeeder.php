@@ -135,7 +135,12 @@ class DatabaseSeeder extends Seeder
         foreach ($courseData as $course) {
             foreach (['A', 'B'] as $index => $letter) {
                 $schoolClassRows[] = [
-                    'className' => '10.ª '.$letter,
+                    'className' => sprintf(
+                        '%s 10.ª %s %s',
+                        $course['code'],
+                        $letter,
+                        $index === 0 ? 'M' : 'T'
+                    ),
                     'course_id' => $courseIds[$course['code']],
                     'period' => $index === 0 ? 'manha' : 'tarde',
                     'room_id' => $roomIds[sprintf('Sala %02d', $roomNumber)],
