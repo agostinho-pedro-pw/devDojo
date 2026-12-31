@@ -85,7 +85,7 @@
 
                     <div class="dashboard-card admin-entity-list-container" id="scores-table">
                         <div class="table-responsive">
-                            <table class="table table-hover align-middle mb-0">
+                            <table class="table admin-table table-hover align-middle mb-0">
                                 <thead>
                                     <tr>
                                         <th scope="col">N.º estudante</th>
@@ -228,7 +228,7 @@
 
                     <div class="dashboard-card admin-entity-list-container">
                         <div class="table-responsive">
-                            <table class="table table-custom table-striped table-hover align-middle mb-0"
+                            <table class="table admin-table table-custom table-striped table-hover align-middle mb-0"
                                 id="scoresAssignmentTable" data-admin-client-pagination
                                 data-search-input="#scoresSearch" data-pagination-empty="#noResultsRow">
                                 <thead>

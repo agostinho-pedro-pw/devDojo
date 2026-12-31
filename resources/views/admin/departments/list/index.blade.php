@@ -160,7 +160,7 @@
                 <div class="py-4 text-center text-muted">Nenhum departamento encontrado.</div>
                 @else
                 {{-- Tabela de departamentos --}}
-                <table class="table table-custom table-striped table-hover align-middle mb-0" id="departmentTable"
+                <table class="table admin-table table-custom table-striped table-hover align-middle mb-0" id="departmentTable"
                     data-admin-client-pagination data-search-input="#departmentSearch"
                     data-pagination-empty="#noResultsRow">
                     {{-- Títulos das colunas --}}

@@ -203,7 +203,7 @@
                 <div class="py-4 text-center text-muted">Nenhum ano letivo encontrado.</div>
                 @else
                 {{-- Tabela de anos letivos --}}
-                <table class="table table-custom table-striped table-hover align-middle mb-0" id="academicYearTable"
+                <table class="table admin-table table-custom table-striped table-hover align-middle mb-0" id="academicYearTable"
                     data-admin-client-pagination data-search-input="#academicYearSearch"
                     data-pagination-empty="#noResultsRow">
                     {{-- Títulos das colunas --}}

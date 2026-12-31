@@ -212,9 +212,9 @@
                             </div>
                             @else
                             {{-- Bootstrap Table: paginação e pesquisa --}}
-                            <table id="registrationTable" class="table table-custom table-striped table-hover align-middle mb-0"
+                            <table id="registrationTable" class="table admin-table table-custom table-striped table-hover align-middle mb-0"
                                 data-toggle="table" data-locale="pt-PT"
-                                data-classes="table table-custom table-striped table-hover align-middle mb-0"
+                                data-classes="table admin-table table-custom table-striped table-hover align-middle mb-0"
                                 data-admin-bootstrap-pagination data-pagination="true"
                                 data-page-size="10" data-page-list="[10]" data-search="true"
                                 data-search-selector="#registrationSearch">

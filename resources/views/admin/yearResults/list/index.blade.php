@@ -97,7 +97,7 @@
 
                 <div class="dashboard-card admin-entity-list-container">
                     <div class="table-responsive">
-                        <table class="table table-striped table-hover align-middle mb-0">
+                        <table class="table admin-table table-striped table-hover align-middle mb-0">
                             <thead>
                                 <tr>
                                     <th scope="col">N.º estudante</th>
