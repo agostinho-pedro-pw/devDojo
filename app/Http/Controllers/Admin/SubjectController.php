@@ -49,7 +49,7 @@ class SubjectController extends Controller
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:255'],
             'description' => ['nullable', 'string'],
-            'code' => ['required', 'string', 'max:50', 'unique:subjects,code'],
+            'code' => ['required', 'string', 'max:50', 'regex:/^\p{L}+$/u', 'unique:subjects,code'],
         ]);
 
         Subject::create($validated);
@@ -79,7 +79,7 @@ class SubjectController extends Controller
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:255'],
             'description' => ['nullable', 'string'],
-            'code' => ['required', 'string', 'max:50', Rule::unique('subjects', 'code')->ignore($subject)],
+            'code' => ['required', 'string', 'max:50', 'regex:/^\p{L}+$/u', Rule::unique('subjects', 'code')->ignore($subject)],
         ]);
 
         $subject->update($validated);

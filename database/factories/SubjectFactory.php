@@ -17,16 +17,12 @@ class SubjectFactory extends Factory
      */
     public function definition(): array
     {
+        $name = fake()->randomElement(array_keys(Subject::CATALOG));
+
         return [
-            'name' => fake()->randomElement([
-                'Matemática',
-                'Língua Portuguesa',
-                'Física',
-                'Química',
-                'Informática',
-            ]),
+            'name' => $name,
             'description' => 'Disciplina do plano curricular.',
-            'code' => 'DISC-'.fake()->unique()->numerify('####'),
+            'code' => Subject::CATALOG[$name],
         ];
     }
 }

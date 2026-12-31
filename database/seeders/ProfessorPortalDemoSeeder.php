@@ -67,8 +67,8 @@ class ProfessorPortalDemoSeeder extends Seeder
         }
 
         $professor = Professor::query()->where('idCard', 'PROF-TESTE-001')->firstOrFail();
-        $programming = Subject::query()->where('code', 'INF-PROG')->firstOrFail();
-        $databases = Subject::query()->where('code', 'INF-BD')->firstOrFail();
+        $programming = Subject::query()->where('code', 'PRO')->firstOrFail();
+        $databases = Subject::query()->where('code', 'BD')->firstOrFail();
 
         $scoreExamples = [
             ['pd000001@demo.sgschool.test', 'manha', $programming, 1, 16, 14, 17],

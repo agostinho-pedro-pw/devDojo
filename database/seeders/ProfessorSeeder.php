@@ -14,7 +14,7 @@ class ProfessorSeeder extends Seeder
      */
     public function run(): void
     {
-        $subject = Subject::query()->where('code', 'INF-PROG')->firstOrFail();
+        $subject = Subject::query()->where('code', 'PRO')->firstOrFail();
 
         $user = User::query()->where('username', 'professor@sgschool.com')->first();
         $professor = Professor::query()->where('idCard', 'PROF-TESTE-001')->first()

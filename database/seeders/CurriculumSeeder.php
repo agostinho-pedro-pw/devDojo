@@ -18,7 +18,10 @@ class CurriculumSeeder extends Seeder
         $course = Course::query()->where('courseCode', 'INF')->firstOrFail();
         $classLevel = ClassLevel::query()->where('classLevelName', '10.ª Classe')->firstOrFail();
 
-        foreach (Subject::query()->where('code', 'like', 'INF-%')->orderBy('code')->get() as $subject) {
+        foreach (Subject::query()
+            ->whereIn('name', ['Programação', 'Bases de Dados', 'Redes de Computadores'])
+            ->orderBy('name')
+            ->get() as $subject) {
             Curriculum::query()->updateOrCreate(
                 [
                     'course_id' => $course->id,

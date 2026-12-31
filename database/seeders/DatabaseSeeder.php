@@ -3,6 +3,7 @@
 namespace Database\Seeders;
 
 use App\Models\Enrollment;
+use App\Models\Subject;
 use Database\Factories\AngolanStudentIdentity;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
@@ -72,6 +73,15 @@ class DatabaseSeeder extends Seeder
             ['code' => 'ELE', 'name' => 'Electricidade', 'subjects' => ['Circuitos Eléctricos', 'Instalações Eléctricas', 'Máquinas Eléctricas'], 'enrollments' => 15, 'students' => 10],
             ['code' => 'CC', 'name' => 'Construção Civil', 'subjects' => ['Desenho Técnico', 'Materiais de Construção', 'Topografia'], 'enrollments' => 14, 'students' => 10],
         ];
+        $otherSubjectCodes = [
+            'Hematologia' => 'HEM',
+            'Bioquímica' => 'BIOQ',
+            'Circuitos Eléctricos' => 'CIR',
+            'Instalações Eléctricas' => 'INS',
+            'Máquinas Eléctricas' => 'MAQ',
+            'Materiais de Construção' => 'MATE',
+            'Topografia' => 'TOP',
+        ];
         $courseDataByCode = array_column($courseData, null, 'code');
 
         $courseRows = [];
@@ -91,10 +101,12 @@ class DatabaseSeeder extends Seeder
 
         $subjectRows = [];
         $subjectCodes = [];
+        $subjectCodesByName = [];
         foreach ($courseData as $course) {
             foreach ($course['subjects'] as $index => $name) {
-                $code = sprintf('%s-%02d', $course['code'], $index + 1);
+                $code = Subject::CATALOG[$name] ?? $otherSubjectCodes[$name];
                 $subjectCodes[] = $code;
+                $subjectCodesByName[$name] = $code;
                 $subjectRows[] = [
                     'code' => $code,
                     'name' => $name,
@@ -206,7 +218,7 @@ class DatabaseSeeder extends Seeder
         $subjectIndex = 0;
         foreach ($courseData as $course) {
             foreach ($course['subjects'] as $index => $name) {
-                $subjectId = $subjectIds[sprintf('%s-%02d', $course['code'], $index + 1)];
+                $subjectId = $subjectIds[$subjectCodes[$subjectIndex]];
                 $curriculumRows[] = [
                     'course_id' => $courseIds[$course['code']],
                     'class_level_id' => $classLevelId,
@@ -323,7 +335,7 @@ class DatabaseSeeder extends Seeder
             $course = $courseDataByCode[$student['courseCode']];
 
             foreach ($course['subjects'] as $index => $name) {
-                $subjectId = $subjectIds[sprintf('%s-%02d', $student['courseCode'], $index + 1)];
+                $subjectId = $subjectIds[$subjectCodesByName[$name]];
                 $assignmentId = $assignmentIds[$student['schoolClassId']][$subjectId];
 
                 foreach ([1, 2, 3] as $trimester) {
