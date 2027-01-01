@@ -9,6 +9,7 @@ use App\Models\User;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Response;
+use Illuminate\Support\Facades\Storage;
 use Mockery;
 use Tests\TestCase;
 
@@ -29,6 +30,116 @@ class EnrollmentControllerTest extends TestCase
             ->assertSee('Pendente')
             ->assertSee('Aprovado')
             ->assertDontSee('Aceite');
+    }
+
+    public function test_enrollment_details_render_real_data_and_available_documents(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin']);
+        $academicYear = AcademicYear::create(['designation' => '2026/2027']);
+        $firstCourse = Course::factory()->create(['courseName' => 'Informática']);
+        $thirdCourse = Course::factory()->create(['courseName' => 'Contabilidade']);
+
+        Storage::fake('local');
+        Storage::disk('local')->put('enrollments/bi/identity.pdf', '%PDF-identity');
+
+        $enrollment = Enrollment::factory()->create([
+            'fullName' => 'Maria da Silva',
+            'course_id' => $firstCourse->id,
+            'courseId2' => null,
+            'courseId3' => $thirdCourse->id,
+            'academic_year_id' => $academicYear->id,
+            'idPath' => 'enrollments/bi/identity.pdf',
+            'certificatePath' => null,
+        ]);
+
+        $this->actingAs($admin)
+            ->get(route('enrollments.show', $enrollment))
+            ->assertOk()
+            ->assertSee('Maria da Silva')
+            ->assertSee('MS')
+            ->assertSee('Informática')
+            ->assertSee('1.ª opção')
+            ->assertSee('3.ª opção')
+            ->assertDontSee('2.ª opção')
+            ->assertSee('Documento não enviado')
+            ->assertSee('13 B')
+            ->assertSee(route('enrollments.documents.show', [$enrollment, 'identity']), false)
+            ->assertSee('target="_blank"', false);
+
+        $this->get(route('enrollments.documents.show', [$enrollment, 'identity']))
+            ->assertOk()
+            ->assertHeader('content-type', 'application/pdf');
+    }
+
+    public function test_only_approved_paid_enrollments_can_open_prefilled_registration(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin']);
+        $academicYear = AcademicYear::create(['designation' => '2026/2027']);
+        $course = Course::factory()->create(['courseName' => 'Informática']);
+        $eligibleEnrollment = Enrollment::factory()->create([
+            'fullName' => 'Candidato Elegível',
+            'course_id' => $course->id,
+            'academic_year_id' => $academicYear->id,
+            'status' => Enrollment::APPROVED_STATUS,
+        ]);
+        $eligibleEnrollment->payment()->update(['status' => 'pago']);
+
+        $this->actingAs($admin)
+            ->get(route('enrollments.show', $eligibleEnrollment))
+            ->assertOk()
+            ->assertSee('Matricular')
+            ->assertSee(route('enrollments.accept', $eligibleEnrollment), false)
+            ->assertDontSee('A matrícula requer candidatura aprovada e pagamento confirmado.');
+
+        $this->post(route('enrollments.accept', $eligibleEnrollment))
+            ->assertRedirect(route('registrations.create', [
+                'enrollmentCode' => $eligibleEnrollment->enrollmentCode,
+            ]));
+
+        $this->get(route('registrations.create', [
+            'enrollmentCode' => $eligibleEnrollment->enrollmentCode,
+        ]))
+            ->assertOk()
+            ->assertSee('Candidato Elegível')
+            ->assertSee('Dados do aluno');
+
+        $pendingEnrollment = Enrollment::factory()->create([
+            'academic_year_id' => $academicYear->id,
+            'status' => Enrollment::PENDING_STATUS,
+        ]);
+        $approvedUnpaidEnrollment = Enrollment::factory()->create([
+            'academic_year_id' => $academicYear->id,
+            'status' => Enrollment::APPROVED_STATUS,
+        ]);
+
+        foreach ([$pendingEnrollment, $approvedUnpaidEnrollment] as $enrollment) {
+            $this->get(route('enrollments.show', $enrollment))
+                ->assertOk()
+                ->assertSee('A matrícula requer candidatura aprovada e pagamento confirmado.')
+                ->assertDontSee(route('enrollments.accept', $enrollment), false);
+        }
+    }
+
+    public function test_enrollment_documents_reject_guests_and_users_without_permission(): void
+    {
+        $academicYear = AcademicYear::create(['designation' => '2026/2027']);
+        $course = Course::factory()->create();
+
+        Storage::fake('local');
+        Storage::disk('local')->put('enrollments/bi/identity.pdf', '%PDF-identity');
+
+        $enrollment = Enrollment::factory()->create([
+            'course_id' => $course->id,
+            'academic_year_id' => $academicYear->id,
+            'idPath' => 'enrollments/bi/identity.pdf',
+        ]);
+        $documentUrl = route('enrollments.documents.show', [$enrollment, 'identity']);
+
+        $this->get($documentUrl)->assertRedirect(route('login'));
+
+        $this->actingAs(User::factory()->create(['role' => 'professor']))
+            ->get($documentUrl)
+            ->assertForbidden();
     }
 
     public function test_enrollment_search_and_course_filter_are_kept_across_pages(): void
