@@ -68,7 +68,7 @@
                                     Editar
                                 </a>
                                 <a href="{{ route('enrollments.report', $enrollment) }}"
-                                    class="btn btn-outline-secondary">
+                                    class="btn btn-outline-secondary" target="_blank" rel="noopener">
                                     <i class="bi bi-download me-1" aria-hidden="true"></i>Descarregar PDF
                                 </a>
                             </div>

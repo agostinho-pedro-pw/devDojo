@@ -6,72 +6,66 @@
     <title>Ficha da Candidatura</title>
 
     <style>
+        /* Mantém a ficha pronta para impressão numa página A4. */
+        @page {
+            size: A4;
+            margin: 12mm 14mm;
+        }
+
         body {
             color: #222;
             font-family: DejaVu Sans, sans-serif;
-            font-size: 13px;
-            line-height: 1.5;
-        }
-
-        .cabecalho {
-            border-bottom: 2px solid #183b66;
-            margin-bottom: 24px;
-            padding-bottom: 12px;
-            text-align: center;
-        }
-
-        .marca {
-            color: #183b66;
-            font-size: 18px;
-            font-weight: bold;
+            font-size: 10px;
+            line-height: 1.25;
+            margin: 0;
         }
 
         h1 {
             color: #183b66;
-            font-size: 22px;
-            margin: 8px 0 0;
+            font-size: 20px;
+            margin: 0 0 12px;
         }
 
         h2 {
-            background: #183b66;
-            color: #fff;
-            font-size: 14px;
-            margin: 20px 0 0;
-            padding: 7px 10px;
+            border-bottom: 1px solid #183b66;
+            color: #183b66;
+            font-size: 11px;
+            margin: 12px 0 3px;
+            padding: 0 0 3px;
         }
 
         table {
             border-collapse: collapse;
+            page-break-inside: avoid;
             width: 100%;
         }
 
         td {
-            border: 1px solid #ccc;
-            padding: 8px 10px;
+            border-bottom: 1px solid #e3e7ed;
+            padding: 3px 6px;
+            page-break-inside: avoid;
+            vertical-align: top;
         }
 
         td:first-child {
             color: #555;
             font-weight: bold;
-            width: 35%;
+            width: 30%;
         }
 
         .rodape {
             border-top: 1px solid #ccc;
             color: #666;
-            font-size: 11px;
-            margin-top: 30px;
-            padding-top: 10px;
+            font-size: 9px;
+            margin-top: 12px;
+            padding-top: 5px;
             text-align: center;
         }
     </style>
 </head>
 
 <body>
-    <header class="cabecalho">
-        <div class="marca">sgSchool</div>
-        <h1>Ficha da Candidatura</h1>
-    </header>
+    <h1>Ficha da Candidatura</h1>
 
     <h2>Identificação</h2>
     <table>
@@ -86,7 +80,7 @@
             </tr>
             <tr>
                 <td>Estado</td>
-                <td>{{ $enrollment->status ?? 'Não informado' }}</td>
+                <td>{{ ucfirst($enrollment->status ?: 'Não informado') }}</td>
             </tr>
             <tr>
                 <td>Data da candidatura</td>
@@ -126,20 +120,20 @@
         <tbody>
             @if ($enrollment->course?->courseName)
             <tr>
-                <td>1.º curso</td>
-                <td>{{ $enrollment->course?->courseName ?? 'Não informado' }}</td>
+                <td>1.ª opção</td>
+                <td>{{ $enrollment->course->courseName }}</td>
             </tr>
             @endif
             @if ($enrollment->course2?->courseName)
             <tr>
-                <td>2.º curso</td>
-                <td>{{ $enrollment->course2?->courseName ?? 'Não informado' }}</td>
+                <td>2.ª opção</td>
+                <td>{{ $enrollment->course2->courseName }}</td>
             </tr>
             @endif
             @if ($enrollment->course3?->courseName)
             <tr>
-                <td>3.º curso</td>
-                <td>{{ $enrollment->course3?->courseName ?? 'Não informado' }}</td>
+                <td>3.ª opção</td>
+                <td>{{ $enrollment->course3->courseName }}</td>
             </tr>
             @endif
         </tbody>

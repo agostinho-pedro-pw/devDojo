@@ -275,7 +275,7 @@ class EnrollmentController extends Controller
 
         $code = $enrollment->enrollmentCode ?: $enrollment->id;
 
-        return $pdf->download('ficha-candidatura-'.$code.'.pdf');
+        return $pdf->stream('ficha-candidatura-'.$code.'.pdf');
     }
 
     // Abre o formulário de edição

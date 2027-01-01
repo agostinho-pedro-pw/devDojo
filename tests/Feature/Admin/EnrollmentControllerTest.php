@@ -52,9 +52,10 @@ class EnrollmentControllerTest extends TestCase
             'certificatePath' => null,
         ]);
 
-        $this->actingAs($admin)
-            ->get(route('enrollments.show', $enrollment))
-            ->assertOk()
+        $response = $this->actingAs($admin)
+            ->get(route('enrollments.show', $enrollment));
+
+        $response->assertOk()
             ->assertSee('Maria da Silva')
             ->assertSee('MS')
             ->assertSee('Informática')
@@ -66,9 +67,56 @@ class EnrollmentControllerTest extends TestCase
             ->assertSee(route('enrollments.documents.show', [$enrollment, 'identity']), false)
             ->assertSee('target="_blank"', false);
 
+        $response->assertSeeInOrder([
+            route('enrollments.report', $enrollment),
+            'target="_blank"',
+            'rel="noopener"',
+            'Descarregar PDF',
+        ], false);
+
         $this->get(route('enrollments.documents.show', [$enrollment, 'identity']))
             ->assertOk()
             ->assertHeader('content-type', 'application/pdf');
+    }
+
+    public function test_enrollment_report_streams_inline_pdf_and_formats_print_view(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin']);
+        $academicYear = AcademicYear::create(['designation' => '2026/2027']);
+        $firstCourse = Course::factory()->create(['courseName' => 'Informática']);
+        $thirdCourse = Course::factory()->create(['courseName' => 'Contabilidade']);
+        $enrollment = Enrollment::factory()->create([
+            'enrollmentCode' => 'CAND-123',
+            'status' => 'pendente',
+            'course_id' => $firstCourse->id,
+            'courseId2' => null,
+            'courseId3' => $thirdCourse->id,
+            'academic_year_id' => $academicYear->id,
+        ]);
+
+        $response = $this->actingAs($admin)
+            ->get(route('enrollments.report', $enrollment));
+
+        $response->assertOk()
+            ->assertHeader('content-type', 'application/pdf')
+            ->assertHeader('content-disposition', 'inline; filename=ficha-candidatura-CAND-123.pdf');
+
+        $issuedAt = now();
+        $html = view('admin.enrollments.report.index', [
+            'enrollment' => $enrollment->load(['course', 'course2', 'course3', 'academicYear']),
+            'issuedAt' => $issuedAt,
+        ])->render();
+
+        $this->assertStringContainsString('<h1>Ficha da Candidatura</h1>', $html);
+        $this->assertStringNotContainsString('<div class="marca">sgSchool</div>', $html);
+        $this->assertStringContainsString('<td>Pendente</td>', $html);
+        $this->assertStringContainsString('1.ª opção', $html);
+        $this->assertStringContainsString('3.ª opção', $html);
+        $this->assertStringNotContainsString('2.ª opção', $html);
+        $this->assertStringContainsString('Documento emitido em '.$issuedAt->format('d/m/Y').' às '.$issuedAt->format('H:i'), $html);
+        $this->assertStringContainsString('size: A4;', $html);
+        $this->assertStringContainsString('border-bottom: 1px solid #183b66;', $html);
+        $this->assertStringNotContainsString('background: #183b66;', $html);
     }
 
     public function test_only_approved_paid_enrollments_can_open_prefilled_registration(): void
