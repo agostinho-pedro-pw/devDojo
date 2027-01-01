@@ -7,6 +7,7 @@ use App\Models\Registration;
 use App\Models\Score;
 use App\Models\TeachingAssignment;
 use Illuminate\Contracts\View\View;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -55,6 +56,13 @@ class ScoreController extends Controller
 
             $registrationsQuery = Registration::query()
                 ->where('schoolClassId', $selectedAssignment->school_class_id);
+
+            if ($search !== '') {
+                $registrationsQuery->where(function (Builder $query) use ($search): void {
+                    $query->where('fullName', 'like', '%'.$search.'%')
+                        ->orWhere('studentId', 'like', '%'.$search.'%');
+                });
+            }
 
             if ($trimester !== '') {
                 $scoresByRegistration = Score::query()
