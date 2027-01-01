@@ -58,8 +58,7 @@
                         <div class="dashboard-card-body">
                             <form action="{{ route('scores.index') }}" method="GET" class="row g-3 align-items-end">
                                 <input type="hidden" name="teaching_assignment_id" value="{{ $assignmentId }}">
-                                <input type="hidden" name="search" value="{{ $search }}">
-                                <div class="col-sm-8 col-md-6 col-lg-4">
+                                <div class="col-sm-8 col-md-5 col-lg-3">
                                     <label for="trimester" class="form-label">Trimestre</label>
                                     <select name="trimester" id="trimester" class="form-select" required>
                                         <option value="">Selecione...</option>
@@ -70,7 +69,18 @@
                                         @endforeach
                                     </select>
                                 </div>
-                                <div class="col-sm-4 col-md-3 col-lg-2">
+                                <div class="col-sm-8 col-md-5 col-lg-5">
+                                    <label for="search" class="form-label">Pesquisar aluno</label>
+                                    <div class="input-group">
+                                        <input type="search" name="search" id="search" class="form-control"
+                                            value="{{ $search }}" placeholder="Nome ou n.º de estudante">
+                                        <a href="{{ route('scores.index', [
+                                            'teaching_assignment_id' => $assignmentId,
+                                            'trimester' => $trimester,
+                                        ]) }}" class="btn btn-outline-secondary" role="button">Limpar</a>
+                                    </div>
+                                </div>
+                                <div class="col-sm-4 col-md-2 col-lg-2">
                                     <button type="submit" class="btn btn-primary w-100">Carregar notas</button>
                                 </div>
                             </form>
@@ -191,7 +201,7 @@
                                     @empty
                                         <tr>
                                             <td colspan="7" class="text-center text-muted py-4">
-                                                Sem alunos nesta turma.
+                                                {{ $search !== '' ? 'Nenhum aluno encontrado' : 'Sem alunos nesta turma.' }}
                                             </td>
                                         </tr>
                                     @endforelse

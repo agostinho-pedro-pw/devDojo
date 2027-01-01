@@ -181,6 +181,111 @@ class ScoreControllerTest extends TestCase
             ->assertSee('name="trimester"', false);
     }
 
+    public function test_student_search_matches_name_or_student_number_only_within_selected_class(): void
+    {
+        $data = $this->createAssignmentData();
+        $this->createRegistration($data['schoolClass'], 'AL-101', 'Ana Pereira');
+        $numberMatch = $this->createRegistration($data['schoolClass'], 'AL-102', 'Bruno Silva');
+        $otherClass = SchoolClass::create([
+            'className' => '10.ª B',
+            'course_id' => $data['schoolClass']->course_id,
+            'class_level_id' => $data['schoolClass']->class_level_id,
+            'period' => $data['schoolClass']->period,
+        ]);
+        $this->createRegistration($otherClass, 'OUT-999', 'Aluno externo');
+        $assignmentId = $data['teachingAssignment']->id;
+
+        $this->get(route('scores.index', [
+            'teaching_assignment_id' => $assignmentId,
+            'trimester' => 3,
+            'search' => 'Ana',
+        ]))
+            ->assertOk()
+            ->assertSee('Ana Pereira')
+            ->assertDontSee('Bruno Silva')
+            ->assertDontSee('Aluno externo')
+            ->assertSee('value="Ana"', false)
+            ->assertSee('name="teaching_assignment_id" value="'.$assignmentId.'"', false)
+            ->assertSee('value="3" selected', false)
+            ->assertSee(route('scores.index', [
+                'teaching_assignment_id' => $assignmentId,
+                'trimester' => 3,
+            ]))
+            ->assertSee('Limpar');
+
+        $this->get(route('scores.index', [
+            'teaching_assignment_id' => $assignmentId,
+            'trimester' => 3,
+            'search' => 'AL-102',
+        ]))
+            ->assertOk()
+            ->assertSee('Bruno Silva')
+            ->assertDontSee('Ana Pereira')
+            ->assertViewHas('registrations', fn ($registrations): bool => $registrations->contains('id', $numberMatch->id));
+
+        $this->get(route('scores.index', [
+            'teaching_assignment_id' => $assignmentId,
+            'trimester' => 3,
+            'search' => 'OUT-999',
+        ]))
+            ->assertOk()
+            ->assertSee('Nenhum aluno encontrado')
+            ->assertDontSee('Aluno externo')
+            ->assertViewHas('registrations', fn ($registrations): bool => $registrations->isEmpty());
+    }
+
+    public function test_saving_a_filtered_student_does_not_change_scores_of_students_not_shown(): void
+    {
+        $data = $this->createAssignmentData();
+        $visibleRegistration = $this->createRegistration($data['schoolClass'], 'AL-201', 'Ana Pereira');
+        $hiddenRegistration = $this->createRegistration($data['schoolClass'], 'AL-202', 'Bruno Silva');
+        $hiddenScore = Score::create([
+            'registration_id' => $hiddenRegistration->id,
+            'teaching_assignment_id' => $data['teachingAssignment']->id,
+            'trimester' => 2,
+            'p1' => 8,
+            'p2' => 9,
+            'mac' => 10,
+        ]);
+        $assignmentId = $data['teachingAssignment']->id;
+
+        $this->get(route('scores.index', [
+            'teaching_assignment_id' => $assignmentId,
+            'trimester' => 2,
+            'search' => 'Ana',
+        ]))
+            ->assertOk()
+            ->assertSee('Ana Pereira')
+            ->assertDontSee('Bruno Silva');
+
+        $this->post(route('scores.store'), [
+            'registration_id' => $visibleRegistration->id,
+            'teaching_assignment_id' => $assignmentId,
+            'trimester' => 2,
+            'p1' => 15,
+        ])->assertRedirect(route('scores.index', [
+            'teaching_assignment_id' => $assignmentId,
+            'trimester' => 2,
+        ]));
+
+        $this->assertDatabaseHas('scores', [
+            'registration_id' => $visibleRegistration->id,
+            'teaching_assignment_id' => $assignmentId,
+            'trimester' => 2,
+            'p1' => 15,
+        ]);
+        $this->assertDatabaseHas('scores', [
+            'id' => $hiddenScore->id,
+            'registration_id' => $hiddenRegistration->id,
+            'teaching_assignment_id' => $assignmentId,
+            'trimester' => 2,
+            'p1' => 8,
+            'p2' => 9,
+            'mac' => 10,
+        ]);
+        $this->assertDatabaseCount('scores', 2);
+    }
+
     public function test_score_pagination_keeps_the_assignment_and_trimester_filters(): void
     {
         $data = $this->createAssignmentData();
