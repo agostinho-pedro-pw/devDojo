@@ -13,6 +13,50 @@
         .professor-card[hidden] {
             display: none !important;
         }
+
+        .professor-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 1rem;
+        }
+
+        .professor-card {
+            min-width: 0;
+        }
+
+        .professor-card .dashboard-card-body {
+            display: flex;
+            min-height: 100%;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .professor-card h5,
+        .professor-card p {
+            max-width: 100%;
+            overflow-wrap: anywhere;
+        }
+
+        .professor-actions {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 0.5rem;
+            margin-top: auto;
+            padding-top: 0.25rem;
+        }
+
+        @media (max-width: 991.98px) {
+            .professor-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
+        @media (max-width: 575.98px) {
+            .professor-grid {
+                grid-template-columns: minmax(0, 1fr);
+            }
+        }
     </style>
 @endsection
 
@@ -69,7 +113,7 @@
                     </div>
                 @else
                     <div class="dashboard-row">
-                        <div class="dashboard-grid grid-cols-4" id="professorGrid">
+                        <div class="professor-grid" id="professorGrid">
                             @foreach ($professors as $professor)
                                 <div class="dashboard-card h-100 professor-card" data-professor-card
                                     data-search="{{ $professor->fullName }} {{ $professor->employeeNumber }} {{ $professor->subject->name }}">
@@ -82,7 +126,7 @@
                                         <p class="text-muted small mb-2">
                                             <strong>Disciplina:</strong> {{ $professor->subject->name }}
                                         </p>
-                                        <div class="d-flex gap-2 justify-content-center">
+                                        <div class="professor-actions">
                                             <a href="{{ route('professors.show', $professor) }}"
                                                 class="btn btn-sm btn-outline-primary">
                                                 <i class="bi bi-eye me-1" aria-hidden="true"></i>Ver

@@ -14,7 +14,7 @@
                 <th scope="col" colspan="{{ $columnsPerSubject }}">{{ $subject->name }}</th>
             @endforeach
             @if ($period === 'final')
-                <th scope="col" rowspan="2">Resultado</th>
+                <th scope="col" rowspan="2" class="text-center">Resultado</th>
             @endif
         </tr>
         <tr>
@@ -72,7 +72,7 @@
                     @endif
                 @endforeach
                 @if ($period === 'final')
-                    <td>{{ $resultLabels[$row['result']] ?? $resultLabels['incompleto'] }}</td>
+                    <td class="text-center">{{ $resultLabels[$row['result']] ?? $resultLabels['incompleto'] }}</td>
                 @endif
             </tr>
         @empty

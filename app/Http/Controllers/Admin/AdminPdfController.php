@@ -60,15 +60,16 @@ class AdminPdfController extends Controller
     {
         $data = app(StudentsByClassController::class)->pageData($request, false);
         $registrations = $data['registrations'];
-        $columns = ['N.º estudante', 'Nome', 'Género', 'Turma', 'Curso'];
+        $columns = ['N.º', 'N.º estudante', 'Nome', 'Género', 'Turma', 'Curso'];
         $includeGuardianPhone = $request->user()->role !== 'professor';
 
         if ($includeGuardianPhone) {
             $columns[] = 'Telefone do encarregado';
         }
 
-        $rows = $registrations->values()->map(function (Registration $registration) use ($includeGuardianPhone): array {
+        $rows = $registrations->values()->map(function (Registration $registration, int $index) use ($includeGuardianPhone): array {
             $row = [
+                $index + 1,
                 $registration->studentId ?? '—',
                 $registration->fullName ?? '—',
                 $registration->gender ?? '—',
@@ -349,7 +350,7 @@ class AdminPdfController extends Controller
         $enrollments = app(EnrollmentController::class)
             ->enrollmentsQuery($status, $paymentStatus, $courseId, $search)
             ->get();
-        $rows = $enrollments->map(function (Enrollment $enrollment): array {
+        $rows = $enrollments->values()->map(function (Enrollment $enrollment, int $index): array {
             $statusLabel = match (strtolower((string) $enrollment->status)) {
                 Enrollment::PENDING_STATUS => 'Pendente',
                 'aprovado' => 'Aprovado',
@@ -358,6 +359,7 @@ class AdminPdfController extends Controller
             $paymentLabel = $enrollment->payment?->status === 'pago' ? 'Pago' : 'Não pago';
 
             return [
+                $index + 1,
                 $enrollment->enrollmentCode ?? '—',
                 $enrollment->fullName ?? '—',
                 $enrollment->phone ?? '—',
@@ -385,6 +387,7 @@ class AdminPdfController extends Controller
             'Candidaturas submetidas',
             $filtersApplied,
             [
+                'N.º',
                 'Código de inscrição',
                 'Candidato',
                 'Telefone',

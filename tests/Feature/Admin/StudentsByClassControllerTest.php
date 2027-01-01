@@ -138,6 +138,11 @@ class StudentsByClassControllerTest extends TestCase
             ->assertSee('Aluno 01')
             ->assertSee('Aluno 10')
             ->assertDontSee('Aluno 11')
+            ->assertSeeInOrder([
+                '<td>1</td>',
+                '<td>',
+                '<td>AL-00126</td>',
+            ], false)
             ->assertSee('Mostrando 10 de 12')
             ->assertSee('Anterior')
             ->assertSee('Seguinte')
@@ -151,6 +156,11 @@ class StudentsByClassControllerTest extends TestCase
             ->assertSee('Aluno 11')
             ->assertSee('Aluno 12')
             ->assertDontSee('Aluno 01')
+            ->assertSeeInOrder([
+                '<td>11</td>',
+                '<td>',
+                '<td>AL-01126</td>',
+            ], false)
             ->assertSee('value="Aluno"', false)
             ->assertSee('action="'.route('studentsByClass.index').'" method="GET"', false)
             ->assertViewHas('registrations', fn ($registrations) => $registrations->currentPage() === 2
@@ -211,6 +221,12 @@ class StudentsByClassControllerTest extends TestCase
         $exportData = app(StudentsByClassController::class)->pageData($request, false);
 
         $this->assertCount(12, $exportData['registrations']);
+        $this->assertSame(
+            ['Matriculado 01', 'Matriculado 02', 'Matriculado 03', 'Matriculado 04',
+                'Matriculado 05', 'Matriculado 06', 'Matriculado 07', 'Matriculado 08',
+                'Matriculado 09', 'Matriculado 10', 'Matriculado 11', 'Matriculado 12'],
+            $exportData['registrations']->pluck('fullName')->all()
+        );
     }
 
     public function test_class_is_not_listed_for_a_year_without_an_assignment(): void
@@ -232,7 +248,7 @@ class StudentsByClassControllerTest extends TestCase
 
         $response->assertOk()
             ->assertSee('Nenhum aluno encontrado')
-            ->assertDontSee('Ana');
+            ->assertDontSee('<td>Ana</td>', false);
     }
 
     public function test_default_year_lists_classes_without_assignments_with_vacancies(): void

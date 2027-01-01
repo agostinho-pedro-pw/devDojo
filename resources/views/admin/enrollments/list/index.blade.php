@@ -397,6 +397,10 @@
 
                                             <tr>
 
+                                                <th scope="col" data-field="number">
+                                                    N.º
+                                                </th>
+
                                                 <th scope="col" data-field="enrollmentCode">
                                                     Código de inscrição
                                                 </th>
@@ -439,6 +443,10 @@
                                             @foreach ($enrollments as $enrollment)
                                                 <tr class="linha-clicavel"
                                                     data-href="{{ route('enrollments.show', $enrollment->id) }}">
+
+                                                    <td class="text-center text-nowrap py-2">
+                                                        {{ ($enrollments->firstItem() ?? 1) + $loop->index }}
+                                                    </td>
 
                                                     {{-- Código de inscrição --}}
                                                     <td class="text-nowrap py-2">

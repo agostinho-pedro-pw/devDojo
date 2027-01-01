@@ -90,7 +90,8 @@ class EnrollmentController extends Controller
                         ));
                 });
             })
-            ->latest('id');
+            ->orderBy('fullName')
+            ->orderBy('id');
     }
 
     // Abre o formulário de inscrição

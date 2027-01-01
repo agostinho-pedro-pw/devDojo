@@ -53,8 +53,13 @@ class EnrollmentControllerTest extends TestCase
 
         $response->assertOk()
             ->assertSee('Mostrando 11 de 11')
-            ->assertSee('Pesquisa 01')
-            ->assertDontSee('Pesquisa 11')
+            ->assertSee('Pesquisa 11')
+            ->assertDontSee('Pesquisa 01')
+            ->assertSeeInOrder([
+                '<td class="text-center text-nowrap py-2">',
+                '11',
+                '</td>',
+            ], false)
             ->assertViewHas('enrollments', fn ($enrollments): bool => $enrollments->currentPage() === 2
                 && $enrollments->total() === 11
                 && str_contains($enrollments->previousPageUrl(), 'course_id='.$course->id)
@@ -76,6 +81,10 @@ class EnrollmentControllerTest extends TestCase
             ]);
         }
 
+        $expectedNames = array_map(
+            fn (int $number): string => 'Exportação '.$number,
+            [1, 10, 11, 12, 2, 3, 4, 5, 6, 7, 8, 9]
+        );
         $pdf = Mockery::mock(\Barryvdh\DomPDF\PDF::class);
         $pdf->shouldReceive('setPaper')->once()->with('A4', 'landscape')->andReturnSelf();
         $pdf->shouldReceive('stream')->once()->with('candidaturas-submetidas.pdf')
@@ -83,6 +92,9 @@ class EnrollmentControllerTest extends TestCase
         Pdf::shouldReceive('loadView')
             ->once()
             ->with('pdf.table', Mockery::on(fn (array $data): bool => count($data['rows']) === 12
+                && $data['columns'][0] === 'N.º'
+                && array_column($data['rows'], 0) === range(1, 12)
+                && array_column($data['rows'], 2) === $expectedNames
                 && $data['filters'] === [
                     'Curso' => 'PDF Informática',
                     'Estado da inscrição' => 'Pendente',

@@ -180,7 +180,7 @@
                                                 <td class="text-center {{ $summaryRow['average'] < 10 ? 'text-danger' : '' }}">
                                                     {{ number_format($summaryRow['average'], 2, ',', '.') }}
                                                 </td>
-                                                <td>{{ $resultLabels[$summaryRow['result']] ?? $resultLabels['incompleto'] }}</td>
+                                                <td class="text-center">{{ $resultLabels[$summaryRow['result']] ?? $resultLabels['incompleto'] }}</td>
                                             </tr>
                                         @empty
                                             <tr>

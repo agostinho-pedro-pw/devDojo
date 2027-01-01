@@ -110,7 +110,8 @@ class StudentsByClassController extends Controller
                 });
             })
             ->orderBy('fullName')
-            ->orderBy('studentId');
+            ->orderBy('studentId')
+            ->orderBy('id');
 
         $registrations = $paginate
                 ? $registrationsQuery->paginate(10)->withQueryString()

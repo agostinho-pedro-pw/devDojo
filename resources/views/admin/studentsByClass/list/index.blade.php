@@ -147,6 +147,7 @@
                         <table class="table admin-table table-striped table-hover align-middle mb-0">
                             <thead>
                                 <tr>
+                                    <th scope="col">N.º</th>
                                     <th scope="col">Foto</th>
                                     <th scope="col">N.º estudante</th>
                                     <th scope="col">Nome</th>
@@ -162,6 +163,7 @@
                             <tbody>
                                 @forelse ($registrations as $registration)
                                     <tr>
+                                        <td>{{ ($registrations->firstItem() ?? 1) + $loop->index }}</td>
                                         <td>
                                             @if ($registration->photoPath)
                                                 <img src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($registration->photoPath) }}"
@@ -204,7 +206,7 @@
                                     </tr>
                                 @empty
                                     <tr>
-                                        <td colspan="{{ auth()->user()->role === 'professor' ? 6 : 8 }}"
+                                        <td colspan="{{ auth()->user()->role === 'professor' ? 7 : 9 }}"
                                             class="text-center text-muted py-4">
                                             Nenhum aluno encontrado
                                         </td>
