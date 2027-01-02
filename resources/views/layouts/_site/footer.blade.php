@@ -1,105 +1,74 @@
 <footer id="footer" class="footer-16 footer position-relative dark-background">
-
     <div class="container">
-
         <div class="footer-main">
-            <div class="row align-items-start">
-
-                <div class="col-lg-5">
+            <div class="row g-4">
+                <div class="col-12 col-md-6 col-lg-3">
                     <div class="brand-section">
-                        <a href="index.html" class="logo d-flex align-items-center mb-4">
-                            <i class="bi bi-mortarboard-fill"></i>
+                        <a href="{{ route('homePage') }}" class="logo d-flex align-items-center mb-3">
+                            <i class="bi bi-mortarboard-fill" aria-hidden="true"></i>
                             <span class="sitename">SGSchool</span>
                         </a>
-
-                        <div class="contact-info mt-5">
-                            <div class="contact-item">
-                                <i class="bi bi-geo-alt"></i>
-                                <span> Bairro dos CTTs, Km7 – Luanda/Angola</span>
-                            </div>
-                            <div class="contact-item">
-                                <i class="bi bi-telephone"></i>
-                                <span>+244 957 - 753 - 234</span>
-                            </div>
-                            <div class="contact-item">
-                                <i class="bi bi-envelope"></i>
-                                <span>sgschool@gmail.com</span>
-                            </div>
-                        </div>
+                        <p class="brand-description">
+                            Uma escola dedicada à aprendizagem e ao futuro dos seus alunos.
+                        </p>
                     </div>
                 </div>
 
-                {{-- <div class="col-lg-7">
-                    <div class="footer-nav-wrapper">
-                        <div class="row">
+                <div class="col-12 col-md-6 col-lg-3">
+                    <div class="nav-column">
+                        <h6>Links rápidos</h6>
+                        <nav class="footer-nav" aria-label="Links rápidos">
+                            <a href="{{ route('homePage') }}"><i class="bi bi-house-door" aria-hidden="true"></i> Início</a>
+                            <a href="{{ route('enrollmentsWeb.create') }}"><i class="bi bi-pencil-square" aria-hidden="true"></i> Inscrição</a>
+                            <a href="{{ route('checkEnrollment') }}"><i class="bi bi-search" aria-hidden="true"></i> Consultar inscrição</a>
+                            <a href="{{ route('login') }}"><i class="bi bi-lock-fill" aria-hidden="true"></i> Área restrita</a>
+                        </nav>
+                    </div>
+                </div>
 
-                            <div class="col-6 col-lg-3">
-                                <div class="nav-column">
-                                    <h6>Studio</h6>
-                                    <nav class="footer-nav">
-                                        <a href="#">Our Story</a>
-                                        <a href="#">Design Process</a>
-                                        <a href="#">Portfolio</a>
-                                        <a href="#">Case Studies</a>
-                                        <a href="#">Awards</a>
-                                    </nav>
-                                </div>
-                            </div>
+                <div class="col-12 col-md-6 col-lg-3">
+                    <div class="nav-column">
+                        <h6>Atendimento</h6>
+                        <p class="footer-detail">
+                            <i class="bi bi-clock" aria-hidden="true"></i>
+                            {{-- Exemplo: ajuste este horário ao atendimento real. --}}
+                            <span>Segunda a sexta, das 08h00 às 15h30</span>
+                        </p>
+                    </div>
+                </div>
 
-                            <div class="col-6 col-lg-3">
-                                <div class="nav-column">
-                                    <h6>Services</h6>
-                                    <nav class="footer-nav">
-                                        <a href="#">Brand Identity</a>
-                                        <a href="#">Web Design</a>
-                                        <a href="#">Mobile Apps</a>
-                                        <a href="#">Digital Strategy</a>
-                                        <a href="#">Consultation</a>
-                                    </nav>
-                                </div>
-                            </div>
-
-                            <div class="col-6 col-lg-3">
-                                <div class="nav-column">
-                                    <h6>Resources</h6>
-                                    <nav class="footer-nav">
-                                        <a href="#">Design Blog</a>
-                                        <a href="#">Style Guide</a>
-                                        <a href="#">Free Assets</a>
-                                        <a href="#">Tutorials</a>
-                                        <a href="#">Inspiration</a>
-                                    </nav>
-                                </div>
-                            </div>
-
-                            <div class="col-6 col-lg-3">
-                                <div class="nav-column">
-                                    <h6>Connect</h6>
-                                    <nav class="footer-nav">
-                                        <a href="#">Start Project</a>
-                                        <a href="#">Schedule Call</a>
-                                        <a href="#">Join Newsletter</a>
-                                        <a href="#">Follow Updates</a>
-                                        <a href="#">Partnership</a>
-                                    </nav>
-                                </div>
-                            </div>
-
+                <div class="col-12 col-md-6 col-lg-3">
+                    <div class="nav-column">
+                        <h6>Contactos</h6>
+                        <div class="footer-contact-list">
+                            <p class="footer-detail">
+                                <i class="bi bi-geo-alt" aria-hidden="true"></i>
+                                <a href="https://www.google.com/maps/search/?api=1&amp;query=Bairro%20dos%20CTTs%2C%20Km7%20Luanda%20Angola" target="_blank" rel="noopener noreferrer">
+                                    Bairro dos CTTs, Km7 – Luanda/Angola
+                                </a>
+                            </p>
+                            <p class="footer-detail">
+                                <i class="bi bi-telephone" aria-hidden="true"></i>
+                                <a href="tel:+244957753234">+244 957 753 234</a>
+                            </p>
+                            <p class="footer-detail">
+                                <i class="bi bi-envelope" aria-hidden="true"></i>
+                                <a href="mailto:sgschool@gmail.com">sgschool@gmail.com</a>
+                            </p>
                         </div>
                     </div>
-                </div> --}}
-
+                </div>
             </div>
         </div>
 
-        <div class="footer-social">
-            <div class="row align-items-center">
+        <div class="footer-bottom">
+            <div class="copyright text-center">
+                <p>© {{ now()->year }} SGSchool. Todos os direitos reservados.</p>
             </div>
         </div>
-
     </div>
-
 </footer>
+
 <!-- Scroll Top -->
 <a href="#" id="scroll-top" class="scroll-top d-flex align-items-center justify-content-center"><i
         class="bi bi-arrow-up-short"></i></a>
