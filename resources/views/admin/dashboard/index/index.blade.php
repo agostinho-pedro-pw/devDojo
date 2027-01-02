@@ -20,6 +20,24 @@
             grid-template-columns: repeat(2, minmax(0, 1fr));
         }
 
+        .dashboard-stat-link {
+            display: block;
+            color: inherit;
+            text-decoration: none;
+            transition: transform .15s ease, box-shadow .15s ease;
+        }
+
+        .dashboard-stat-link:hover {
+            color: inherit;
+            text-decoration: none;
+            transform: translateY(-2px);
+        }
+
+        .dashboard-stat-link:focus-visible {
+            outline: 3px solid #0d6efd;
+            outline-offset: 3px;
+        }
+
         .dashboard-charts-grid .chart-container-main {
             position: relative;
             height: 300px;
@@ -81,8 +99,70 @@
 
                 <div class="dashboard-row">
                     <div class="dashboard-grid dashboard-stats-grid">
-                        @foreach ([['label' => 'Total de inscrições', 'value' => $totalEnrollments, 'icon' => 'bi-person-plus', 'color' => 'warning'], ['label' => 'Matriculados', 'value' => $totalRegistrations, 'icon' => 'bi-people-fill', 'color' => 'primary'], ['label' => 'Cursos', 'value' => $totalCourses, 'icon' => 'bi-book-half', 'color' => 'success'], ['label' => 'Turmas', 'value' => $totalSchoolClasses, 'icon' => 'bi-award', 'color' => 'info'], ['label' => 'Professores', 'value' => $totalProfessors, 'icon' => 'bi-person-badge', 'color' => 'secondary']] as $statistic)
-                            <div class="dashboard-card">
+                        @php
+                            // Permissões de acesso às listas de inscrições e matrículas.
+                            $canViewEnrollmentLists = in_array(auth()->user()->role, ['admin', 'secretaria'], true);
+                            // Permissão de acesso às listas de gestão.
+                            $canViewManagementLists = auth()->user()->role === 'admin';
+
+                            $statistics = [
+                                // Cartão de inscrições.
+                                [
+                                    'label' => 'Total de inscrições',
+                                    'value' => $totalEnrollments,
+                                    'icon' => 'bi-person-plus',
+                                    'color' => 'warning',
+                                    'url' => $canViewEnrollmentLists
+                                        ? route('enrollments.index')
+                                        : null,
+                                ],
+                                // Cartão de matrículas.
+                                [
+                                    'label' => 'Matriculados',
+                                    'value' => $totalRegistrations,
+                                    'icon' => 'bi-people-fill',
+                                    'color' => 'primary',
+                                    'url' => $canViewEnrollmentLists
+                                        ? route('registrations.index')
+                                        : null,
+                                ],
+                                // Cartão de cursos.
+                                [
+                                    'label' => 'Cursos',
+                                    'value' => $totalCourses,
+                                    'icon' => 'bi-book-half',
+                                    'color' => 'success',
+                                    'url' => $canViewManagementLists ? route('courses.index') : null,
+                                ],
+                                // Cartão de turmas.
+                                [
+                                    'label' => 'Turmas',
+                                    'value' => $totalSchoolClasses,
+                                    'icon' => 'bi-award',
+                                    'color' => 'info',
+                                    'url' => $canViewManagementLists
+                                        ? route('schoolClasses.index')
+                                        : null,
+                                ],
+                                // Cartão de professores.
+                                [
+                                    'label' => 'Professores',
+                                    'value' => $totalProfessors,
+                                    'icon' => 'bi-person-badge',
+                                    'color' => 'secondary',
+                                    'url' => $canViewManagementLists
+                                        ? route('professors.index')
+                                        : null,
+                                ],
+                            ];
+                        @endphp
+
+                        @foreach ($statistics as $statistic)
+                            @if ($statistic['url'])
+                                <a href="{{ $statistic['url'] }}" class="dashboard-card dashboard-stat-link">
+                            @else
+                                <div class="dashboard-card">
+                            @endif
                                 <div class="dashboard-card-body text-center">
                                     <div class="mb-3">
                                         <div class="stat-icon-large bg-{{ $statistic['color'] }} bg-opacity-10 rounded-circle d-flex align-items-center justify-content-center mx-auto"
@@ -96,7 +176,11 @@
                                     </div>
                                     <div class="stat-label text-muted">{{ $statistic['label'] }}</div>
                                 </div>
-                            </div>
+                            @if ($statistic['url'])
+                                </a>
+                            @else
+                                </div>
+                            @endif
                         @endforeach
                     </div>
                 </div>

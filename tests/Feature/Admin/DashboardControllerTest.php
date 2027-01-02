@@ -179,6 +179,18 @@ class DashboardControllerTest extends TestCase
             ->assertSee('Programação');
     }
 
+    public function test_dashboard_summary_cards_link_to_their_lists(): void
+    {
+        $this->actingAs(User::factory()->create(['role' => 'admin']))
+            ->get(route('dashboard'))
+            ->assertOk()
+            ->assertSee('<a href="'.route('enrollments.index').'" class="dashboard-card dashboard-stat-link">', false)
+            ->assertSee('<a href="'.route('registrations.index').'" class="dashboard-card dashboard-stat-link">', false)
+            ->assertSee('<a href="'.route('courses.index').'" class="dashboard-card dashboard-stat-link">', false)
+            ->assertSee('<a href="'.route('schoolClasses.index').'" class="dashboard-card dashboard-stat-link">', false)
+            ->assertSee('<a href="'.route('professors.index').'" class="dashboard-card dashboard-stat-link">', false);
+    }
+
     public function test_applications_chart_ranks_only_first_course_choices_for_2026_2027(): void
     {
         $academicYear = AcademicYear::query()->firstOrCreate(['designation' => '2026/2027']);

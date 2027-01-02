@@ -38,6 +38,11 @@ Route::middleware('auth')->group(function (): void {
             '/enrollments/{enrollment}/report',
             [EnrollmentController::class, 'report']
         )->name('enrollments.report');
+        Route::get(
+            '/enrollments/{enrollment}/documents/{document}',
+            [EnrollmentController::class, 'document']
+        )->whereIn('document', ['identity', 'certificate'])
+            ->name('enrollments.documents.show');
         Route::resource('enrollments', EnrollmentController::class);
         Route::post(
             '/enrollments/{enrollment}/verify-payment',

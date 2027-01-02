@@ -12,8 +12,10 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 class EnrollmentController extends Controller
 {
@@ -200,11 +202,63 @@ class EnrollmentController extends Controller
     }
 
     // Mostra os detalhes de uma inscrição
-    public function show(Enrollment $enrollment)
+    public function show(Enrollment $enrollment): View
     {
-        $enrollment->load(['course', 'course2', 'course3']);
+        $enrollment->load(['course', 'course2', 'course3', 'payment']);
 
-        return view('admin.enrollments.show.index', compact('enrollment'));
+        $nameParts = preg_split(
+            '/\s+/',
+            trim((string) $enrollment->fullName),
+            -1,
+            PREG_SPLIT_NO_EMPTY
+        ) ?: [];
+        $initialParts = count($nameParts) > 1
+            ? [$nameParts[0], $nameParts[array_key_last($nameParts)]]
+            : $nameParts;
+        $initials = collect($initialParts)
+            ->map(fn (string $part): string => mb_strtoupper(mb_substr($part, 0, 1)))
+            ->implode('');
+
+        $disk = Storage::disk('local');
+        $documents = collect([
+            [
+                'label' => 'Bilhete de Identidade',
+                'key' => 'identity',
+                'path' => $enrollment->idPath,
+            ],
+            [
+                'label' => 'Certificado de habilitação',
+                'key' => 'certificate',
+                'path' => $enrollment->certificatePath,
+            ],
+        ])->map(function (array $document) use ($disk): array {
+            $path = $document['path'];
+            $exists = is_string($path) && $path !== '' && $disk->exists($path);
+
+            return [
+                'label' => $document['label'],
+                'key' => $document['key'],
+                'exists' => $exists,
+                'size' => $exists ? $disk->size($path) : null,
+            ];
+        })->all();
+
+        return view('admin.enrollments.show.index', compact('enrollment', 'initials', 'documents'));
+    }
+
+    public function document(Enrollment $enrollment, string $document): BinaryFileResponse
+    {
+        $path = match ($document) {
+            'identity' => $enrollment->idPath,
+            'certificate' => $enrollment->certificatePath,
+            default => null,
+        };
+
+        $disk = Storage::disk('local');
+
+        abort_if(! $path || ! $disk->exists($path), 404);
+
+        return response()->file($disk->path($path));
     }
 
     // Carrega os dados da candidatura e prepara a ficha em PDF.
@@ -221,7 +275,7 @@ class EnrollmentController extends Controller
 
         $code = $enrollment->enrollmentCode ?: $enrollment->id;
 
-        return $pdf->download('ficha-candidatura-'.$code.'.pdf');
+        return $pdf->stream('ficha-candidatura-'.$code.'.pdf');
     }
 
     // Abre o formulário de edição
