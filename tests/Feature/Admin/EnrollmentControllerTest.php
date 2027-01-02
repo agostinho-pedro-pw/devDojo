@@ -5,6 +5,7 @@ namespace Tests\Feature\Admin;
 use App\Models\AcademicYear;
 use App\Models\Course;
 use App\Models\Enrollment;
+use App\Models\Payment;
 use App\Models\User;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -29,6 +30,25 @@ class EnrollmentControllerTest extends TestCase
             ->assertSee('Pendente')
             ->assertSee('Aprovado')
             ->assertDontSee('Aceite');
+    }
+
+    public function test_payment_status_filter_ignores_non_inscription_payments(): void
+    {
+        $academicYear = AcademicYear::create(['designation' => '2026/2027']);
+        $enrollment = Enrollment::create([
+            'fullName' => 'Candidatura com outro pagamento',
+            'gender' => 'Masculino',
+            'academic_year_id' => $academicYear->id,
+        ]);
+        $enrollment->payment()->update([
+            'status' => 'pago',
+            'type' => Payment::TYPE_TUITION,
+        ]);
+
+        $this->actingAs(User::factory()->create())
+            ->get(route('enrollments.index', ['paymentStatus' => 'pago']))
+            ->assertOk()
+            ->assertViewHas('enrollments', fn ($enrollments): bool => $enrollments->total() === 0);
     }
 
     public function test_enrollment_search_and_course_filter_are_kept_across_pages(): void

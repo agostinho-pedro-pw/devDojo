@@ -6,6 +6,7 @@ use App\Models\AcademicYear;
 use App\Models\ClassLevel;
 use App\Models\Course;
 use App\Models\Enrollment;
+use App\Models\Payment;
 use App\Models\Registration;
 use App\Models\Room;
 use App\Models\SchoolClass;
@@ -145,6 +146,23 @@ class RegistrationControllerTest extends TestCase
             ->assertOk()
             ->assertViewHas('eligibleEnrollments', fn (Collection $enrollments): bool => $enrollments
                 ->modelKeys() === [$eligibleEnrollment->id]);
+    }
+
+    public function test_non_inscription_payment_does_not_make_candidate_eligible_for_registration(): void
+    {
+        $this->actingAs(User::factory()->create());
+        $data = $this->createAcademicData(4);
+        $enrollment = $this->createEnrollment(
+            $data['course'],
+            $data['academicYear'],
+            Enrollment::APPROVED_STATUS,
+            'pago'
+        );
+        $enrollment->payment()->update(['type' => Payment::TYPE_TUITION]);
+
+        $this->get(route('registrations.create'))
+            ->assertOk()
+            ->assertViewHas('eligibleEnrollments', fn (Collection $enrollments): bool => $enrollments->isEmpty());
     }
 
     public function test_pending_enrollment_cannot_be_registered_from_direct_request(): void

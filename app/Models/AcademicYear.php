@@ -20,6 +20,11 @@ class AcademicYear extends Model
         return $this->hasMany(Registration::class);
     }
 
+    public function payments(): HasMany
+    {
+        return $this->hasMany(Payment::class);
+    }
+
     public function schoolClasses(): HasMany
     {
         return $this->hasMany(SchoolClass::class);

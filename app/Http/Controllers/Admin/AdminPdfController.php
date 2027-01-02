@@ -7,6 +7,7 @@ use App\Models\AcademicYear;
 use App\Models\ClassLevel;
 use App\Models\Course;
 use App\Models\Enrollment;
+use App\Models\Payment;
 use App\Models\Registration;
 use App\Models\Room;
 use App\Models\SchoolClass;
@@ -282,23 +283,24 @@ class AdminPdfController extends Controller
         ]);
         $courseId = (string) ($filters['course_id'] ?? '');
         $search = trim($filters['search'] ?? '');
-        $enrollments = app(PaymentController::class)
+        $payments = app(PaymentController::class)
             ->paymentsQuery($courseId, $search)
             ->get();
-        $rows = $enrollments->map(function (Enrollment $enrollment): array {
-            $payment = $enrollment->payment;
-            $paymentDate = $payment?->paidAt ?? $payment?->created_at;
-            $receiptNumber = $payment && $paymentDate
-                ? sprintf('REC-%03d-%s', $payment->id, $paymentDate->format('y'))
-                : '—';
+        $rows = $payments->map(function (Payment $payment): array {
+            $target = $payment->enrollment ?? $payment->registration;
+            $amount = $payment->amount === null
+                ? '—'
+                : number_format((float) $payment->amount, 2, ',', '.').' Kz';
 
             return [
-                $enrollment->enrollmentCode ?? '—',
-                $enrollment->fullName ?? '—',
-                $enrollment->phone ?? '—',
-                $enrollment->idCard ?: '—',
-                $enrollment->created_at?->format('d/m/Y H:i') ?? '—',
-                'Pago - '.$receiptNumber,
+                $payment->receiptNumber() ?? '—',
+                $payment->enrollment?->enrollmentCode ?? $payment->registration?->studentId ?? '—',
+                $target?->fullName ?? '—',
+                $payment->type ?? Payment::TYPE_INSCRIPTION,
+                filled($payment->method) ? $payment->method : '—',
+                $payment->paymentMonthLabel() ?? '—',
+                $amount,
+                ($payment->paidAt ?? $payment->created_at)?->format('d/m/Y') ?? '—',
             ];
         })->all();
         $filtersApplied = ['Pagamento' => 'Pagos'];
@@ -312,7 +314,7 @@ class AdminPdfController extends Controller
         return $this->tablePdf(
             'Pagamentos',
             $filtersApplied,
-            ['Código de inscrição', 'Candidato', 'Telefone', 'Número do Bilhete', 'Data da candidatura', 'Pagamento'],
+            ['N.º do recibo', 'Código', 'Nome', 'Tipo', 'Método de pagamento', 'Mês', 'Valor', 'Data'],
             $rows,
             true
         );

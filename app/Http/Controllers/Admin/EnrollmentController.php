@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\AcademicYear;
 use App\Models\Course;
 use App\Models\Enrollment;
+use App\Models\Payment;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
@@ -272,13 +273,23 @@ class EnrollmentController extends Controller
         );
 
         DB::transaction(function () use ($enrollment): void {
-            $enrollment->update([
-                'status' => Enrollment::APPROVED_STATUS,
-            ]);
+            $lockedEnrollment = Enrollment::query()
+                ->lockForUpdate()
+                ->findOrFail($enrollment->id);
+            $payment = $lockedEnrollment->payment()->lockForUpdate()->first();
 
-            $enrollment->payment()->updateOrCreate([], [
-                'status' => 'pago',
-                'paidAt' => now(),
+            if ($payment?->status !== 'pago') {
+                $payment ??= $lockedEnrollment->payment()->make();
+                $payment->fill([
+                    'type' => Payment::TYPE_INSCRIPTION,
+                    'status' => 'pago',
+                    'paidAt' => now(),
+                ]);
+                $payment->save();
+            }
+
+            $lockedEnrollment->update([
+                'status' => Enrollment::APPROVED_STATUS,
             ]);
         });
 

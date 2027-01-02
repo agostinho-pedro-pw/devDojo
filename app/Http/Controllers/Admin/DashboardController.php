@@ -112,6 +112,7 @@ class DashboardController extends Controller
                 ->map(fn (Enrollment $enrollment): array => $this->enrollmentSummary($enrollment));
 
             $pendingPaymentQuery = Payment::query()
+                ->inscription()
                 ->where('status', '!=', 'pago')
                 ->whereHas('enrollment', fn (Builder $query) => $query->where('academic_year_id', $academicYearId));
             $pendingPaymentCount = (clone $pendingPaymentQuery)->count();

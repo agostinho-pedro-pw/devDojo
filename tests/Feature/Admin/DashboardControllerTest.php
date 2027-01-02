@@ -5,6 +5,7 @@ namespace Tests\Feature\Admin;
 use App\Models\AcademicYear;
 use App\Models\Course;
 use App\Models\Enrollment;
+use App\Models\Payment;
 use App\Models\Professor;
 use App\Models\Registration;
 use App\Models\Room;
@@ -23,6 +24,23 @@ use Tests\TestCase;
 class DashboardControllerTest extends TestCase
 {
     use RefreshDatabase;
+
+    public function test_dashboard_does_not_count_non_inscription_payments_as_pending_candidate_payments(): void
+    {
+        $academicYear = AcademicYear::create(['designation' => '2026/2027']);
+        $enrollment = Enrollment::create([
+            'fullName' => 'Candidatura com outro pagamento',
+            'gender' => 'Masculino',
+            'academic_year_id' => $academicYear->id,
+        ]);
+        $enrollment->payment()->update(['type' => Payment::TYPE_TUITION]);
+
+        $this->actingAs(User::factory()->create())
+            ->get(route('dashboard'))
+            ->assertOk()
+            ->assertViewHas('pendingPaymentCount', 0)
+            ->assertViewHas('pendingPayments', fn (Collection $payments): bool => $payments->isEmpty());
+    }
 
     public function test_dashboard_uses_only_current_academic_year_data(): void
     {

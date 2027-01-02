@@ -50,7 +50,13 @@ Route::middleware('auth')->group(function (): void {
 
         Route::get('/payments/pdf', [AdminPdfController::class, 'payments'])->name('payments.pdf');
         Route::get('/payments', [PaymentController::class, 'index'])->name('payments.index');
-        Route::get('/payments/{enrollment}', [PaymentController::class, 'show'])->name('payments.show');
+        Route::get('/payments/create', [PaymentController::class, 'create'])->name('payments.create');
+        Route::post('/payments', [PaymentController::class, 'store'])->name('payments.store');
+        Route::get('/payments/enrollments/{enrollment}', [PaymentController::class, 'showEnrollment'])
+            ->name('payments.enrollments.show');
+        Route::get('/payments/{payment}/receipt', [PaymentController::class, 'receipt'])
+            ->name('payments.receipt');
+        Route::get('/payments/{payment}', [PaymentController::class, 'show'])->name('payments.show');
         Route::patch(
             '/payments/{enrollment}/confirm',
             [PaymentController::class, 'confirmPayment']

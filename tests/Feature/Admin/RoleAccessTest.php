@@ -40,6 +40,7 @@ class RoleAccessTest extends TestCase
             'enrollments.index',
             'registrations.index',
             'payments.index',
+            'payments.create',
             'studentsByClass.index',
             'gradeSheet.index',
         ] as $routeName) {
@@ -62,6 +63,7 @@ class RoleAccessTest extends TestCase
             ->assertForbidden();
 
         $this->get(route('enrollments.index'))->assertForbidden();
+        $this->get(route('payments.create'))->assertForbidden();
         $this->assertFalse(Route::has('studentsByClass.assign'));
         $this->get(route('dashboard'))->assertForbidden();
         $this->get(route('users.index'))->assertForbidden();
